@@ -130,6 +130,7 @@ Work one phase at a time. At the end of each phase: run all tests, explain in pl
 _Update this after every session: date, phase, what got done, what's next._
 
 - 2026-10-06 — Phase 0 started. Checked Mac: Node, git, Homebrew, GitHub CLI already installed. Created project skeleton (TypeScript + Vite + Vitest, exact versions); first test passes and build works. Next: GitHub account + passkey, first push.
+- 2026-10-19 — Project folder moved; re-verified tests/build. GitHub account ready; code saved to private repo `dhruvc0110/password-vault`. Next: passkey on GitHub, then Phase 1.
 
 ## 8. Decisions log
 
@@ -137,3 +138,4 @@ _Record every decision he makes and every technical choice you make beyond Secti
 
 - 2026-10-06 — Chose to build our own app (Road 1) with Google Drive as storage. Will use KeePass export as an escape hatch.
 - 2026-10-06 — Exact version pins enforced by `.npmrc`; strict Content-Security-Policy in place from day one; crypto libraries added only in the phase that needs them (fewest dependencies).
+- 2026-10-19 — Repo private for now; going public (needed for free hosting) to be decided with him at Phase 3. Commits use GitHub's private no-reply email.
