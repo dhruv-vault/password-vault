@@ -23,6 +23,15 @@ describe('search', () => {
     expect(searchEntries(list, 'bank prairie').map((e) => e.id)).toEqual(['2']);
     expect(searchEntries(list, 'bank stream')).toEqual([]);
   });
+  it('puts entries whose name starts with the search first', () => {
+    const more: Entry[] = [
+      { ...base, id: 'a', name: 'Abbey Road Studios', notes: 'bank holiday hours' },
+      { ...base, id: 'b', name: 'Bank of the West' },
+      { ...base, id: 'c', name: 'Prairie Bank' },
+      { ...base, id: 'd', name: 'Snowbank Lodge' },
+    ];
+    expect(searchEntries(more, 'bank').map((e) => e.id)).toEqual(['b', 'c', 'd', 'a']);
+  });
   it('hides deleted entries and sorts by name', () => {
     expect(searchEntries(list, '').map((e) => e.name)).toEqual(['prairie Bank', 'Streamflix']);
   });

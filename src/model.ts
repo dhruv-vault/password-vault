@@ -98,7 +98,7 @@ export function cleanFields(fields: EntryFields): EntryFields {
   };
 }
 
-/** Live entries matching the search words (all words must match somewhere), sorted by name. */
+/** Live entries matching the search words (all words must match somewhere), best name matches first, then by name. */
 export function searchEntries(entries: readonly Entry[], query: string): Entry[] {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   return entries
@@ -108,5 +108,16 @@ export function searchEntries(entries: readonly Entry[], query: string): Entry[]
       const hay = `${e.name} ${e.website} ${e.username} ${e.category} ${e.notes}`.toLowerCase();
       return words.every((w) => hay.includes(w));
     })
-    .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+    .map((e) => ({ e, rank: searchRank(e.name, words) }))
+    .sort((a, b) => a.rank - b.rank || a.e.name.localeCompare(b.e.name, undefined, { sensitivity: 'base' }))
+    .map((x) => x.e);
+}
+
+/** Best matches first: names that start with the search, then names that contain it, then the rest. */
+function searchRank(name: string, words: string[]): number {
+  if (words.length === 0) return 0;
+  const n = name.toLowerCase();
+  if (n.startsWith(words.join(' ')) || n.split(/\s+/).some((part) => part.startsWith(words[0]))) return 0;
+  if (words.every((w) => n.includes(w))) return 1;
+  return 2;
 }

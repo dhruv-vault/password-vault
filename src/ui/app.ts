@@ -25,7 +25,7 @@ type Screen =
   | { name: 'unlock'; message?: string }
   | { name: 'list' }
   | { name: 'view'; id: string }
-  | { name: 'edit'; id: string | null }
+  | { name: 'edit'; id: string | null; prefill?: string }
   | { name: 'kit'; afterSetup: boolean }
   | { name: 'settings' }
   | { name: 'questions'; afterSetup: boolean }
@@ -69,6 +69,35 @@ function avatar(name: string, big = false): HTMLElement {
   for (const ch of name) hash = (hash * 31 + ch.codePointAt(0)!) >>> 0;
   const letter = [...name.trim()][0]?.toUpperCase() ?? '?';
   return h('span', { class: `avatar hue-${hash % 8}${big ? ' big' : ''}`, 'aria-hidden': 'true' }, letter);
+}
+
+/** A "Show" button that reveals what's typed in a password box (fewer typos on a phone). */
+function revealToggle(input: HTMLInputElement): HTMLButtonElement {
+  const btn = h('button', { type: 'button', class: 'reveal', 'aria-label': 'Show password', 'aria-pressed': 'false' }, 'Show');
+  btn.addEventListener('click', () => {
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    btn.textContent = show ? 'Hide' : 'Show';
+    btn.setAttribute('aria-pressed', String(show));
+    input.focus();
+  });
+  return btn;
+}
+
+/** True on a computer with a mouse (where jumping straight into the search box helps). */
+const hasMouse = (): boolean => typeof matchMedia === 'function' && matchMedia('(pointer: fine)').matches;
+
+/**
+ * A password shown large, one letter at a time, with numbers and symbols coloured
+ * differently so it's easy to read when typing it on a TV or another device.
+ */
+function readablePassword(password: string): HTMLElement {
+  const out = h('span', { class: 'readable' });
+  for (const ch of password) {
+    const kind = /[0-9]/.test(ch) ? 'digit' : /[\p{L}]/u.test(ch) ? 'letter' : 'symbol';
+    out.append(h('span', { class: kind }, ch === ' ' ? '\u2423' : ch));
+  }
+  return out;
 }
 
 /** Marks a form busy (spins the dial) while a slow step runs. */
@@ -122,14 +151,15 @@ export class App {
     }
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') {
-        // Leaving the app: Important entries lock straight away, and the screen is
-        // blanked so the phone's app-switcher picture shows nothing.
-        this.lockImportant(false);
+        // Leaving the app (often to paste a username into a login page): the screen
+        // is blanked so the phone's app-switcher picture shows nothing. Important
+        // stays open only if he's back within a minute (checked on return).
         document.body.classList.add('privacy');
       } else {
         document.body.classList.remove('privacy');
       }
       if (document.visibilityState === 'visible') {
+        this.checkImportantOnReturn();
         this.autolock?.check();
         this.sync.schedule(0);
         if (this.clipboard.owesClear) void this.clipboard.clearNow();
@@ -214,7 +244,7 @@ export class App {
           h('h2', { id: 'imp-title' }, '⭐ Important entries'),
           h('p', {}, reason),
           h('label', { for: 'imp-pw' }, 'Master password'),
-          pw,
+          h('div', { class: 'pw-box' }, pw, revealToggle(pw)),
           error,
           h(
             'div',
@@ -230,11 +260,24 @@ export class App {
   }
 
   private importantMax: ReturnType<typeof setTimeout> | null = null;
+  private importantOpenedAt = 0;
+
+  /**
+   * Back in the app: Important locks if he was away (or idle) a minute or more, or
+   * if it has been open longer than the hard limit. Phones pause timers in the
+   * background, so this works from the clock rather than the timers.
+   */
+  private checkImportantOnReturn(): void {
+    if (!this.session?.isUnlocked('important')) return;
+    if (Date.now() - this.importantOpenedAt >= IMPORTANT_MAX_OPEN_MS) this.lockImportant(true);
+    else this.importantLock?.check();
+  }
 
   private startImportantTimer(): void {
     this.importantLock?.stop();
     if (this.importantMax) clearTimeout(this.importantMax);
     // Hard limit: Important locks again a few minutes after unlocking, however busy he is.
+    this.importantOpenedAt = Date.now();
     this.importantMax = setTimeout(() => this.lockImportant(true), IMPORTANT_MAX_OPEN_MS);
     this.importantLock = new AutoLock({
       timeoutMs: IMPORTANT_LOCK_MS,
@@ -279,10 +322,19 @@ export class App {
     this.toastTimer = setTimeout(() => el.classList.remove('show'), 3000);
   }
 
-  private async copy(text: string, what: string): Promise<void> {
+  private async copy(text: string, what: string, button?: HTMLButtonElement): Promise<void> {
     try {
       await this.clipboard.copy(text);
-      this.toast(`${what} copied. The clipboard clears in ${CLIPBOARD_CLEAR_MS / 1000} seconds.`);
+      this.toast(`${what} copied · clears in ${CLIPBOARD_CLEAR_MS / 1000} s`);
+      if (button) {
+        const label = button.textContent;
+        button.textContent = 'Copied ✓';
+        button.classList.add('done');
+        setTimeout(() => {
+          button.textContent = label;
+          button.classList.remove('done');
+        }, 1600);
+      }
     } catch {
       this.toast('Couldn’t copy. Please try again.');
     }
@@ -312,7 +364,7 @@ export class App {
       case 'view':
         return this.renderView(this.screen.id);
       case 'edit':
-        return this.renderEdit(this.screen.id);
+        return this.renderEdit(this.screen.id, this.screen.prefill);
       case 'kit':
         return this.renderKit(this.screen.afterSetup);
       case 'settings':
@@ -359,8 +411,8 @@ export class App {
             const session = await VaultSession.create(pw.value, this.deps.store, this.sessionOptions);
             pw.value = '';
             pw2.value = '';
-            session.lockTier('important');
             this.startSession(session, { name: 'questions', afterSetup: true });
+            this.startImportantTimer();
           } catch (err) {
             busy(form, false);
             error.textContent = friendlyError(err);
@@ -379,9 +431,9 @@ export class App {
         'If you forget the master password, the only other way in is the recovery questions you’ll set up next. Without either, nobody (not even us) can open your vault. Write the password on paper and keep it somewhere safe at home.',
       ),
       h('label', { for: 'pw' }, 'Master password'),
-      pw,
+      h('div', { class: 'pw-box' }, pw, revealToggle(pw)),
       h('label', { for: 'pw2' }, 'Type it again'),
-      pw2,
+      h('div', { class: 'pw-box' }, pw2, revealToggle(pw2)),
       h('label', { class: 'check', for: 'understood' }, understood, ' I understand nobody can reset it for me.'),
       error,
       button,
@@ -492,16 +544,20 @@ export class App {
           busy(e.currentTarget, true);
           const form = e.currentTarget;
           try {
-            const session = await VaultSession.open(pw.value, this.deps.store, ['everyday'], this.sessionOptions);
+            // He has just typed the master password, so Important opens too (on its
+            // own short timer) rather than asking for the same password again.
+            const session = await VaultSession.open(pw.value, this.deps.store, ['everyday', 'important'], this.sessionOptions);
             pw.value = '';
             this.startSession(session);
+            this.startImportantTimer();
           } catch (err) {
             busy(form, false);
-            pw.value = '';
             error.textContent = friendlyError(err);
             button.disabled = false;
             button.textContent = 'Unlock';
+            // Keep what he typed, selected, so one slip doesn't mean typing it all again.
             pw.focus();
+            pw.select();
           }
         },
       },
@@ -509,27 +565,32 @@ export class App {
       h('h1', {}, APP_NAME),
       h('p', { class: 'tagline' }, message ?? 'Your passwords, under lock and key.'),
       h('label', { for: 'pw' }, 'Master password'),
-      pw,
+      h('div', { class: 'pw-box' }, pw, revealToggle(pw)),
       error,
       button,
       forgot,
     );
   }
 
-  private header(...right: HTMLElement[]): HTMLElement {
+  /**
+   * The top bar. On the list it shows the app name; on other screens a "‹ Back"
+   * in the same spot (always top-left, where thumbs and eyes expect it).
+   */
+  private header(back?: { label: string; onclick: () => void }): HTMLElement {
     const status = h('div', { id: 'sync-status', role: 'status' });
     queueMicrotask(() => this.renderSyncStatus());
     return h(
       'div',
-      {},
+      { class: 'top' },
       h(
         'header',
         { class: 'bar' },
-        h('span', { class: 'brand' }, dial(true), h('span', { class: 'title' }, APP_NAME)),
+        back
+          ? h('button', { type: 'button', class: 'ghost back', onclick: back.onclick }, `‹ ${back.label}`)
+          : h('span', { class: 'title' }, APP_NAME),
         h('span', { class: 'spacer' }),
-        ...right,
-        h('button', { type: 'button', class: 'ghost', onclick: () => this.go({ name: 'settings' }) }, '⚙ Settings'),
-        h('button', { type: 'button', class: 'ghost', onclick: () => this.lock() }, '🔒 Lock'),
+        h('button', { type: 'button', class: 'ghost icon', 'aria-label': 'Settings', title: 'Settings', onclick: () => this.go({ name: 'settings' }) }, '⚙︎'),
+        h('button', { type: 'button', class: 'ghost lock', onclick: () => this.lock() }, 'Lock'),
       ),
       this.sync.enabled ? status : null,
     );
@@ -537,25 +598,54 @@ export class App {
 
   private renderList(): HTMLElement {
     const session = this.session!;
+    const importantOpen = session.isUnlocked('important');
+    const unlockImportant = async () => {
+      if (await this.askToUnlockImportant('Enter your master password to see bank, email and other Important entries.')) {
+        this.render();
+      }
+    };
     const results = h('ul', { class: 'entries' });
+    let top: Entry | undefined;
     const fill = () => {
       clear(results);
       const items = session.list(this.query);
+      top = this.query.trim() ? items[0] : undefined;
+      results.classList.toggle('none', items.length === 0);
       if (items.length === 0) {
+        const name = this.query.trim();
         results.append(
           h(
             'li',
             { class: 'empty' },
-            this.query ? 'Nothing matches that search.' : 'No passwords yet. Tap “Add” to save your first one.',
+            h('p', {}, name ? `Nothing called “${name}”.` : 'No passwords yet.'),
+            !importantOpen && name
+              ? h('button', { type: 'button', onclick: unlockImportant }, '★ Look in Important too')
+              : null,
+            h(
+              'button',
+              { type: 'button', class: name ? '' : 'primary', onclick: () => this.go({ name: 'edit', id: null, prefill: name }) },
+              name ? `+ Add “${name}”` : '+ Add your first password',
+            ),
           ),
         );
         return;
       }
-      for (const entry of items) {
+      items.forEach((entry, i) => {
+        const copyBtn = h(
+          'button',
+          {
+            type: 'button',
+            class: 'copy-pw',
+            'aria-label': `Copy password for ${entry.name}`,
+            disabled: !entry.password,
+          },
+          'Copy',
+        );
+        copyBtn.addEventListener('click', () => void this.copy(entry.password, 'Password', copyBtn));
         results.append(
           h(
             'li',
-            {},
+            { class: i === 0 && top ? 'top' : '' },
             h(
               'button',
               { type: 'button', class: 'entry', onclick: () => this.go({ name: 'view', id: entry.id }) },
@@ -567,44 +657,53 @@ export class App {
                 entry.tier === 'important' ? h('span', { class: 'star', title: 'Important' }, '★') : null,
               ),
               h('span', { class: 'sub' }, entry.username || entry.website || ''),
-              entry.category ? h('span', { class: 'tag' }, entry.category) : null,
             ),
+            copyBtn,
           ),
         );
-      }
+      });
     };
     const search = h('input', {
       type: 'search',
       placeholder: 'Search',
       'aria-label': 'Search',
+      enterkeyhint: 'go',
       value: this.query,
-      autocomplete: 'off',
+      ...NO_SAVE,
+      autocapitalize: 'off',
+      autocorrect: 'off',
+      spellcheck: 'false',
+      ...(hasMouse() ? { 'data-autofocus': true } : {}),
       oninput: (e: Event) => {
         this.query = (e.target as HTMLInputElement).value;
         fill();
       },
+      onkeydown: ((e: KeyboardEvent) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          // Return copies the best match's password: search, Return, paste.
+          if (top?.password) void this.copy(top.password, `${top.name} password`, results.querySelector<HTMLButtonElement>('li.top .copy-pw') ?? undefined);
+          search.blur();
+        } else if (e.key === 'Escape') {
+          this.query = '';
+          search.value = '';
+          fill();
+        }
+      }) as EventListener,
     });
     fill();
-    const importantOpen = session.isUnlocked('important');
     const importantBar = importantOpen
       ? h(
           'div',
           { class: 'important-bar open' },
-          h('span', {}, 'Important entries are open. They lock again after a minute of no use.'),
-          h('button', { type: 'button', class: 'small', onclick: () => this.lockImportant(true) }, 'Lock now'),
+          h('span', {}, '★ Important is open. It locks after a minute of no use.'),
+          h('button', { type: 'button', class: 'link', onclick: () => this.lockImportant(true) }, 'Lock now'),
         )
       : h(
           'button',
-          {
-            type: 'button',
-            class: 'important-bar',
-            onclick: async () => {
-              if (await this.askToUnlockImportant('Enter your master password to see bank, email and other Important entries.')) {
-                this.render();
-              }
-            },
-          },
-          h('span', {}, 'Important entries are locked. Tap to unlock.'),
+          { type: 'button', class: 'important-bar', onclick: unlockImportant },
+          h('span', {}, '★ Important entries are locked.'),
+          h('span', { class: 'link' }, 'Unlock'),
         );
     return h(
       'section',
@@ -614,10 +713,12 @@ export class App {
         'div',
         { class: 'toolbar' },
         search,
-        h('button', { type: 'button', class: 'primary', onclick: () => this.go({ name: 'edit', id: null }) }, '+ Add'),
+        h('button', { type: 'button', class: 'primary add', onclick: () => this.go({ name: 'edit', id: null }) }, '+ Add'),
       ),
-      importantBar,
+      importantOpen ? null : importantBar,
       results,
+      importantOpen && session.list('').length > 0 ? importantBar : null,
+      hasMouse() ? h('p', { class: 'hint' }, 'Tip: type a name and press Return to copy its password.') : null,
     );
   }
 
@@ -627,58 +728,72 @@ export class App {
       queueMicrotask(() => this.go({ name: 'list' }));
       return h('section', {});
     }
-    const pwValue = h('span', { class: 'secret' }, '••••••••••');
-    let shown = false;
-    const toggle = h('button', { type: 'button', class: 'ghost small' }, 'Show');
-    toggle.addEventListener('click', () => {
-      shown = !shown;
-      pwValue.textContent = shown ? entry.password : '••••••••••';
-      toggle.textContent = shown ? 'Hide' : 'Show';
-    });
     const url = safeWebsiteUrl(entry.website);
+    const dots = '•'.repeat(Math.min(Math.max(entry.password.length, 8), 16));
 
-    const row = (label: string, value: Node | string, ...actions: HTMLElement[]) =>
-      h('div', { class: 'row' }, h('div', { class: 'label' }, label), h('div', { class: 'value' }, value), ...actions);
+    // Tapping the dots (or "Show") reveals the password in large, easy-to-read letters.
+    const pwValue = h('button', { type: 'button', class: 'secret', 'aria-label': 'Show password' }, dots);
+    const toggle = h('button', { type: 'button', class: 'link' }, 'Show');
+    let shown = false;
+    const flip = () => {
+      shown = !shown;
+      clear(pwValue);
+      pwValue.append(shown ? readablePassword(entry.password) : dots);
+      pwValue.setAttribute('aria-label', shown ? 'Hide password' : 'Show password');
+      toggle.textContent = shown ? 'Hide' : 'Show';
+    };
+    pwValue.addEventListener('click', flip);
+    toggle.addEventListener('click', flip);
+
+    const copyPw = h('button', { type: 'button', class: 'primary big', disabled: !entry.password }, 'Copy password');
+    copyPw.addEventListener('click', () => void this.copy(entry.password, 'Password', copyPw));
+    const copyUser = h('button', { type: 'button', class: 'big', disabled: !entry.username }, 'Copy username');
+    copyUser.addEventListener('click', () => void this.copy(entry.username, 'Username', copyUser));
+
+    const row = (label: string, value: Node | string, action?: HTMLElement | null, oneLine = false) =>
+      h('div', { class: 'row' }, h('div', { class: 'label' }, label), h('div', { class: oneLine ? 'value one-line' : 'value' }, value), action ?? null);
 
     return h(
       'section',
       { class: 'page' },
-      this.header(),
+      this.header({ label: 'All passwords', onclick: () => this.go({ name: 'list' }) }),
       h(
         'div',
-        { class: 'card' },
-        h('button', { type: 'button', class: 'ghost back', onclick: () => this.go({ name: 'list' }) }, '‹ Back'),
+        { class: 'entry-head' },
+        avatar(entry.name, true),
         h(
           'div',
-          { class: 'entry-head' },
-          avatar(entry.name, true),
-          h('div', {}, h('h2', {}, entry.name), entry.tier === 'important' ? h('span', { class: 'tag important' }, '★ Important') : null),
+          {},
+          h('h2', {}, entry.name),
+          h(
+            'p',
+            { class: 'muted' },
+            entry.tier === 'important' ? h('span', { class: 'tag important' }, '★ Important') : null,
+            entry.category ? h('span', { class: 'tag' }, entry.category) : null,
+          ),
         ),
+      ),
+      h('div', { class: 'big-actions' }, copyUser, copyPw),
+      h(
+        'div',
+        { class: 'group' },
+        row('Username', entry.username || '—'),
+        row('Password', pwValue, entry.password ? toggle : null),
         entry.website
           ? row(
               'Website',
-              url ? h('a', { href: url, target: '_blank', rel: 'noopener noreferrer' }, entry.website) : entry.website,
+              entry.website,
+              url ? h('a', { href: url, target: '_blank', rel: 'noopener noreferrer', class: 'link' }, 'Open ↗') : null,
+              true,
             )
           : null,
-        row(
-          'Username',
-          entry.username || '—',
-          h('button', { type: 'button', class: 'small', onclick: () => void this.copy(entry.username, 'Username'), disabled: !entry.username }, 'Copy'),
-        ),
-        row(
-          'Password',
-          pwValue,
-          toggle,
-          h('button', { type: 'button', class: 'small primary', onclick: () => void this.copy(entry.password, 'Password'), disabled: !entry.password }, 'Copy'),
-        ),
-        entry.category ? row('Category', entry.category) : null,
         entry.notes ? row('Notes', h('span', { class: 'notes' }, entry.notes)) : null,
-        h(
-          'div',
-          { class: 'actions' },
-          h('button', { type: 'button', onclick: () => this.go({ name: 'edit', id }) }, 'Edit'),
-          h('button', { type: 'button', class: 'danger', onclick: () => this.confirmDelete(entry) }, 'Delete'),
-        ),
+      ),
+      h(
+        'div',
+        { class: 'actions quiet' },
+        h('button', { type: 'button', onclick: () => this.go({ name: 'edit', id }) }, 'Edit'),
+        h('button', { type: 'button', class: 'danger', onclick: () => this.confirmDelete(entry) }, 'Delete'),
       ),
     );
   }
@@ -690,7 +805,7 @@ export class App {
     return h(
       'section',
       { class: 'page kit-page' },
-      afterSetup ? null : this.header(),
+      afterSetup ? null : this.header({ label: 'Settings', onclick: () => this.go({ name: 'settings' }) }),
       h(
         'div',
         { class: 'card kit' },
@@ -749,11 +864,10 @@ export class App {
     return h(
       'section',
       { class: 'page' },
-      this.header(),
+      this.header({ label: 'All passwords', onclick: () => this.go({ name: 'list' }) }),
       h(
         'div',
         { class: 'card' },
-        h('button', { type: 'button', class: 'ghost back', onclick: () => this.go({ name: 'list' }) }, '‹ Back'),
         h('h2', {}, 'Settings'),
         h('h3', {}, 'Master password'),
         h('p', { class: 'muted' }, 'Change it any time. Your other devices pick up the new one when they next sync.'),
@@ -809,7 +923,7 @@ export class App {
     return h(
       'section',
       { class: 'page' },
-      afterSetup ? null : this.header(),
+      afterSetup ? null : this.header({ label: 'Settings', onclick: () => { clearAll(); this.go({ name: 'settings' }); } }),
       h(
         'form',
         {
@@ -845,7 +959,6 @@ export class App {
             }
           },
         },
-        afterSetup ? null : h('button', { type: 'button', class: 'ghost back', onclick: () => { clearAll(); this.go({ name: 'settings' }); } }, '‹ Back'),
         h('h2', {}, afterSetup ? 'Next: your recovery questions' : 'Recovery questions'),
         h(
           'p',
@@ -956,7 +1069,7 @@ export class App {
     return h(
       'section',
       { class: 'page' },
-      this.header(),
+      this.header(rescue ? undefined : { label: 'Settings', onclick: () => { wipe(); this.go({ name: 'settings' }); } }),
       h(
         'form',
         {
@@ -991,9 +1104,6 @@ export class App {
             }
           },
         },
-        rescue
-          ? null
-          : h('button', { type: 'button', class: 'ghost back', onclick: () => { wipe(); this.go({ name: 'settings' }); } }, '‹ Back'),
         h('h2', {}, rescue ? 'You’re in. Choose a new master password?' : 'Change master password'),
         rescue
           ? h('p', {}, 'Your recovery answers worked. We recommend choosing a new master password now, so you don’t have to rely on the questions again. Your passwords and questions stay as they are.')
@@ -1056,14 +1166,14 @@ export class App {
     dialog.querySelector<HTMLElement>('[data-autofocus]')?.focus();
   }
 
-  private renderEdit(id: string | null): HTMLElement {
+  private renderEdit(id: string | null, prefill = ''): HTMLElement {
     const existing = id ? this.session!.get(id) : undefined;
     const field = (name: keyof EntryFields, label: string, input: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement) => {
       input.id = `f-${name}`;
       input.name = name;
       return h('div', { class: 'field' }, h('label', { for: input.id }, label), input);
     };
-    const name = h('input', { type: 'text', value: existing?.name ?? '', 'data-autofocus': true, ...NO_SAVE });
+    const name = h('input', { type: 'text', value: existing?.name ?? prefill, 'data-autofocus': true, ...NO_SAVE });
     const website = h('input', { type: 'text', value: existing?.website ?? '', inputmode: 'url', ...NO_SAVE, autocapitalize: 'off', placeholder: 'example.com' });
     const username = h('input', { type: 'text', value: existing?.username ?? '', ...NO_SAVE, autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false' });
     const password = h('input', {
@@ -1128,10 +1238,11 @@ export class App {
         save.disabled = false;
       }
     });
+    const cancel = () => this.go(existing ? { name: 'view', id: existing.id } : { name: 'list' });
     return h(
       'section',
       { class: 'page' },
-      this.header(),
+      this.header({ label: existing ? existing.name : 'All passwords', onclick: cancel }),
       h(
         'div',
         {
