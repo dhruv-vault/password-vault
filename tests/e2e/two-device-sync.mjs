@@ -83,7 +83,7 @@ await add(phone, 'Phone Entry');
 await phone.waitForFunction(() => document.querySelector('#sync-status')?.textContent.includes('Synced'));
 await phone.waitForTimeout(2500);
 // Mac: lock and unlock -> sync pulls phone entry
-await mac.click('text=🔒 Lock'); await mac.fill('#pw', M); await mac.click('button[type=submit]');
+await mac.click('button.lock'); await mac.fill('#pw', M); await mac.click('button[type=submit]');
 await mac.waitForSelector('.entry');
 await mac.waitForFunction(() => document.querySelectorAll('.entry').length === 2, null, { timeout: 8000 });
 console.log('mac list after re-unlock:', await mac.$$eval('.entry .name', (n) => n.map((x) => x.textContent)), await status(mac));

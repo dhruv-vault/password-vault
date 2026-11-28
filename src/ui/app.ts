@@ -17,7 +17,7 @@ import {
 import type { VaultStore } from '../storage/local-store';
 import { GOOGLE_CLIENT_ID } from '../config';
 import { SyncController, type SyncStatus } from '../sync/controller';
-import { clear, h } from './dom';
+import { clear, h, icon } from './dom';
 import { BIOMETRIC_KEY, BiometricOutdatedError, newPrfSalt, openEverydayKey, parseBiometricRecord, sealEverydayKey } from '../crypto/biometric';
 import { base64ToBytes } from '../crypto/encoding';
 import { BiometricCancelledError, BiometricUnsupportedError, biometricPrf, biometricsAvailable, createBiometricPasskey } from '../biometric-device';
@@ -653,8 +653,8 @@ export class App {
           ? h('button', { type: 'button', class: 'ghost back', onclick: back.onclick }, `‹ ${back.label}`)
           : h('span', { class: 'title' }, APP_NAME),
         h('span', { class: 'spacer' }),
-        h('button', { type: 'button', class: 'ghost icon', 'aria-label': 'Settings', title: 'Settings', onclick: () => this.go({ name: 'settings' }) }, '⚙︎'),
-        h('button', { type: 'button', class: 'lock', title: 'Lock the vault (log out)', onclick: () => this.lock() }, '🔒 Lock'),
+        h('button', { type: 'button', class: 'ghost icon', 'aria-label': 'Settings', title: 'Settings', onclick: () => this.go({ name: 'settings' }) }, icon('gear')),
+        h('button', { type: 'button', class: 'lock', title: 'Lock the vault (log out)', onclick: () => this.lock() }, icon('lock'), h('span', {}, 'Lock')),
       ),
       this.sync.enabled ? status : null,
     );

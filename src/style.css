@@ -371,8 +371,10 @@ form > button.primary { width: 100%; margin-top: 14px; min-height: 52px; }
 .bar { display: flex; align-items: center; gap: 2px; min-height: 52px; }
 .bar .title { font-size: 2.1rem; }
 .bar .back { padding: 6px 8px 6px 0; font-weight: 400; font-size: 1.05rem; min-height: 44px; max-width: 60vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
-.bar .icon { font-size: 1.35rem; padding: 4px 10px; min-width: 44px; font-weight: 400; }
-.bar .lock { margin-left: 4px; padding: 4px 12px; min-height: 36px; border-radius: 999px; font-weight: 600; font-size: 0.95rem; white-space: nowrap; }
+.bar .icon { font-size: 1.45rem; padding: 4px 10px; min-width: 44px; min-height: 44px; font-weight: 400; display: inline-flex; align-items: center; justify-content: center; }
+.bar .lock { margin-left: 4px; padding: 4px 13px 4px 11px; min-height: 36px; border-radius: 999px; font-weight: 600; font-size: 0.95rem; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; }
+.ico { display: block; flex: none; }
+.bar .lock .ico { font-size: 1.15rem; }
 .spacer { flex: 1; }
 .toolbar { display: flex; gap: 8px; margin: 4px 0 14px; }
 .toolbar input { flex: 1; }
