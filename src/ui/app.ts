@@ -163,7 +163,16 @@ export class App {
       };
       const dialog = h(
         'div',
-        { class: 'overlay', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'imp-title' },
+        {
+          class: 'overlay',
+          role: 'dialog',
+          'aria-modal': 'true',
+          'aria-labelledby': 'imp-title',
+          // Escape works like Cancel.
+          onkeydown: ((e: KeyboardEvent) => {
+            if (e.key === 'Escape') close(false);
+          }) as EventListener,
+        },
         h(
           'form',
           {
@@ -674,7 +683,16 @@ export class App {
   private confirmDelete(entry: Entry): void {
     const dialog = h(
       'div',
-      { class: 'overlay', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'confirm-title' },
+      {
+        class: 'overlay',
+        role: 'dialog',
+        'aria-modal': 'true',
+        'aria-labelledby': 'confirm-title',
+        // Escape works like "Keep it": nothing is deleted.
+        onkeydown: ((e: KeyboardEvent) => {
+          if (e.key === 'Escape') dialog.remove();
+        }) as EventListener,
+      },
       h(
         'div',
         { class: 'card' },
