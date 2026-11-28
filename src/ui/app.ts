@@ -18,6 +18,9 @@ import type { VaultStore } from '../storage/local-store';
 import { GOOGLE_CLIENT_ID } from '../config';
 import { SyncController, type SyncStatus } from '../sync/controller';
 import { clear, h } from './dom';
+import { BIOMETRIC_KEY, BiometricOutdatedError, newPrfSalt, openEverydayKey, parseBiometricRecord, sealEverydayKey } from '../crypto/biometric';
+import { base64ToBytes } from '../crypto/encoding';
+import { BiometricCancelledError, BiometricUnsupportedError, biometricPrf, biometricsAvailable, createBiometricPasskey } from '../biometric-device';
 import { THEMES, type Theme, applyTheme, savedTheme } from './themes';
 
 type Screen =
@@ -114,6 +117,7 @@ export function formatWhen(ms: number): string {
 export function friendlyError(err: unknown): string {
   if (err instanceof WrongPasswordError) return 'That master password didn’t work. Please try again.';
   if (err instanceof WrongAnswersError) return err.message;
+  if (err instanceof BiometricOutdatedError || err instanceof BiometricUnsupportedError || err instanceof BiometricCancelledError) return err.message;
   if (err instanceof TamperedVaultError) return 'The saved vault looks damaged or changed, so it won’t open.';
   if (err instanceof VaultFormatError) return err.message;
   if (err instanceof Error && err.message && !/\b(key|password)\b.*[:=]/i.test(err.message)) return err.message;
@@ -537,6 +541,36 @@ export class App {
     const error = h('p', { class: 'error', role: 'alert' });
     const button = h('button', { type: 'submit', class: 'primary' }, 'Unlock');
     const forgot = h('div', { class: 'forgot' });
+    const bio = h('div', { class: 'bio-unlock' });
+    void this.biometricRecord().then(async (record) => {
+      if (!record || !(await biometricsAvailable())) return;
+      const btn = h('button', { type: 'button', class: 'primary bio-btn' }, 'Unlock with Face ID / Touch ID');
+      btn.addEventListener('click', async () => {
+        error.textContent = '';
+        this.sync.signInDuringTap();
+        btn.disabled = true;
+        try {
+          const file = await VaultSession.savedFile(this.deps.store);
+          if (!file) throw new Error('No vault on this device yet.');
+          const prf = await biometricPrf(base64ToBytes(record.credentialId), base64ToBytes(record.prfSalt));
+          const key = await openEverydayKey(prf, record, file);
+          const session = await VaultSession.openWithEverydayKey(key, file, this.deps.store, this.sessionOptions);
+          pw.value = '';
+          this.startSession(session);
+        } catch (err) {
+          if (err instanceof BiometricOutdatedError) {
+            await this.deps.store.delete(BIOMETRIC_KEY);
+            bio.remove();
+          }
+          error.textContent =
+            err instanceof BiometricCancelledError
+              ? 'Face ID / Touch ID didn’t finish. Try again, or type your master password.'
+              : friendlyError(err);
+          btn.disabled = false;
+        }
+      });
+      bio.append(btn, h('p', { class: 'or' }, 'or type your master password'));
+    });
     void VaultSession.recoveryQuestions(this.deps.store).then((questions) => {
       if (!questions) return;
       forgot.append(
@@ -581,6 +615,7 @@ export class App {
       dial(),
       h('h1', {}, APP_NAME),
       h('p', { class: 'tagline' }, message ?? 'Your passwords, under lock and key.'),
+      bio,
       h('label', { for: 'pw' }, 'Master password'),
       h('div', { class: 'pw-box' }, pw, revealToggle(pw)),
       error,
@@ -1023,6 +1058,8 @@ export class App {
         h('h3', {}, 'Look'),
         h('p', { class: 'muted' }, 'Each look has its own colours and lettering. This device remembers your choice.'),
         this.renderThemePicker(),
+        h('h3', {}, 'Face ID / Touch ID'),
+        this.renderBiometricSetting(),
         h('h3', {}, 'Master password'),
         h('p', { class: 'muted' }, 'Change it any time. Your other devices pick up the new one when they next sync.'),
         h('button', { type: 'button', onclick: () => this.go({ name: 'newpw', afterRecovery: false }) }, 'Change master password'),
@@ -1040,6 +1077,137 @@ export class App {
         h('button', { type: 'button', onclick: () => this.go({ name: 'kit', afterSetup: false }) }, 'Open emergency kit'),
       ),
     );
+  }
+
+  private async biometricRecord() {
+    return parseBiometricRecord(await this.deps.store.get(BIOMETRIC_KEY));
+  }
+
+  /** Settings: switch Face ID / Touch ID on or off for this device. */
+  private renderBiometricSetting(): HTMLElement {
+    const box = h('div', { class: 'bio-setting' }, h('p', { class: 'muted' }, 'Checking this device…'));
+    const fill = async () => {
+      const [available, record] = await Promise.all([biometricsAvailable(), this.biometricRecord()]);
+      clear(box);
+      if (record) {
+        box.append(
+          h('p', { class: 'muted' }, '✓ On for this device. A glance opens your everyday passwords. Bank, email and other Important entries still need your master password.'),
+          h(
+            'button',
+            {
+              type: 'button',
+              onclick: async () => {
+                await this.deps.store.delete(BIOMETRIC_KEY);
+                this.toast('Face ID / Touch ID switched off on this device.');
+                void fill();
+              },
+            },
+            'Switch off on this device',
+          ),
+        );
+      } else if (!available) {
+        box.append(h('p', { class: 'muted' }, 'This device or browser can’t use Face ID or Touch ID for the vault. Your master password works as usual.'));
+      } else {
+        box.append(
+          h('p', { class: 'muted' }, 'Open your everyday passwords with a glance or a touch instead of typing. Bank, email and other Important entries will still ask for your master password.'),
+          h('button', { type: 'button', class: 'primary', onclick: () => void this.turnOnBiometric().then(fill) }, 'Switch on'),
+        );
+      }
+    };
+    void fill();
+    return box;
+  }
+
+  /**
+   * Two taps, because phones only allow Face ID right after a tap: first the master
+   * password (to prove it's him and get the key), then "Use Face ID" to make the passkey.
+   */
+  private turnOnBiometric(): Promise<void> {
+    return new Promise((resolve) => {
+      const session = this.session!;
+      const pw = h('input', { type: 'password', id: 'bio-pw', ...NO_SAVE });
+      const error = h('p', { class: 'error', role: 'alert' });
+      const step = h('div', {});
+      const close = () => {
+        pw.value = '';
+        dialog.remove();
+        resolve();
+      };
+      const askPassword = () => {
+        clear(step);
+        const ok = h('button', { type: 'submit', class: 'primary' }, 'Next');
+        step.append(
+          h('p', {}, 'First, your master password, to confirm it’s you.'),
+          h('label', { for: 'bio-pw' }, 'Master password'),
+          h('div', { class: 'pw-box' }, pw, revealToggle(pw)),
+          error,
+          h('div', { class: 'actions' }, h('button', { type: 'button', onclick: close }, 'Cancel'), ok),
+        );
+        form.onsubmit = async (e: Event) => {
+          e.preventDefault();
+          if (!pw.value) return;
+          ok.disabled = true;
+          ok.textContent = 'Checking…';
+          error.textContent = '';
+          try {
+            const { key, file } = await session.everydayKeyForBiometric(pw.value);
+            pw.value = '';
+            askFace(key, file);
+          } catch (err) {
+            error.textContent = friendlyError(err);
+            ok.disabled = false;
+            ok.textContent = 'Next';
+            pw.select();
+          }
+        };
+        pw.focus();
+      };
+      const askFace = (key: CryptoKey, file: { vaultId: Uint8Array<ArrayBuffer>; lockVersion: number }) => {
+        clear(step);
+        error.textContent = '';
+        const salt = newPrfSalt();
+        let credentialId: Uint8Array<ArrayBuffer> | null = null;
+        const go = h('button', { type: 'submit', class: 'primary' }, 'Use Face ID / Touch ID');
+        step.append(
+          h('p', {}, 'Now tap the button and look at your phone, or touch the sensor.'),
+          error,
+          h('div', { class: 'actions' }, h('button', { type: 'button', onclick: close }, 'Cancel'), go),
+        );
+        form.onsubmit = async (e: Event) => {
+          e.preventDefault();
+          go.disabled = true;
+          error.textContent = '';
+          try {
+            let prf: Uint8Array<ArrayBuffer> | null;
+            if (!credentialId) {
+              const made = await createBiometricPasskey(salt);
+              credentialId = made.credentialId;
+              prf = made.prfOutput;
+            } else {
+              prf = await biometricPrf(credentialId, salt);
+            }
+            if (!prf) {
+              // Some devices need one more glance to hand over the secret.
+              go.textContent = 'One more time';
+              go.disabled = false;
+              return;
+            }
+            const record = await sealEverydayKey(prf, key, file, credentialId, salt);
+            await this.deps.store.set(BIOMETRIC_KEY, JSON.stringify(record));
+            this.toast('Face ID / Touch ID is on for this device.');
+            close();
+          } catch (err) {
+            error.textContent = friendlyError(err);
+            go.disabled = err instanceof BiometricUnsupportedError;
+            if (!go.disabled) go.textContent = 'Try again';
+          }
+        };
+      };
+      const form = h('form', { class: 'card' }, h('h2', { id: 'bio-title' }, 'Switch on Face ID / Touch ID'), step);
+      const dialog = h('div', { class: 'overlay', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'bio-title' }, form);
+      this.deps.root.append(dialog);
+      askPassword();
+    });
   }
 
   /** Cards that each show their own look, like a paint chip. Tap one to wear it. */
