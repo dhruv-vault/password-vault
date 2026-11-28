@@ -25,7 +25,7 @@ The rest can wait until we reach them.
 
 Done in October: project skeleton and the repo `dhruvc0110/password-vault`. It stays private until Phase 3, when it goes public so it can be hosted. Optional: add a passkey to your GitHub account for extra protection.
 
-## Phase 1 — The lock (the most important part)
+## Phase 1 — The lock (the most important part) ✅ Built, waiting for your OK
 
 - **1.1 Encryption core.** Turning your master password into a key, and locking and unlocking data with it.
 - **1.2 Vault file format.** The locked box itself: a small label on the outside, everything else sealed.

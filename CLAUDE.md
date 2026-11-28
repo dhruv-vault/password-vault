@@ -145,6 +145,7 @@ _Update this after every session: date, phase, what got done, what's next._
 - 2026-10-06 — Phase 0 started. Checked Mac: Node, git, Homebrew, GitHub CLI already installed. Created project skeleton (TypeScript + Vite + Vitest, exact versions); first test passes and build works. Next: GitHub account + passkey, first push.
 - 2026-10-19 — Project folder moved; re-verified tests/build. GitHub account ready; code saved to private repo `dhruvc0110/password-vault`. Next: passkey on GitHub, then Phase 1.
 - 2026-11-28 — Work moves to cloud sessions (no longer on his Mac). Plan re-prioritised into Must / Should / Could / Don't Want and build phases reordered; detailed step list in `docs/BUILD-PLAN.md`. Phase 0 is done apart from the optional GitHub passkey. Next: Phase 1 (the lock).
+- 2026-11-28 — Phase 1 built (PR, awaiting his OK): Argon2id master key, separate Everyday/Important keys, versioned vault file with tamper-checked header, 27 tests (wrong password, tampering, swapped pieces, unsafe settings, no plaintext in the saved file). Automatic checks now run on every PR. Next: Phase 2 (the app on his Mac).
 
 ## 8. Decisions log
 
@@ -156,3 +157,7 @@ _Record every decision he makes and every technical choice you make beyond Secti
 - 2026-11-27 — Re-sorted all features into Must / Should / Could / Don't Want. Auto-fill moved from out of scope to Should Have (needs a browser extension, comes after all Must Haves). CSV import and Face ID are Should Have. Password maker and KeePass export dropped to Could Have (now Phase 8), so the KeePass escape hatch is no longer guaranteed early; the emergency kit and Drive backups are the safety net until then. Password health check and breach check are now Don't Want. Build phases reordered to match.
 - 2026-11-27 — He chose a **public** repo, so GitHub Pages hosting is free. No secrets ever go in the code. The visibility switch happens at Phase 3, when we first publish.
 - 2026-11-28 — Building now happens in cloud sessions, not on his Mac. Each step arrives as a pull request for him to approve.
+- 2026-11-28 — Pinned `hash-wasm` at 4.12.0 (Nov 2024), not the newest 4.13.0. Why: 4.13.0 came out only three weeks ago after two quiet years, so we use the long-proven version for the crypto library. Revisit later.
+- 2026-11-28 — Vault file format v1 is JSON. The header (format, version, Argon2 settings, salt) is plain text but tamper-checked: it is part of the associated data of every sealed piece, together with a slot label (`key:everyday`, `section:important`, …), so editing the header or swapping pieces fails. Files with Argon2 settings outside safe limits (min 19 MiB / 2 passes, max 1 GiB) are refused.
+- 2026-11-28 — Default Argon2id is 64 MiB, 3 passes. Time it on his iPhone in Phase 3 and raise it if unlock is comfortably fast.
+- 2026-11-28 — Added a GitHub Actions check (tests + build) on every PR and on main.
