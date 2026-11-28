@@ -491,13 +491,16 @@ export class App {
       clear(results);
       const items = session.list(this.query);
       if (items.length === 0) {
-        results.append(
-          h(
-            'li',
-            { class: 'empty' },
-            this.query ? 'Nothing matches that search.' : 'No passwords yet. Tap “Add” to save your first one.',
-          ),
-        );
+        // While Important is locked its entries are hidden, so don't say "no passwords".
+        const importantLocked = !session.isUnlocked('important');
+        const message = this.query
+          ? importantLocked
+            ? 'Nothing matches that search. Important entries are locked, so they aren’t searched. Unlock them above to include them.'
+            : 'Nothing matches that search.'
+          : importantLocked
+            ? 'No passwords showing. Important entries stay hidden until you unlock them above. Tap “Add” to save a new one.'
+            : 'No passwords yet. Tap “Add” to save your first one.';
+        results.append(h('li', { class: 'empty' }, message));
         return;
       }
       for (const entry of items) {
