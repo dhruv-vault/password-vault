@@ -32,7 +32,7 @@ Done in October: project skeleton and the repo `dhruvc0110/password-vault`. It s
 - **1.3 Two keys.** Separate keys for Everyday and Important entries.
   *Try it:* nothing to click yet. You'll get a plain summary of what the tests prove (wrong password fails, a tampered file is rejected).
 
-## Phase 2 — The app (on your Mac, in the browser)
+## Phase 2 — The app (on your Mac, in the browser) ✅ Built
 
 - **2.1 Create vault and unlock screen**, including the plain "there is no password recovery" warning.
 - **2.2 Password list with search.**

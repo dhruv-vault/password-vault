@@ -146,6 +146,7 @@ _Update this after every session: date, phase, what got done, what's next._
 - 2026-10-19 — Project folder moved; re-verified tests/build. GitHub account ready; code saved to private repo `dhruvc0110/password-vault`. Next: passkey on GitHub, then Phase 1.
 - 2026-11-28 — Work moves to cloud sessions (no longer on his Mac). Plan re-prioritised into Must / Should / Could / Don't Want and build phases reordered; detailed step list in `docs/BUILD-PLAN.md`. Phase 0 is done apart from the optional GitHub passkey. Next: Phase 1 (the lock).
 - 2026-11-28 — Phase 1 built (PR, awaiting his OK): Argon2id master key, separate Everyday/Important keys, versioned vault file with tamper-checked header, 27 tests (wrong password, tampering, swapped pieces, unsafe settings, no plaintext in the saved file). Automatic checks now run on every PR. Next: Phase 2 (the app on his Mac).
+- 2026-11-28 — Phase 2 built (PR): setup screen with no-recovery warning, unlock, searchable list, add/edit/delete with confirm, copy with 30-second clipboard wipe, 5-minute auto-lock, locks on close. 49 unit tests, plus a click-through in headless Chrome. Next: Phase 3.
 
 ## 8. Decisions log
 
@@ -161,3 +162,6 @@ _Record every decision he makes and every technical choice you make beyond Secti
 - 2026-11-28 — Vault file format v1 is JSON. The header (format, version, Argon2 settings, salt) is plain text but tamper-checked: it is part of the associated data of every sealed piece, together with a slot label (`key:everyday`, `section:important`, …), so editing the header or swapping pieces fails. Files with Argon2 settings outside safe limits (min 19 MiB / 2 passes, max 1 GiB) are refused.
 - 2026-11-28 — Default Argon2id is 64 MiB, 3 passes. Time it on his iPhone in Phase 3 and raise it if unlock is comfortably fast.
 - 2026-11-28 — Added a GitHub Actions check (tests + build) on every PR and on main.
+- 2026-11-28 — Used the recommended defaults without asking (CLAUDE.md §6): app name "Vault", auto-lock 5 min Everyday / 1 min Important, categories Money, Email, Shopping, Entertainment, Work, Home, Other. Master password must be at least 12 characters. All easy to change.
+- 2026-11-28 — Deleted entries are kept as empty markers (no name, password or notes), so deletions can sync in Phase 4. Moving an entry between Everyday and Important gives it a new id and leaves a marker in the old section.
+- 2026-11-28 — Clipboard wipe overwrites with an empty string (a web page can't read the clipboard to check). If iPhone Safari refuses while the app is in the background, it retries when the app comes back.

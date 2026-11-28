@@ -1,0 +1,507 @@
+// The screens: first-time setup, unlock, list, view, add/edit.
+
+import { AutoLock } from '../autolock';
+import { AutoClearClipboard } from '../clipboard';
+import { TamperedVaultError, VaultFormatError, WrongPasswordError } from '../crypto/errors';
+import { type Entry, type EntryFields, CATEGORIES } from '../model';
+import { VaultSession } from '../session';
+import { APP_NAME, CLIPBOARD_CLEAR_MS, EVERYDAY_LOCK_MS, MIN_MASTER_LENGTH } from '../settings';
+import type { VaultStore } from '../storage/local-store';
+import { clear, h } from './dom';
+
+type Screen =
+  | { name: 'loading' }
+  | { name: 'setup' }
+  | { name: 'unlock'; message?: string }
+  | { name: 'list' }
+  | { name: 'view'; id: string }
+  | { name: 'edit'; id: string | null };
+
+export interface AppDeps {
+  root: HTMLElement;
+  store: VaultStore;
+  clipboard?: AutoClearClipboard;
+}
+
+export function safeWebsiteUrl(website: string): string | null {
+  const trimmed = website.trim();
+  if (!trimmed) return null;
+  const withScheme = /^[a-z][a-z0-9+.-]*:/i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  try {
+    const url = new URL(withScheme);
+    return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
+export function friendlyError(err: unknown): string {
+  if (err instanceof WrongPasswordError) return 'That master password didn’t work. Please try again.';
+  if (err instanceof TamperedVaultError) return 'The saved vault looks damaged or changed, so it won’t open.';
+  if (err instanceof VaultFormatError) return err.message;
+  if (err instanceof Error && err.message && !/\b(key|password)\b.*[:=]/i.test(err.message)) return err.message;
+  return 'Something went wrong. Please try again.';
+}
+
+export class App {
+  private session: VaultSession | null = null;
+  private screen: Screen = { name: 'loading' };
+  private query = '';
+  private autolock: AutoLock | null = null;
+  private readonly clipboard: AutoClearClipboard;
+  private toastTimer: ReturnType<typeof setTimeout> | null = null;
+
+  constructor(private readonly deps: AppDeps) {
+    this.clipboard =
+      deps.clipboard ?? new AutoClearClipboard(navigator.clipboard, CLIPBOARD_CLEAR_MS);
+  }
+
+  async start(): Promise<void> {
+    const activity = () => this.autolock?.touch();
+    for (const evt of ['pointerdown', 'keydown', 'scroll', 'touchstart']) {
+      document.addEventListener(evt, activity, { passive: true, capture: true });
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        this.autolock?.check();
+        if (this.clipboard.owesClear) void this.clipboard.clearNow();
+      }
+    });
+    // Closing the tab or app: forget everything.
+    window.addEventListener('pagehide', () => this.lock());
+
+    const exists = await VaultSession.exists(this.deps.store);
+    this.go(exists ? { name: 'unlock' } : { name: 'setup' });
+  }
+
+  // -------------------------------------------------------------------------
+
+  private go(screen: Screen): void {
+    this.screen = screen;
+    this.render();
+  }
+
+  lock(message?: string): void {
+    this.autolock?.stop();
+    this.autolock = null;
+    this.session?.lock();
+    this.session = null;
+    this.query = '';
+    void this.clipboard.clearNow();
+    if (this.screen.name !== 'setup' && this.screen.name !== 'loading') {
+      this.go({ name: 'unlock', message });
+    }
+  }
+
+  private startSession(session: VaultSession): void {
+    this.session = session;
+    this.autolock = new AutoLock({
+      timeoutMs: EVERYDAY_LOCK_MS,
+      onLock: () => this.lock('Locked after a few minutes of no use.'),
+    });
+    this.autolock.start();
+    this.go({ name: 'list' });
+  }
+
+  private toast(text: string): void {
+    const el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = text;
+    el.classList.add('show');
+    if (this.toastTimer) clearTimeout(this.toastTimer);
+    this.toastTimer = setTimeout(() => el.classList.remove('show'), 3000);
+  }
+
+  private async copy(text: string, what: string): Promise<void> {
+    try {
+      await this.clipboard.copy(text);
+      this.toast(`${what} copied. The clipboard clears in ${CLIPBOARD_CLEAR_MS / 1000} seconds.`);
+    } catch {
+      this.toast('Couldn’t copy. Please try again.');
+    }
+  }
+
+  // -------------------------------------------------------------------------
+
+  private render(): void {
+    const { root } = this.deps;
+    clear(root);
+    const view = this.renderScreen();
+    root.append(view, h('div', { id: 'toast', role: 'status', 'aria-live': 'polite' }));
+    const focus = root.querySelector<HTMLElement>('[data-autofocus]');
+    focus?.focus();
+  }
+
+  private renderScreen(): HTMLElement {
+    switch (this.screen.name) {
+      case 'loading':
+        return h('section', { class: 'card center' }, h('p', {}, 'Opening…'));
+      case 'setup':
+        return this.renderSetup();
+      case 'unlock':
+        return this.renderUnlock(this.screen.message);
+      case 'list':
+        return this.renderList();
+      case 'view':
+        return this.renderView(this.screen.id);
+      case 'edit':
+        return this.renderEdit(this.screen.id);
+    }
+  }
+
+  private renderSetup(): HTMLElement {
+    const pw = h('input', { type: 'password', id: 'pw', autocomplete: 'new-password', 'data-autofocus': true });
+    const pw2 = h('input', { type: 'password', id: 'pw2', autocomplete: 'new-password' });
+    const understood = h('input', { type: 'checkbox', id: 'understood' });
+    const error = h('p', { class: 'error', role: 'alert' });
+    const button = h('button', { type: 'submit', class: 'primary' }, 'Create my vault');
+
+    const form = h(
+      'form',
+      {
+        class: 'card',
+        onsubmit: async (e: Event) => {
+          e.preventDefault();
+          error.textContent = '';
+          if (pw.value.length < MIN_MASTER_LENGTH) {
+            error.textContent = `Please use at least ${MIN_MASTER_LENGTH} characters. Five or six random words works well.`;
+            return;
+          }
+          if (pw.value !== pw2.value) {
+            error.textContent = 'The two passwords don’t match.';
+            return;
+          }
+          if (!understood.checked) {
+            error.textContent = 'Please tick the box to confirm you understand there is no password reset.';
+            return;
+          }
+          button.disabled = true;
+          button.textContent = 'Creating…';
+          try {
+            const session = await VaultSession.create(pw.value, this.deps.store);
+            pw.value = '';
+            pw2.value = '';
+            this.startSession(session);
+          } catch (err) {
+            error.textContent = friendlyError(err);
+            button.disabled = false;
+            button.textContent = 'Create my vault';
+          }
+        },
+      },
+      h('h1', {}, `Welcome to ${APP_NAME}`),
+      h('p', {}, 'Choose one master password. It’s the only key to all your other passwords.'),
+      h(
+        'div',
+        { class: 'warning' },
+        h('strong', {}, 'There is no “forgot password”. '),
+        'If you lose the master password, nobody (not even us) can open your vault. Write it down on paper and keep it somewhere safe at home.',
+      ),
+      h('label', { for: 'pw' }, 'Master password'),
+      pw,
+      h('label', { for: 'pw2' }, 'Type it again'),
+      pw2,
+      h('label', { class: 'check', for: 'understood' }, understood, ' I understand there is no way to reset it.'),
+      error,
+      button,
+    );
+    return form;
+  }
+
+  private renderUnlock(message?: string): HTMLElement {
+    const pw = h('input', {
+      type: 'password',
+      id: 'pw',
+      autocomplete: 'current-password',
+      'data-autofocus': true,
+    });
+    const error = h('p', { class: 'error', role: 'alert' });
+    const button = h('button', { type: 'submit', class: 'primary' }, 'Unlock');
+    return h(
+      'form',
+      {
+        class: 'card',
+        onsubmit: async (e: Event) => {
+          e.preventDefault();
+          if (!pw.value) return;
+          error.textContent = '';
+          button.disabled = true;
+          button.textContent = 'Unlocking…';
+          try {
+            const session = await VaultSession.open(pw.value, this.deps.store);
+            pw.value = '';
+            this.startSession(session);
+          } catch (err) {
+            pw.value = '';
+            error.textContent = friendlyError(err);
+            button.disabled = false;
+            button.textContent = 'Unlock';
+            pw.focus();
+          }
+        },
+      },
+      h('h1', {}, `🔒 ${APP_NAME}`),
+      message ? h('p', { class: 'muted' }, message) : null,
+      h('label', { for: 'pw' }, 'Master password'),
+      pw,
+      error,
+      button,
+    );
+  }
+
+  private header(...right: HTMLElement[]): HTMLElement {
+    return h(
+      'header',
+      { class: 'bar' },
+      h('span', { class: 'title' }, APP_NAME),
+      h('span', { class: 'spacer' }),
+      ...right,
+      h('button', { type: 'button', class: 'ghost', onclick: () => this.lock() }, '🔒 Lock'),
+    );
+  }
+
+  private renderList(): HTMLElement {
+    const session = this.session!;
+    const results = h('ul', { class: 'entries' });
+    const fill = () => {
+      clear(results);
+      const items = session.list(this.query);
+      if (items.length === 0) {
+        results.append(
+          h(
+            'li',
+            { class: 'empty' },
+            this.query ? 'Nothing matches that search.' : 'No passwords yet. Tap “Add” to save your first one.',
+          ),
+        );
+        return;
+      }
+      for (const entry of items) {
+        results.append(
+          h(
+            'li',
+            {},
+            h(
+              'button',
+              { type: 'button', class: 'entry', onclick: () => this.go({ name: 'view', id: entry.id }) },
+              h('span', { class: 'name' }, entry.tier === 'important' ? `⭐ ${entry.name}` : entry.name),
+              h('span', { class: 'sub' }, entry.username || entry.website || ''),
+              entry.category ? h('span', { class: 'tag' }, entry.category) : null,
+            ),
+          ),
+        );
+      }
+    };
+    const search = h('input', {
+      type: 'search',
+      placeholder: 'Search',
+      'aria-label': 'Search',
+      value: this.query,
+      autocomplete: 'off',
+      oninput: (e: Event) => {
+        this.query = (e.target as HTMLInputElement).value;
+        fill();
+      },
+    });
+    fill();
+    return h(
+      'section',
+      { class: 'page' },
+      this.header(),
+      h(
+        'div',
+        { class: 'toolbar' },
+        search,
+        h('button', { type: 'button', class: 'primary', onclick: () => this.go({ name: 'edit', id: null }) }, '+ Add'),
+      ),
+      results,
+    );
+  }
+
+  private renderView(id: string): HTMLElement {
+    const entry = this.session!.get(id);
+    if (!entry) {
+      queueMicrotask(() => this.go({ name: 'list' }));
+      return h('section', {});
+    }
+    const pwValue = h('span', { class: 'secret' }, '••••••••••');
+    let shown = false;
+    const toggle = h('button', { type: 'button', class: 'ghost small' }, 'Show');
+    toggle.addEventListener('click', () => {
+      shown = !shown;
+      pwValue.textContent = shown ? entry.password : '••••••••••';
+      toggle.textContent = shown ? 'Hide' : 'Show';
+    });
+    const url = safeWebsiteUrl(entry.website);
+
+    const row = (label: string, value: Node | string, ...actions: HTMLElement[]) =>
+      h('div', { class: 'row' }, h('div', { class: 'label' }, label), h('div', { class: 'value' }, value), ...actions);
+
+    return h(
+      'section',
+      { class: 'page' },
+      this.header(),
+      h(
+        'div',
+        { class: 'card' },
+        h('button', { type: 'button', class: 'ghost back', onclick: () => this.go({ name: 'list' }) }, '‹ Back'),
+        h('h2', {}, entry.name),
+        entry.tier === 'important' ? h('p', { class: 'tag important' }, 'Important') : null,
+        entry.website
+          ? row(
+              'Website',
+              url ? h('a', { href: url, target: '_blank', rel: 'noopener noreferrer' }, entry.website) : entry.website,
+            )
+          : null,
+        row(
+          'Username',
+          entry.username || '—',
+          h('button', { type: 'button', class: 'small', onclick: () => void this.copy(entry.username, 'Username'), disabled: !entry.username }, 'Copy'),
+        ),
+        row(
+          'Password',
+          pwValue,
+          toggle,
+          h('button', { type: 'button', class: 'small primary', onclick: () => void this.copy(entry.password, 'Password'), disabled: !entry.password }, 'Copy'),
+        ),
+        entry.category ? row('Category', entry.category) : null,
+        entry.notes ? row('Notes', h('span', { class: 'notes' }, entry.notes)) : null,
+        h(
+          'div',
+          { class: 'actions' },
+          h('button', { type: 'button', onclick: () => this.go({ name: 'edit', id }) }, 'Edit'),
+          h('button', { type: 'button', class: 'danger', onclick: () => this.confirmDelete(entry) }, 'Delete'),
+        ),
+      ),
+    );
+  }
+
+  private confirmDelete(entry: Entry): void {
+    const dialog = h(
+      'div',
+      { class: 'overlay', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'confirm-title' },
+      h(
+        'div',
+        { class: 'card' },
+        h('h2', { id: 'confirm-title' }, 'Are you sure?'),
+        h('p', {}, `Delete “${entry.name}”? This can’t be undone.`),
+        h(
+          'div',
+          { class: 'actions' },
+          h('button', { type: 'button', 'data-autofocus': true, onclick: () => dialog.remove() }, 'Keep it'),
+          h(
+            'button',
+            {
+              type: 'button',
+              class: 'danger',
+              onclick: async () => {
+                dialog.remove();
+                try {
+                  await this.session!.remove(entry.id);
+                  this.toast('Deleted.');
+                  this.go({ name: 'list' });
+                } catch (err) {
+                  this.toast(friendlyError(err));
+                }
+              },
+            },
+            'Delete',
+          ),
+        ),
+      ),
+    );
+    this.deps.root.append(dialog);
+    dialog.querySelector<HTMLElement>('[data-autofocus]')?.focus();
+  }
+
+  private renderEdit(id: string | null): HTMLElement {
+    const existing = id ? this.session!.get(id) : undefined;
+    const field = (name: keyof EntryFields, label: string, input: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement) => {
+      input.id = `f-${name}`;
+      input.name = name;
+      return h('div', { class: 'field' }, h('label', { for: input.id }, label), input);
+    };
+    const name = h('input', { type: 'text', value: existing?.name ?? '', required: true, 'data-autofocus': true, autocomplete: 'off' });
+    const website = h('input', { type: 'text', value: existing?.website ?? '', inputmode: 'url', autocomplete: 'off', placeholder: 'example.com' });
+    const username = h('input', { type: 'text', value: existing?.username ?? '', autocomplete: 'off', autocapitalize: 'off' });
+    const password = h('input', { type: 'password', id: 'f-password', name: 'password', value: existing?.password ?? '', autocomplete: 'new-password' });
+    const showPw = h('button', { type: 'button', class: 'ghost small' }, 'Show');
+    showPw.addEventListener('click', () => {
+      password.type = password.type === 'password' ? 'text' : 'password';
+      showPw.textContent = password.type === 'password' ? 'Show' : 'Hide';
+    });
+    const category = h('select', {});
+    const currentCat = existing?.category ?? '';
+    const cats: string[] = [...CATEGORIES];
+    if (currentCat && !cats.includes(currentCat)) cats.push(currentCat);
+    category.append(h('option', { value: '' }, '—'));
+    for (const c of cats) category.append(h('option', { value: c, selected: c === currentCat }, c));
+    const tier = h('select', {});
+    tier.append(
+      h('option', { value: 'everyday', selected: (existing?.tier ?? 'everyday') === 'everyday' }, 'Everyday (shopping, streaming, forums)'),
+      h('option', { value: 'important', selected: existing?.tier === 'important' }, 'Important (bank, email, anything with money)'),
+    );
+    const notes = h('textarea', { rows: 3 });
+    notes.value = existing?.notes ?? '';
+    const error = h('p', { class: 'error', role: 'alert' });
+    const save = h('button', { type: 'submit', class: 'primary' }, 'Save');
+
+    return h(
+      'section',
+      { class: 'page' },
+      this.header(),
+      h(
+        'form',
+        {
+          class: 'card',
+          onsubmit: async (e: Event) => {
+            e.preventDefault();
+            error.textContent = '';
+            const fields: EntryFields = {
+              name: name.value,
+              website: website.value,
+              username: username.value,
+              password: password.value,
+              notes: notes.value,
+              category: category.value,
+              tier: tier.value === 'important' ? 'important' : 'everyday',
+            };
+            save.disabled = true;
+            try {
+              const saved = existing
+                ? await this.session!.update(existing.id, fields)
+                : await this.session!.add(fields);
+              this.toast('Saved.');
+              this.go({ name: 'view', id: saved.id });
+            } catch (err) {
+              error.textContent = friendlyError(err);
+              save.disabled = false;
+            }
+          },
+        },
+        h('h2', {}, existing ? 'Edit' : 'Add a password'),
+        field('name', 'Name', name),
+        field('website', 'Website', website),
+        field('username', 'Username or email', username),
+        h('div', { class: 'field' }, h('label', { for: 'f-password' }, 'Password'), h('div', { class: 'inline' }, password, showPw)),
+        field('category', 'Category', category),
+        field('tier', 'Level', tier),
+        field('notes', 'Notes', notes),
+        error,
+        h(
+          'div',
+          { class: 'actions' },
+          h(
+            'button',
+            {
+              type: 'button',
+              onclick: () => this.go(existing ? { name: 'view', id: existing.id } : { name: 'list' }),
+            },
+            'Cancel',
+          ),
+          save,
+        ),
+      ),
+    );
+  }
+}

@@ -1,7 +1,7 @@
 # HANDOFF — Password Vault
 
 **Last updated:** 2026-11-28
-**Phase:** 1 (the lock) built, PR waiting for his OK
+**Phase:** building Phases 2–6 as stacked PRs (each PR is based on the one before)
 
 ## State
 - Work now runs in cloud sessions; each step is a pull request he approves. Nothing runs on his Mac.
