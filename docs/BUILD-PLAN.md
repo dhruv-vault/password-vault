@@ -57,7 +57,7 @@ Done in October: project skeleton and the repo `dhruvc0110/password-vault`. It s
 - **4.5 Monthly backups** in Drive.
   *Try it:* 🖐 edit on your Mac and your phone at the same time, then check both have everything. You can start moving in Everyday passwords after this phase.
 
-## Phase 5 — Safety nets
+## Phase 5 — Safety nets ✅ Built
 
 - **5.1 Everyday and Important levels.** Important entries ask for the master password every time.
 - **5.2 Printable emergency kit.**

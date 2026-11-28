@@ -107,3 +107,26 @@ form > button.primary { width: 100%; margin-top: 12px; }
 .sync.ok { color: #7fd1a8; }
 .drive-fetch { margin-top: 20px; border-top: 1px solid var(--line); padding-top: 12px; text-align: center; }
 .drive-fetch button { width: 100%; }
+
+.important-bar {
+  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left;
+  margin: 0 0 12px; padding: 10px 14px; border: 1px dashed #7d6420; border-radius: var(--radius);
+  background: transparent; color: #ffd479; font-size: 0.95rem;
+}
+.important-bar.open { border-style: solid; }
+
+.kit h1 { font-size: 1.5rem; }
+.kit ol { line-height: 1.6; padding-left: 1.2em; }
+.kit-line { display: flex; align-items: flex-end; gap: 12px; margin: 22px 0; }
+.kit-label { min-width: 11em; color: var(--muted); }
+.kit-blank { flex: 1; border-bottom: 1px solid var(--text); height: 1.4em; }
+
+@media print {
+  :root { --bg: #fff; --card: #fff; --text: #000; --muted: #333; --line: #999; }
+  body { background: #fff; color: #000; padding: 0; }
+  main { max-width: none; padding: 0; }
+  .no-print, .bar, #sync-status, #toast, .overlay { display: none !important; }
+  .card { border: none; padding: 0; margin: 0; }
+  .kit-blank { border-bottom: 1px solid #000; }
+  a { color: #000; }
+}

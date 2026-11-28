@@ -58,6 +58,7 @@ async function add(page, name) {
 // Mac: create vault, connect drive
 const mac = await newDevice();
 await mac.fill('#pw', M); await mac.fill('#pw2', M); await mac.check('#understood'); await mac.click('form > button.primary');
+await mac.click('text=Continue to my vault');
 await mac.waitForSelector('#sync-status');
 console.log('mac status before connect:', await status(mac));
 await mac.waitForTimeout(500);

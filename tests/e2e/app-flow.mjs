@@ -16,8 +16,14 @@ console.log('short pw error:', await page.textContent('.error'));
 await page.fill('#pw', M); await page.fill('#pw2', M); await page.check('#understood');
 let t = Date.now();
 await page.click('button[type=submit]');
+await page.waitForSelector('text=Emergency Kit');
+console.log('create ms', Date.now() - t, '-> kit shown after setup');
+await page.emulateMedia({ media: 'print' });
+await page.screenshot({ path: '/tmp/e2e/kit-print.png', fullPage: true });
+await page.emulateMedia({ media: 'screen' });
+await page.click('text=Continue to my vault');
 await page.waitForSelector('input[type=search]');
-console.log('create ms', Date.now() - t);
+console.log('important bar:', await page.textContent('.important-bar'));
 console.log('empty:', await page.textContent('.entries'));
 for (const [name, user, pw, tier] of [['Streamflix','pat@example.com','Fake-Stream-Pass-111','everyday'],['Prairie Bank','pat.k','Fake-Bank-Pass-999','important']]) {
   await page.click('text=+ Add');
@@ -25,6 +31,11 @@ for (const [name, user, pw, tier] of [['Streamflix','pat@example.com','Fake-Stre
   await page.fill('#f-username', user); await page.fill('#f-password', pw);
   await page.selectOption('#f-tier', tier);
   await page.click('button:has-text("Save")');
+  if (tier === 'important') {
+    await page.waitForSelector('#imp-pw');
+    console.log('asked for master password to save Important');
+    await page.fill('#imp-pw', M); await page.click('.overlay button[type=submit]');
+  }
   await page.waitForSelector('h2:has-text("' + name + '")');
   await page.click('text=‹ Back');
 }
@@ -58,6 +69,24 @@ console.log('wrong:', await page.textContent('.error'));
 await page.fill('#pw', M); t = Date.now(); await page.click('button[type=submit]');
 await page.waitForSelector('input[type=search]');
 console.log('unlock ms', Date.now() - t, 'list:', (await page.$$eval('.entry .name', (n) => n.map((x) => x.textContent))));
+// Important stays locked after unlock; add one, then check list after re-lock
+await page.click('text=+ Add'); await page.fill('#f-name', 'Prairie Bank'); await page.fill('#f-password', 'Fake-Bank-2');
+await page.selectOption('#f-tier', 'important'); await page.click('button:has-text("Save")');
+await page.fill('#imp-pw', 'wrong-pass-123'); await page.click('.overlay button[type=submit]');
+await page.waitForFunction(() => document.querySelector('.overlay .error')?.textContent);
+console.log('important wrong pw:', await page.textContent('.overlay .error'));
+await page.fill('#imp-pw', M); await page.click('.overlay button[type=submit]');
+await page.waitForSelector('h2:has-text("Prairie Bank")'); await page.click('text=‹ Back');
+console.log('with important open:', (await page.$$eval('.entry .name', (n) => n.map((x) => x.textContent))));
+await page.click('.important-bar button:has-text("Lock now")');
+console.log('after lock now:', (await page.$$eval('.entry .name', (n) => n.map((x) => x.textContent))), '|', await page.textContent('.important-bar'));
+await page.click('.important-bar'); await page.fill('#imp-pw', M); await page.click('.overlay button[type=submit]');
+await page.waitForSelector('.important-bar.open');
+console.log('reopened:', (await page.$$eval('.entry .name', (n) => n.map((x) => x.textContent))));
+// simulate leaving the app
+await page.evaluate(() => { Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true }); document.dispatchEvent(new Event('visibilitychange')); });
+console.log('after leaving app:', (await page.$$eval('.entry .name', (n) => n.map((x) => x.textContent))));
+await page.evaluate(() => { Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true }); });
 await page.screenshot({ path: '/tmp/e2e/list.png' });
 await page.reload();
 await page.waitForSelector('#pw');

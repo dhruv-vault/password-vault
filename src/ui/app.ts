@@ -5,7 +5,7 @@ import { AutoClearClipboard } from '../clipboard';
 import { TamperedVaultError, VaultFormatError, WrongPasswordError } from '../crypto/errors';
 import { type Entry, type EntryFields, CATEGORIES } from '../model';
 import { VaultSession } from '../session';
-import { APP_NAME, CLIPBOARD_CLEAR_MS, EVERYDAY_LOCK_MS, MIN_MASTER_LENGTH } from '../settings';
+import { APP_NAME, CLIPBOARD_CLEAR_MS, EVERYDAY_LOCK_MS, IMPORTANT_LOCK_MS, MIN_MASTER_LENGTH } from '../settings';
 import type { VaultStore } from '../storage/local-store';
 import { GOOGLE_CLIENT_ID } from '../config';
 import { SyncController, type SyncStatus } from '../sync/controller';
@@ -17,7 +17,8 @@ type Screen =
   | { name: 'unlock'; message?: string }
   | { name: 'list' }
   | { name: 'view'; id: string }
-  | { name: 'edit'; id: string | null };
+  | { name: 'edit'; id: string | null }
+  | { name: 'kit'; afterSetup: boolean };
 
 export interface AppDeps {
   root: HTMLElement;
@@ -52,6 +53,7 @@ export class App {
   private screen: Screen = { name: 'loading' };
   private query = '';
   private autolock: AutoLock | null = null;
+  private importantLock: AutoLock | null = null;
   private readonly clipboard: AutoClearClipboard;
   private toastTimer: ReturnType<typeof setTimeout> | null = null;
   private readonly sync: SyncController;
@@ -72,11 +74,18 @@ export class App {
   private readonly sessionOptions = { onSaved: (tiers: ('everyday' | 'important')[]) => this.sync.onSaved(tiers) };
 
   async start(): Promise<void> {
-    const activity = () => this.autolock?.touch();
+    const activity = () => {
+      this.autolock?.touch();
+      this.importantLock?.touch();
+    };
     for (const evt of ['pointerdown', 'keydown', 'scroll', 'touchstart']) {
       document.addEventListener(evt, activity, { passive: true, capture: true });
     }
     document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        // Leaving the app: Important entries lock straight away.
+        this.lockImportant(false);
+      }
       if (document.visibilityState === 'visible') {
         this.autolock?.check();
         this.sync.schedule(0);
@@ -99,7 +108,95 @@ export class App {
     this.render();
   }
 
+  /** Locks just the Important entries (they need the master password again). */
+  private lockImportant(rerender = true): void {
+    this.importantLock?.stop();
+    this.importantLock = null;
+    if (!this.session?.isUnlocked('important')) return;
+    this.session.lockTier('important');
+    if (!rerender) {
+      // Re-render on return so nothing Important is left on screen.
+      if (this.screen.name === 'view' || this.screen.name === 'edit') this.screen = { name: 'list' };
+      this.render();
+      return;
+    }
+    const s = this.screen;
+    if ((s.name === 'view' || s.name === 'edit') && s.id && !this.session.get(s.id)) {
+      this.go({ name: 'list' });
+      this.toast('Important entries locked again.');
+    } else if (s.name === 'list') {
+      this.render();
+    }
+  }
+
+  /** Asks for the master password and opens the Important entries. Resolves true if opened. */
+  private askToUnlockImportant(reason: string): Promise<boolean> {
+    return new Promise((resolve) => {
+      const pw = h('input', { type: 'password', id: 'imp-pw', autocomplete: 'current-password' });
+      const error = h('p', { class: 'error', role: 'alert' });
+      const ok = h('button', { type: 'submit', class: 'primary' }, 'Unlock');
+      const close = (result: boolean) => {
+        pw.value = '';
+        dialog.remove();
+        resolve(result);
+      };
+      const dialog = h(
+        'div',
+        { class: 'overlay', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'imp-title' },
+        h(
+          'form',
+          {
+            class: 'card',
+            onsubmit: async (e: Event) => {
+              e.preventDefault();
+              if (!pw.value || !this.session) return;
+              ok.disabled = true;
+              ok.textContent = 'Unlocking…';
+              try {
+                await this.session.unlockTier(pw.value, 'important');
+                this.startImportantTimer();
+                this.sync.schedule(0);
+                close(true);
+              } catch (err) {
+                pw.value = '';
+                error.textContent = friendlyError(err);
+                ok.disabled = false;
+                ok.textContent = 'Unlock';
+                pw.focus();
+              }
+            },
+          },
+          h('h2', { id: 'imp-title' }, '⭐ Important entries'),
+          h('p', {}, reason),
+          h('label', { for: 'imp-pw' }, 'Master password'),
+          pw,
+          error,
+          h(
+            'div',
+            { class: 'actions' },
+            h('button', { type: 'button', onclick: () => close(false) }, 'Cancel'),
+            ok,
+          ),
+        ),
+      );
+      this.deps.root.append(dialog);
+      pw.focus();
+    });
+  }
+
+  private startImportantTimer(): void {
+    this.importantLock?.stop();
+    this.importantLock = new AutoLock({
+      timeoutMs: IMPORTANT_LOCK_MS,
+      checkEveryMs: 2_000,
+      onLock: () => this.lockImportant(true),
+    });
+    this.importantLock.start();
+  }
+
   lock(message?: string): void {
+    this.importantLock?.stop();
+    this.importantLock = null;
     this.autolock?.stop();
     this.autolock = null;
     this.sync.detach();
@@ -112,14 +209,14 @@ export class App {
     }
   }
 
-  private startSession(session: VaultSession): void {
+  private startSession(session: VaultSession, first: Screen = { name: 'list' }): void {
     this.session = session;
     this.autolock = new AutoLock({
       timeoutMs: EVERYDAY_LOCK_MS,
       onLock: () => this.lock('Locked after a few minutes of no use.'),
     });
     this.autolock.start();
-    this.go({ name: 'list' });
+    this.go(first);
     this.sync.attach(session);
   }
 
@@ -166,6 +263,8 @@ export class App {
         return this.renderView(this.screen.id);
       case 'edit':
         return this.renderEdit(this.screen.id);
+      case 'kit':
+        return this.renderKit(this.screen.afterSetup);
     }
   }
 
@@ -201,7 +300,8 @@ export class App {
             const session = await VaultSession.create(pw.value, this.deps.store, this.sessionOptions);
             pw.value = '';
             pw2.value = '';
-            this.startSession(session);
+            session.lockTier('important');
+            this.startSession(session, { name: 'kit', afterSetup: true });
           } catch (err) {
             error.textContent = friendlyError(err);
             button.disabled = false;
@@ -318,7 +418,7 @@ export class App {
           button.disabled = true;
           button.textContent = 'Unlocking…';
           try {
-            const session = await VaultSession.open(pw.value, this.deps.store, undefined, this.sessionOptions);
+            const session = await VaultSession.open(pw.value, this.deps.store, ['everyday'], this.sessionOptions);
             pw.value = '';
             this.startSession(session);
           } catch (err) {
@@ -351,6 +451,7 @@ export class App {
         h('span', { class: 'title' }, APP_NAME),
         h('span', { class: 'spacer' }),
         ...right,
+        h('button', { type: 'button', class: 'ghost', onclick: () => this.go({ name: 'kit', afterSetup: false }) }, 'Emergency kit'),
         h('button', { type: 'button', class: 'ghost', onclick: () => this.lock() }, '🔒 Lock'),
       ),
       this.sync.enabled ? status : null,
@@ -401,6 +502,27 @@ export class App {
       },
     });
     fill();
+    const importantOpen = session.isUnlocked('important');
+    const importantBar = importantOpen
+      ? h(
+          'div',
+          { class: 'important-bar open' },
+          h('span', {}, '⭐ Important entries are open. They lock again after a minute of no use.'),
+          h('button', { type: 'button', class: 'small', onclick: () => this.lockImportant(true) }, 'Lock now'),
+        )
+      : h(
+          'button',
+          {
+            type: 'button',
+            class: 'important-bar',
+            onclick: async () => {
+              if (await this.askToUnlockImportant('Enter your master password to see bank, email and other Important entries.')) {
+                this.render();
+              }
+            },
+          },
+          '⭐ Important entries are locked. Tap to unlock.',
+        );
     return h(
       'section',
       { class: 'page' },
@@ -411,6 +533,7 @@ export class App {
         search,
         h('button', { type: 'button', class: 'primary', onclick: () => this.go({ name: 'edit', id: null }) }, '+ Add'),
       ),
+      importantBar,
       results,
     );
   }
@@ -468,6 +591,55 @@ export class App {
           { class: 'actions' },
           h('button', { type: 'button', onclick: () => this.go({ name: 'edit', id }) }, 'Edit'),
           h('button', { type: 'button', class: 'danger', onclick: () => this.confirmDelete(entry) }, 'Delete'),
+        ),
+      ),
+    );
+  }
+
+  private renderKit(afterSetup: boolean): HTMLElement {
+    const address = `${location.origin}${location.pathname}`;
+    const blank = (label: string) =>
+      h('div', { class: 'kit-line' }, h('span', { class: 'kit-label' }, label), h('span', { class: 'kit-blank' }));
+    return h(
+      'section',
+      { class: 'page kit-page' },
+      afterSetup ? null : this.header(),
+      h(
+        'div',
+        { class: 'card kit' },
+        afterSetup
+          ? h(
+              'div',
+              { class: 'warning no-print' },
+              h('strong', {}, 'One more step: print this page. '),
+              'Write your passwords on it by hand and keep it somewhere safe at home. It’s the only way back in if you forget your master password or lose your devices.',
+            )
+          : null,
+        h('h1', {}, `${APP_NAME}: Emergency Kit`),
+        h('p', {}, 'Keep this sheet somewhere safe at home, like with your important papers. Don’t take a photo of it or save it on a computer.'),
+        h('h2', {}, 'To get back in on a new phone or computer'),
+        h(
+          'ol',
+          {},
+          h('li', {}, 'Open this web address in Safari or Chrome: ', h('strong', {}, address)),
+          h('li', {}, 'Tap “Get my vault from Google Drive” and sign in to the Google account below.'),
+          h('li', {}, 'Unlock it with the master password below.'),
+          h('li', {}, 'Optional: add it to your home screen (Share → Add to Home Screen).'),
+        ),
+        h('h2', {}, 'Write these in by hand'),
+        blank('Master password'),
+        blank(''),
+        blank('Google account (email)'),
+        blank('Google password'),
+        h('p', { class: 'muted' }, 'Nobody can reset your master password, not even us. If you change it, make a new kit.'),
+        h('p', { class: 'muted' }, `Printed ${new Date().toLocaleDateString()}`),
+        h(
+          'div',
+          { class: 'actions no-print' },
+          afterSetup
+            ? h('button', { type: 'button', onclick: () => this.go({ name: 'list' }) }, 'Continue to my vault')
+            : h('button', { type: 'button', onclick: () => this.go({ name: 'list' }) }, '‹ Back'),
+          h('button', { type: 'button', class: 'primary', onclick: () => window.print() }, '🖨 Print'),
         ),
       ),
     );
@@ -564,6 +736,14 @@ export class App {
               tier: tier.value === 'important' ? 'important' : 'everyday',
             };
             save.disabled = true;
+            const needsImportant = fields.tier === 'important' || existing?.tier === 'important';
+            if (needsImportant && !this.session!.isUnlocked('important')) {
+              const opened = await this.askToUnlockImportant('Saving to Important needs your master password.');
+              if (!opened) {
+                save.disabled = false;
+                return;
+              }
+            }
             try {
               const saved = existing
                 ? await this.session!.update(existing.id, fields)
