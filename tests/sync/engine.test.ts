@@ -271,4 +271,71 @@ describe('local file stays valid', () => {
     expect(names(reopened)).toEqual(['From phone']);
     expect(macStore.data.get(VAULT_KEY)).toBe(serializeVault(mac.vaultFile));
   });
+
+  it('a master password changed on one device reaches the other, and no entry is lost', async () => {
+    const { drive, mac, macStore, phone, phoneStore } = await twoDevices();
+    const NEW = 'Barn-Pickup-Maple-Harbor-42';
+    await phone.add(fields({ name: 'Phone entry' }));
+    await mac.add(fields({ name: 'Mac entry' }));
+    await mac.setNewMasterPassword(MASTER, NEW);
+    await sync(mac, drive, macStore);
+    await sync(phone, drive, phoneStore);
+    await sync(mac, drive, macStore);
+    expect(names(mac)).toEqual(['Mac entry', 'Phone entry']);
+    expect(names(phone)).toEqual(['Mac entry', 'Phone entry']);
+    // The phone now uses the new password too; the old one no longer opens it.
+    phone.lock();
+    await expect(VaultSession.open(MASTER, phoneStore, undefined, FAST)).rejects.toThrow();
+    const reopened = await VaultSession.open(NEW, phoneStore, undefined, FAST);
+    expect(reopened.list()).toHaveLength(2);
+    // And Drive's copy opens with it.
+    const fresh = new MemoryStore();
+    await downloadVaultToDevice(drive, fresh, VAULT_KEY, TEST_LIMITS);
+    expect((await VaultSession.open(NEW, fresh, undefined, FAST)).list()).toHaveLength(2);
+  });
+
+  it('a password change reaches a device whose Important section is locked, without mixing anything up', async () => {
+    const { drive, mac, macStore, phone, phoneStore } = await twoDevices();
+    const NEW = 'Barn-Pickup-Maple-Harbor-42';
+    await mac.add(fields({ name: 'Mac bank', tier: 'important' }));
+    await phone.add(fields({ name: 'Phone bank', tier: 'important' }));
+    phone.lockTier('important');
+    await mac.setNewMasterPassword(MASTER, NEW);
+    await sync(mac, drive, macStore);
+    await sync(phone, drive, phoneStore);
+    await phone.unlockTier(NEW, 'important');
+    await sync(phone, drive, phoneStore);
+    await sync(mac, drive, macStore);
+    expect(names(phone)).toEqual(['Mac bank', 'Phone bank']);
+    expect(names(mac)).toEqual(['Mac bank', 'Phone bank']);
+  });
+
+  it('recovery questions set up on one device work on the other', async () => {
+    const { drive, mac, macStore, phone, phoneStore } = await twoDevices();
+    const Q = Array.from({ length: 10 }, (_, i) => `Fake question ${i + 1}?`);
+    const A = Array.from({ length: 10 }, (_, i) => `fake answer ${i + 1}`);
+    await mac.setRecovery(MASTER, Q, A);
+    await sync(mac, drive, macStore);
+    await sync(phone, drive, phoneStore);
+    expect(phone.recoveryQuestions).toEqual(Q);
+    phone.lock();
+    await expect(VaultSession.openWithAnswers(A, phoneStore, FAST)).resolves.toBeDefined();
+  });
+
+  it('if both devices change the password, the later change wins and nothing is lost', async () => {
+    const { drive, mac, macStore, phone, phoneStore } = await twoDevices();
+    await mac.add(fields({ name: 'Mac entry' }));
+    await phone.add(fields({ name: 'Phone entry' }));
+    await mac.setNewMasterPassword(MASTER, 'Mac-New-Fake-Pass-1');
+    await new Promise((r) => setTimeout(r, 5));
+    await phone.setNewMasterPassword(MASTER, 'Phone-New-Fake-Pass-2');
+    await sync(mac, drive, macStore);
+    await sync(phone, drive, phoneStore);
+    await sync(mac, drive, macStore);
+    expect(names(mac)).toEqual(['Mac entry', 'Phone entry']);
+    expect(names(phone)).toEqual(['Mac entry', 'Phone entry']);
+    mac.lock();
+    await expect(VaultSession.open('Phone-New-Fake-Pass-2', macStore, undefined, FAST)).resolves.toBeDefined();
+  });
 });
+

@@ -14,7 +14,7 @@
 // The state saved here (file id, last revision, unsent-changes flags) holds no secrets.
 
 import type { Tier, VaultFile } from '../crypto/vault-file';
-import { TIERS, parseVault, serializeVault } from '../crypto/vault-file';
+import { TIERS, compareLocks, parseVault, serializeVault } from '../crypto/vault-file';
 import { KDF_LIMITS } from '../crypto/kdf';
 import type { KdfLimits } from '../crypto/vault-file';
 import type { VaultSession } from '../session';
@@ -151,8 +151,18 @@ export async function syncOnce(
     const remote: VaultFile = parseVault(await drive.download(meta.id), limits);
     if (!session.isSameVault(remote)) throw new DifferentVaultError();
 
+    // The lock (master password, recovery questions) may have been changed on
+    // another device. The newer lock wins; the tier keys inside never change, so
+    // entries need no re-sealing. Same version but different contents means one
+    // copy was tampered with.
+    const lockOrder = compareLocks(session.vaultFile, remote);
+    if (Number.isNaN(lockOrder)) throw new DifferentVaultError();
     let pulled = false;
-    let needUpload = false;
+    let needUpload = lockOrder > 0;
+    if (lockOrder < 0) {
+      await session.adoptLock(remote);
+      pulled = true;
+    }
     const stillUnsent: Record<Tier, boolean> = { ...state.unsent };
     const behind: Record<Tier, boolean> = { ...state.behind };
     const uploadSections: Partial<Record<Tier, VaultFile>> = {};

@@ -24,3 +24,11 @@ export class VaultFormatError extends Error {
     this.name = 'VaultFormatError';
   }
 }
+
+/** The recovery answers didn't open the vault (fewer than 8 were right). */
+export class WrongAnswersError extends Error {
+  constructor() {
+    super('Those answers didn’t open the vault. At least 8 of the 10 need to match what you set up.');
+    this.name = 'WrongAnswersError';
+  }
+}
