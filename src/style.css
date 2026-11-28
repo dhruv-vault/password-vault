@@ -114,6 +114,10 @@ form > button.primary { width: 100%; margin-top: 12px; }
   background: transparent; color: #ffd479; font-size: 0.95rem;
 }
 .important-bar.open { border-style: solid; }
+/* The pale yellow is unreadable on the light background, so use a dark gold there. */
+@media (prefers-color-scheme: light) {
+  .important-bar { color: #7a5600; border-color: #b8901f; }
+}
 
 .kit h1 { font-size: 1.5rem; }
 .kit ol { line-height: 1.6; padding-left: 1.2em; }
