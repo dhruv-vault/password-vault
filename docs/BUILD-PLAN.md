@@ -41,7 +41,7 @@ Done in October: project skeleton and the repo `dhruvc0110/password-vault`. It s
 - **2.5 Auto-lock** after no use, and when closed.
   *Try it:* a preview link where you add fake entries, search, copy, and watch it lock itself.
 
-## Phase 3 — On your phone
+## Phase 3 — On your phone ✅ Built (needs your clicks to publish)
 
 - **3.1 Publish the app** to its web address, updating itself each time a change is approved.
 - **3.2 Works offline and installs** like an app.
