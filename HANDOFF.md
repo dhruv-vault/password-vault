@@ -1,19 +1,15 @@
 # HANDOFF — Password Vault
 
-**Last updated:** 2026-10-19
-**Phase:** 0 — Setting up the workshop (last step: passkey)
+**Last updated:** 2026-11-28
+**Phase:** 0 done → starting Phase 1 (the lock)
 
 ## State
-- Project moved to `~/Personal/Claude Projects/Personal Work/PWD Manager` (old Desktop folder gone). Tests + build re-verified after the move.
-- GitHub account `dhruvc0110` exists; GitHub CLI logged in.
-- First commit pushed to private repo https://github.com/dhruvc0110/password-vault (git identity = GitHub noreply email, so his real email never appears in history).
+- Work now runs in cloud sessions; each step is a pull request he approves. Nothing runs on his Mac.
+- Plan re-prioritised (Must / Should / Could / Don't Want); see CLAUDE.md §2 and §5, and the step list in `docs/BUILD-PLAN.md`.
+- Repo is private; he has chosen to make it public at Phase 3 for free GitHub Pages hosting.
 
 ## Waiting on owner
-- Adding a passkey to GitHub (walkthrough in chat, one step at a time).
-
-## Open question for Phase 3
-- Free GitHub Pages needs a **public** repo. Public is safe (code only, never the vault) but must be his call. Recommend: make public at Phase 3.
+- Optional: passkey on GitHub. Not blocking.
 
 ## How to resume
-1. Confirm passkey is added (github.com → Settings → Password and authentication → Passkeys).
-2. Close Phase 0 with end-of-phase checklist; wait for OK before Phase 1 (the lock).
+1. Start Phase 1, step 1.1 (encryption core) from `docs/BUILD-PLAN.md`.

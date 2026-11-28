@@ -32,33 +32,42 @@ A personal password app that:
 - Doesn't trust any company, website or outside service with readable passwords. Ever.
 - Is simple enough that he can use it every day without thinking.
 
-### Features (must-have)
+Features are sorted into four buckets (he chose these on 2026-11-27). Build every **Must Have** first, then **Should Have**, then **Could Have**. **Don't Want** items are not built, even later, unless he changes his mind.
 
-1. **Unlock / lock** with a master password. Locks itself after a few minutes of no use, and when closed.
-2. **Password list** with a search box. Each entry has: name, website, username, password, notes, category, and sensitivity level.
-3. **Add / edit / delete** entries. Deleting asks "Are you sure?"
-4. **Password maker** with two styles: strong random (for things you copy-paste) and easy-to-type words like `Barn-Pickup-Maple-42` (for typing on a TV or phone).
+### Must Have
+
+1. **Unlock / lock** with a master password.
+2. **Auto-lock**: locks itself after a few minutes of no use, and when closed.
+3. **Searchable password list.** Each entry has: name, website, username, password, notes, category, and sensitivity level.
+4. **Add / edit / delete** entries. Deleting asks "Are you sure?"
 5. **Copy button** for username and password. The copied password is wiped from the clipboard after 30 seconds.
 6. **Two sensitivity levels:**
    - *Everyday* (streaming, shopping, forums): normal lock.
    - *Important* (bank, email, Google account, anything with money): needs the master password every time it's opened, and re-locks quickly.
-7. **Google Drive sync**: on unlock and after every save, the app quietly syncs the locked box with his Drive. Works offline and catches up later. If two devices changed things, merge them entry by entry without losing anything.
-8. **Backups**: Google Drive keeps a copy, and the app also saves a dated monthly backup copy in Drive.
-9. **Emergency kit**: a printable page with instructions for getting back in on a new device, and blank lines for him to write his master password and Google password by hand. Nothing filled in by the app.
-10. **Import** passwords exported from Chrome, Safari or another password manager (CSV file), so he doesn't retype everything.
-11. **Export / escape hatch**: export to a KeePass (`.kdbx`) file, so his passwords can always be opened by free, well-known apps (KeePassXC, Strongbox) if this app ever breaks.
+7. **Google Drive sync**: on unlock and after every save, the app quietly syncs the locked box with his Drive.
+8. **Merging changes from two devices**: if his Mac and phone both changed things, merge them entry by entry without losing anything.
+9. **Monthly backups**: Google Drive keeps the current copy, and the app also saves a dated monthly backup copy in Drive.
+10. **Emergency kit**: a printable page with instructions for getting back in on a new device, and blank lines for him to write his master password and Google password by hand. Nothing filled in by the app.
+11. **Works offline**: opens and works with no internet, and catches up with Drive later.
+12. **Installs on his Mac and iPhone** like a normal app (home screen / dock icon).
 
-### Features (nice-to-have, later)
+### Should Have (after all Must Haves)
 
-- Unlock *Everyday* entries with Face ID / Touch ID (WebAuthn PRF), master password still required for *Important*.
-- **Password health check**: flags reused, weak, and old passwords.
-- **Breach check** using Have I Been Pwned's k-anonymity range API (only a 5-character hash prefix ever leaves the device). Off by default; explain and ask before enabling.
+1. **Import** passwords exported from Chrome, Safari or another password manager (CSV file), so he doesn't retype everything.
+2. **Face ID / Touch ID unlock** for *Everyday* entries (WebAuthn PRF). Master password still required for *Important*.
+3. **Auto-fill on websites**: fill his username and password into login pages. This needs a **browser extension** (a small add-on that lives inside Safari or Chrome), which is a sizable separate build, so it comes last in this bucket. On iPhone, a Safari extension has to ship inside an App Store app, which may change how it's delivered. Work out the approach when we get there, explain the options plainly, and let him pick.
 
-### Out of scope
+### Could Have (only after all Should Haves, if he still wants them)
 
-- Auto-filling passwords into other websites (would need a browser extension — not now).
-- Sharing passwords with other people.
-- Storing 2-factor codes in the same vault (explain why if he asks: it puts both keys on one ring).
+1. **Password maker** with two styles: strong random (for things you copy-paste) and easy-to-type words like `Barn-Pickup-Maple-42` (for typing on a TV or phone). Until it's built, he types or pastes passwords in himself.
+2. **Export / escape hatch**: export to a KeePass (`.kdbx`) file, so his passwords can be opened by free, well-known apps (KeePassXC, Strongbox) if this app ever breaks.
+
+### Don't Want
+
+- **Password health check** (flagging reused, weak, and old passwords).
+- **Breach / leaked password check** (Have I Been Pwned).
+- **Sharing** passwords with other people.
+- **Storing 2-factor codes** in the same vault (explain why if he asks: it puts both keys on one ring).
 
 ---
 
@@ -75,7 +84,8 @@ A personal password app that:
 - **Vault file format:** One encrypted file with a small plain header: format version, KDF name + parameters, salt, IV. Everything else (including entry names and website names) is encrypted. Version the format from day one.
 - **Local storage:** Encrypted blob in IndexedDB. Plaintext exists only in memory while unlocked; cleared on lock.
 - **Google Drive:** Google Identity Services (browser OAuth token flow) + Drive REST API, scope **`drive.file`** (the app can only see files it created; the vault appears as a normal file he can download by hand). Conflict detection via Drive file revision/`headRevisionId`; per-entry `updatedAt` timestamps for merges; deletions kept as tombstones so they sync.
-- **KeePass export:** `kdbxweb` (pinned).
+- **KeePass export (Could Have):** `kdbxweb` (pinned). Don't add it until that feature is actually being built.
+- **Auto-fill (Should Have):** will need a browser extension, which is a second piece of software alongside the web app. Not designed yet; decide the approach when we reach it, record it in the Decisions log, and give it its own security review.
 - **Hosting:** GitHub Pages, deployed automatically from the repo. HTTPS is required.
 - **Offline:** Service worker caches the app so it opens with no internet and only updates when we deploy a new version.
 
@@ -98,19 +108,22 @@ A personal password app that:
 
 Work one phase at a time. At the end of each phase: run all tests, explain in plain words what's new, give him a short "try this" checklist, and wait for his OK before starting the next phase.
 
-- **Phase 0 — Setting up the workshop.** Check what's installed on his Mac and install what's needed yourself (Node, git, etc.), explaining each in one sentence. Create the project. Walk him, step by step, through making a free GitHub account (the place his app will be stored and hosted). Help him protect it with a passkey.
+Phases 0–6 deliver every **Must Have**. Phase 7 is the **Should Haves**, Phase 8 the **Could Haves**.
+
+- **Phase 0 — Setting up the workshop.** ✅ Done (Oct 2026): project skeleton, GitHub account, repo `dhruvc0110/password-vault`. Work now runs in cloud sessions, so nothing needs installing on his Mac. Optional leftover: a passkey on his GitHub account.
 - **Phase 1 — The lock.** Encryption core + file format + full tests. No screens yet. Explain to him in plain words what got built and that it's the most important part.
-- **Phase 2 — The app on his Mac.** Unlock screen, password list, search, add/edit/delete, password maker, copy with auto-clear, auto-lock. Saves only on this computer for now. He tries it with fake entries.
+- **Phase 2 — The app on his Mac.** Unlock screen, searchable password list, add/edit/delete, copy with auto-clear, auto-lock. Saves only on this computer for now. He tries it with fake entries. (No password maker yet; it's a Could Have.)
 - **Phase 3 — On his phone.** Make it installable and work offline. Publish to GitHub Pages. Walk him through opening it on his iPhone and adding it to his home screen.
-- **Phase 4 — Google Drive.** Walk him click-by-click through the Google Cloud setup (create project, enable Drive API, create the OAuth client ID for the app's web address, add himself as a test user). Build sync, conflict merging, and monthly backups. Test with his Mac and phone both editing.
-- **Phase 5 — Safety nets.** Sensitivity levels, emergency kit page, CSV import, KeePass export.
+- **Phase 4 — Google Drive.** Walk him click-by-click through the Google Cloud setup (create project, enable Drive API, create the OAuth client ID for the app's web address, add himself as a test user). Build sync, merging changes from two devices, and monthly backups. Test with his Mac and phone both editing.
+- **Phase 5 — Safety nets.** Everyday / Important sensitivity levels and the emergency kit page. After this, every Must Have is done.
 - **Phase 6 — Independent check.** Do a full security review as if you'd never seen the code (ideally in a fresh session or via a separate review agent that hasn't seen the work). Fix anything found. Strongly suggest he also have a technically-minded person he trusts look it over before moving important passwords in.
-- **Phase 7 — Nice-to-haves.** Face ID unlock, health check, breach check — his pick, in his order.
+- **Phase 7 — Should Haves.** In this order: CSV import from Chrome/Safari, then Face ID / Touch ID unlock, then auto-fill on websites (the browser extension, the biggest piece; plan it with him before starting). Do a fresh security review of anything new here before he relies on it, especially the extension.
+- **Phase 8 — Could Haves.** Password maker and KeePass export, if he still wants them, in his order.
 
 ### Moving in his real passwords (advise him on this at the right time)
 
 1. Keep his existing passwords where they are (or printed and locked away) while the app is new.
-2. Move in *Everyday* passwords first, after Phase 4.
+2. Move in *Everyday* passwords first, after Phase 4. Until CSV import arrives in Phase 7, that means typing them in; suggest starting with the handful he uses most.
 3. Move in *Important* passwords only after Phase 6 and a month or so of it working well.
 4. Help him choose a strong master password: 5–6 random words he can remember, written in the emergency kit and stored somewhere safe at home. His Google password goes in the emergency kit too, since he needs Google to reach the vault on a new device.
 
@@ -131,6 +144,7 @@ _Update this after every session: date, phase, what got done, what's next._
 
 - 2026-10-06 — Phase 0 started. Checked Mac: Node, git, Homebrew, GitHub CLI already installed. Created project skeleton (TypeScript + Vite + Vitest, exact versions); first test passes and build works. Next: GitHub account + passkey, first push.
 - 2026-10-19 — Project folder moved; re-verified tests/build. GitHub account ready; code saved to private repo `dhruvc0110/password-vault`. Next: passkey on GitHub, then Phase 1.
+- 2026-11-28 — Work moves to cloud sessions (no longer on his Mac). Plan re-prioritised into Must / Should / Could / Don't Want and build phases reordered; detailed step list in `docs/BUILD-PLAN.md`. Phase 0 is done apart from the optional GitHub passkey. Next: Phase 1 (the lock).
 
 ## 8. Decisions log
 
@@ -139,3 +153,6 @@ _Record every decision he makes and every technical choice you make beyond Secti
 - 2026-10-06 — Chose to build our own app (Road 1) with Google Drive as storage. Will use KeePass export as an escape hatch.
 - 2026-10-06 — Exact version pins enforced by `.npmrc`; strict Content-Security-Policy in place from day one; crypto libraries added only in the phase that needs them (fewest dependencies).
 - 2026-10-19 — Repo private for now; going public (needed for free hosting) to be decided with him at Phase 3. Commits use GitHub's private no-reply email.
+- 2026-11-27 — Re-sorted all features into Must / Should / Could / Don't Want. Auto-fill moved from out of scope to Should Have (needs a browser extension, comes after all Must Haves). CSV import and Face ID are Should Have. Password maker and KeePass export dropped to Could Have (now Phase 8), so the KeePass escape hatch is no longer guaranteed early; the emergency kit and Drive backups are the safety net until then. Password health check and breach check are now Don't Want. Build phases reordered to match.
+- 2026-11-27 — He chose a **public** repo, so GitHub Pages hosting is free. No secrets ever go in the code. The visibility switch happens at Phase 3, when we first publish.
+- 2026-11-28 — Building now happens in cloud sessions, not on his Mac. Each step arrives as a pull request for him to approve.
