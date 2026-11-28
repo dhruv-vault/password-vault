@@ -125,6 +125,11 @@ Work one phase at a time. At the end of each phase: run all tests, explain in pl
 
 ---
 
+## Reviewer feedback
+At the start of every build session, check open GitHub issues and PRs labelled `reviewer`, NEEDS_DHRUV.md and open proposals in IMPROVEMENTS.md. Mention what's waiting before starting new work.
+
+---
+
 ## 7. Progress
 
 _Update this after every session: date, phase, what got done, what's next._
