@@ -48,7 +48,7 @@ Done in October: project skeleton and the repo `dhruvc0110/password-vault`. It s
 - **3.3 🖐 Install it.** Open the address on your iPhone in Safari → Share → **Add to Home Screen**. On your Mac, add it to the Dock from Safari or Chrome.
   *Try it:* turn on airplane mode and open it.
 
-## Phase 4 — Google Drive
+## Phase 4 — Google Drive ✅ Built (needs your Google setup)
 
 - **4.1 🖐 Google Cloud setup** (about 15 minutes, I'll guide every click): create a project, turn on Drive, create the app's sign-in ID, add yourself as a tester.
 - **4.2 Sign in to Google and save the locked box to Drive.**
