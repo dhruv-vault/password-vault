@@ -697,3 +697,6 @@ button.link.danger-link { color: var(--danger); }
 .bio-unlock { margin: 0 0 6px; }
 .bio-unlock .bio-btn { width: 100%; min-height: 50px; font-size: 1.05rem; }
 .bio-unlock .or { color: var(--muted); font-size: 0.85rem; text-align: center; margin: 12px 0 4px; }
+
+.questions input.needs-answer::placeholder { color: var(--danger); }
+input[type='password']::placeholder { font-family: var(--font); letter-spacing: normal; }

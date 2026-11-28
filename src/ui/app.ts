@@ -1255,6 +1255,7 @@ export class App {
   private renderQuestions(afterSetup: boolean): HTMLElement {
     const session = this.session!;
     const existing = session.recoveryQuestions;
+    const keep = Boolean(existing) && session.canKeepAnswers;
     const rows: { q: HTMLTextAreaElement; a: HTMLInputElement }[] = [];
     const list = h('ol', { class: 'questions' });
     for (let i = 0; i < QUESTION_COUNT; i++) {
@@ -1262,7 +1263,8 @@ export class App {
       const q = h('textarea', { id: `q-${i}`, rows: 2, class: 'question', ...NO_SAVE, 'aria-label': `Question ${i + 1}` });
       q.value = existing?.[i] ?? SUGGESTED_QUESTIONS[i] ?? '';
       const a = h('input', {
-        type: 'text',
+        // Hidden as he types, with no Show button (his choice): answers are never shown on screen.
+        type: 'password',
         id: `a-${i}`,
         name: `recovery-answer-${i}`,
         ...NO_SAVE,
@@ -1272,6 +1274,16 @@ export class App {
         'aria-label': `Answer ${i + 1}`,
         placeholder: 'Your answer',
       });
+      if (keep && existing) {
+        // Saved answers are kept: only a rewritten question needs a new answer.
+        const mark = () => {
+          const changed = q.value.trim().replace(/\s+/g, ' ').toLowerCase() !== existing[i].toLowerCase();
+          a.placeholder = changed ? 'New answer needed' : 'Kept (type to change)';
+          a.classList.toggle('needs-answer', changed);
+        };
+        q.addEventListener('input', mark);
+        mark();
+      }
       rows.push({ q, a });
       list.append(h('li', {}, q, a));
     }
@@ -1306,7 +1318,7 @@ export class App {
               await session.setRecovery(
                 pw.value,
                 rows.map((r) => r.q.value),
-                rows.map((r) => r.a.value),
+                rows.map((r) => (r.a.value.trim() ? r.a.value : null)),
                 (done, total) => {
                   progress.textContent = `Locking in your answers… ${done} of ${total}. This can take up to a minute.`;
                 },
@@ -1333,9 +1345,17 @@ export class App {
           'div',
           { class: 'warning' },
           h('strong', {}, 'Pick answers only you would know. '),
-          'Anyone who can guess or look up 8 of them can open your vault, so avoid things on Facebook or in public records (like your birthday or your mother’s maiden name). You can rewrite any question. The questions are stored with your locked vault; the answers never are.',
+          'Anyone who can guess or look up 8 of them can open your vault, so avoid things on Facebook or in public records (like your birthday or your mother’s maiden name). You can rewrite any question. The questions are stored with your locked vault, and the answers are kept inside it, readable only once it’s open.',
         ),
-        existing ? h('p', { class: 'muted' }, 'Saving replaces your old answers. The old ones stop working.') : null,
+        existing
+          ? h(
+              'p',
+              { class: 'muted' },
+              keep
+                ? 'Change only what you want: a rewritten question needs a new answer, and the other answers stay as they are.'
+                : 'Saving replaces your old answers. The old ones stop working.',
+            )
+          : null,
         list,
         h('label', { for: 'q-pw' }, 'Your master password (to confirm it’s you)'),
         pw,
@@ -1358,7 +1378,8 @@ export class App {
     const list = h('ol', { class: 'questions' });
     questions.forEach((q, i) => {
       const a = h('input', {
-        type: 'text',
+        // Hidden as he types, with no Show button (his choice): answers are never shown on screen.
+        type: 'password',
         id: `r-${i}`,
         name: `recovery-check-${i}`,
         ...NO_SAVE,

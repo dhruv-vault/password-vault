@@ -34,7 +34,7 @@ import {
   tombstone,
 } from './model';
 import { VAULT_KEY, type VaultStore } from './storage/local-store';
-import { type Progress, setRecoveryQuestions, unlockWithAnswers } from './crypto/recovery';
+import { type Progress, canKeepAnswers, setRecoveryQuestions, unlockWithAnswers } from './crypto/recovery';
 
 export interface SessionOptions {
   kdf?: KdfParams;
@@ -180,6 +180,11 @@ export class VaultSession {
     return this.file.recovery !== null;
   }
 
+  /** True if saved answers let him change one question without retyping the rest. */
+  get canKeepAnswers(): boolean {
+    return canKeepAnswers(this.file);
+  }
+
   get recoveryQuestions(): string[] | null {
     return this.file.recovery?.questions ?? null;
   }
@@ -207,7 +212,7 @@ export class VaultSession {
   }
 
   /** Sets up or replaces the 10 recovery questions. Needs the master password. Slow (45 key runs). */
-  setRecovery(masterPassword: string, questions: string[], answers: string[], onProgress?: Progress): Promise<void> {
+  setRecovery(masterPassword: string, questions: string[], answers: Array<string | null>, onProgress?: Progress): Promise<void> {
     return this.exclusive(async () => {
       const file = await setRecoveryQuestions(this.file, masterPassword, questions, answers, {
         kdf: this.options.kdf ?? this.file.kdf,
