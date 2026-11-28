@@ -1,6 +1,10 @@
 import './style.css';
 import { IndexedDbStore, requestPersistentStorage } from './storage/local-store';
 import { App } from './ui/app';
+import { applyTheme, savedTheme } from './ui/themes';
+
+// Wear the look chosen on this device before anything is drawn.
+applyTheme(savedTheme(), false);
 
 // Refuse to run inside another website's frame (GitHub Pages can't send the header that blocks this).
 const framed = window.top !== window.self;

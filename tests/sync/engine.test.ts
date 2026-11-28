@@ -86,13 +86,13 @@ describe('sync between two devices', () => {
     const macS = await VaultSession.open(MASTER, macStore, undefined, { ...FAST, now: () => (t += 10), onSaved: (x) => markUnsent(macStore, x) });
     const phoneS = await VaultSession.open(MASTER, phoneStore, undefined, { ...FAST, now: () => (t += 10), onSaved: (x) => markUnsent(phoneStore, x) });
     void mac; void phone;
-    await macS.update(a.id, fields({ name: 'Bank', notes: 'older' }));
-    await phoneS.update(a.id, fields({ name: 'Bank', notes: 'newer' }));
+    await macS.update(a.id, fields({ name: 'Bank', username: 'older' }));
+    await phoneS.update(a.id, fields({ name: 'Bank', username: 'newer' }));
     await sync(macS, drive, macStore);
     await sync(phoneS, drive, phoneStore);
     await sync(macS, drive, macStore);
-    expect(macS.get(a.id)?.notes).toBe('newer');
-    expect(phoneS.get(a.id)?.notes).toBe('newer');
+    expect(macS.get(a.id)?.username).toBe('newer');
+    expect(phoneS.get(a.id)?.username).toBe('newer');
   });
 
   it('offline: changes are remembered and sent once back online', async () => {
@@ -204,13 +204,13 @@ describe('Important section while it is locked', () => {
     const a = await mac.add(fields({ name: 'Forum' }));
     await sync(mac, drive, macStore);
     const old = drive.vault()!.content;
-    await mac.update(a.id, fields({ name: 'Forum', notes: 'newer' }));
+    await mac.update(a.id, fields({ name: 'Forum', username: 'newer' }));
     const b = await mac.add(fields({ name: 'Shop' }));
     await mac.remove(b.id);
     await sync(mac, drive, macStore);
     drive.overwrite(old);
     await sync(mac, drive, macStore);
-    expect(mac.get(a.id)?.notes).toBe('newer');
+    expect(mac.get(a.id)?.username).toBe('newer');
     expect(names(mac)).toEqual(['Forum']);
   });
 

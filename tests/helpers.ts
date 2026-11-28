@@ -20,7 +20,6 @@ export function fields(over: Partial<EntryFields> = {}): EntryFields {
     website: 'streamflix.example',
     username: 'pat@example.com',
     password: 'Fake-Stream-Pass-111',
-    notes: '',
     category: 'Entertainment',
     tier: 'everyday',
     ...over,

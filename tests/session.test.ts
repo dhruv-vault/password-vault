@@ -49,7 +49,7 @@ describe('vault session', () => {
     const store = new MemoryStore();
     const s = await VaultSession.create(MASTER, store, { ...FAST, now: () => 1000 });
     const a = await s.add(fields());
-    const b = await s.update(a.id, fields({ notes: 'x' }));
+    const b = await s.update(a.id, fields({ website: 'x.example' }));
     expect(b.updatedAt).toBeGreaterThan(a.updatedAt);
   });
 

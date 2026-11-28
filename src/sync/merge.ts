@@ -3,18 +3,49 @@
 // For each entry (matched by id) the most recently changed version wins.
 // Deletions are markers with their own time, so a deletion beats an older edit
 // and a newer edit beats an older deletion. Entries only one side has are kept.
+//
+// Notes inside an entry are merged one by one in the same way, so a note added
+// on the Mac and another added on the phone are both kept.
 
-import type { Entry } from '../model';
+import type { Entry, Note } from '../model';
+
+function notesKey(notes: readonly Note[]): string {
+  return JSON.stringify([...notes].sort(byId).map((n) => [n.id, n.updatedAt, n.deleted ? 1 : 0, n.text, n.createdAt]));
+}
 
 function fingerprint(e: Entry): string {
-  return JSON.stringify([e.updatedAt, e.deleted ? 1 : 0, e.name, e.website, e.username, e.password, e.notes, e.category]);
+  return JSON.stringify([e.updatedAt, e.deleted ? 1 : 0, e.name, e.website, e.username, e.password, notesKey(e.notes), e.category]);
+}
+
+function byId(x: { id: string }, y: { id: string }): number {
+  return x.id < y.id ? -1 : x.id > y.id ? 1 : 0;
+}
+
+function pickNewerNote(a: Note, b: Note): Note {
+  if (a.updatedAt !== b.updatedAt) return a.updatedAt > b.updatedAt ? a : b;
+  if (!!a.deleted !== !!b.deleted) return a.deleted ? a : b;
+  return JSON.stringify([a.text, a.createdAt]) >= JSON.stringify([b.text, b.createdAt]) ? a : b;
+}
+
+/** Every note from both versions; where both have the same note, the newer change wins. */
+export function mergeNotes(a: readonly Note[], b: readonly Note[]): Note[] {
+  const byNote = new Map<string, Note>();
+  for (const n of [...a, ...b]) byNote.set(n.id, byNote.has(n.id) ? pickNewerNote(byNote.get(n.id)!, n) : n);
+  return [...byNote.values()].sort((x, y) => x.createdAt - y.createdAt || byId(x, y));
+}
+
+function pickWinner(a: Entry, b: Entry): Entry {
+  if (a.updatedAt !== b.updatedAt) return a.updatedAt > b.updatedAt ? a : b;
+  if (!!a.deleted !== !!b.deleted) return a.deleted ? a : b; // same moment: deletion wins
+  return fingerprint(a) >= fingerprint(b) ? a : b; // identical time: stable tie-break
 }
 
 /** Picks the winner between two versions of the same entry. Same answer on every device. */
 export function pickNewer(a: Entry, b: Entry): Entry {
-  if (a.updatedAt !== b.updatedAt) return a.updatedAt > b.updatedAt ? a : b;
-  if (!!a.deleted !== !!b.deleted) return a.deleted ? a : b; // same moment: deletion wins
-  return fingerprint(a) >= fingerprint(b) ? a : b; // identical time: stable tie-break
+  const winner = pickWinner(a, b);
+  if (winner.deleted || a.deleted || b.deleted) return winner;
+  const notes = mergeNotes(a.notes, b.notes);
+  return notesKey(notes) === notesKey(winner.notes) ? winner : { ...winner, notes };
 }
 
 export interface MergeResult {

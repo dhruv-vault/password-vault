@@ -4,13 +4,13 @@ import { safeWebsiteUrl } from '../src/ui/app';
 
 const base: Entry = {
   id: '1', name: 'Streamflix', website: 'streamflix.example', username: 'pat@example.com',
-  password: 'x', notes: 'family plan', category: 'Entertainment', tier: 'everyday', createdAt: 1, updatedAt: 1,
+  password: 'x', notes: [{ id: 'n1', text: 'family plan', createdAt: 1, updatedAt: 1 }], category: 'Entertainment', tier: 'everyday', createdAt: 1, updatedAt: 1,
 };
 
 describe('search', () => {
   const list: Entry[] = [
     base,
-    { ...base, id: '2', name: 'prairie Bank', website: 'prairiebank.example', category: 'Money', notes: '' },
+    { ...base, id: '2', name: 'prairie Bank', website: 'prairiebank.example', category: 'Money', notes: [] },
     { ...base, id: '3', name: 'Gone', deleted: true },
   ];
   it('matches name, website, username, category and notes, ignoring case', () => {
@@ -22,6 +22,15 @@ describe('search', () => {
   it('needs every word to match', () => {
     expect(searchEntries(list, 'bank prairie').map((e) => e.id)).toEqual(['2']);
     expect(searchEntries(list, 'bank stream')).toEqual([]);
+  });
+  it('puts entries whose name starts with the search first', () => {
+    const more: Entry[] = [
+      { ...base, id: 'a', name: 'Abbey Road Studios', notes: [{ id: 'n2', text: 'bank holiday hours', createdAt: 1, updatedAt: 1 }] },
+      { ...base, id: 'b', name: 'Bank of the West' },
+      { ...base, id: 'c', name: 'Prairie Bank' },
+      { ...base, id: 'd', name: 'Snowbank Lodge' },
+    ];
+    expect(searchEntries(more, 'bank').map((e) => e.id)).toEqual(['b', 'c', 'd', 'a']);
   });
   it('hides deleted entries and sorts by name', () => {
     expect(searchEntries(list, '').map((e) => e.name)).toEqual(['prairie Bank', 'Streamflix']);
