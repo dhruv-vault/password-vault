@@ -1,7 +1,7 @@
 import { chromium } from 'playwright-core';
 const URL = process.argv[2] || 'http://localhost:4173/';
 const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
-const ctx = await browser.newContext({ permissions: ['clipboard-read', 'clipboard-write'] });
+const ctx = await browser.newContext({ permissions: ['clipboard-read', 'clipboard-write'], viewport: { width: 390, height: 844 } });
 const page = await ctx.newPage();
 await page.clock.install();
 const problems = [];
@@ -129,6 +129,17 @@ await page.screenshot({ path: '/tmp/e2e/list.png' });
 await page.reload();
 await page.waitForSelector('#pw');
 console.log('after reload is locked: yes');
+// Wide screen (laptop / tablet / open foldable): list and chosen entry side by side.
+await page.setViewportSize({ width: 1280, height: 800 });
+await page.fill('#pw', M); await page.click('button[type=submit]');
+await page.waitForSelector('.split .list-pane input[type=search]');
+await page.click('.entry');
+await page.waitForSelector('.split .detail-pane .big-actions');
+console.log('wide: list and entry side by side, selected row marked:', !!(await page.$('.entries li.selected')));
+await page.setViewportSize({ width: 390, height: 844 });
+await page.waitForSelector('.bar .back');
+console.log('narrow again: single entry page with Back');
+await page.click('.bar .lock');
 const framed = await (await browser.newContext()).newPage(); await framed.setContent('<iframe src="'+URL+'"></iframe>'); await framed.waitForTimeout(1500); console.log('in a frame:', await framed.frames()[1].evaluate(() => document.body.textContent));
 console.log('problems:', problems);
 await browser.close();

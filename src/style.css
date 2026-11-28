@@ -372,7 +372,7 @@ form > button.primary { width: 100%; margin-top: 14px; min-height: 52px; }
 .bar .title { font-size: 2.1rem; }
 .bar .back { padding: 6px 8px 6px 0; font-weight: 400; font-size: 1.05rem; min-height: 44px; max-width: 60vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
 .bar .icon { font-size: 1.35rem; padding: 4px 10px; min-width: 44px; font-weight: 400; }
-.bar .lock { padding: 4px 4px 4px 10px; font-weight: 500; }
+.bar .lock { margin-left: 4px; padding: 4px 12px; min-height: 36px; border-radius: 999px; font-weight: 600; font-size: 0.95rem; white-space: nowrap; }
 .spacer { flex: 1; }
 .toolbar { display: flex; gap: 8px; margin: 4px 0 14px; }
 .toolbar input { flex: 1; }
@@ -617,3 +617,74 @@ button.link.danger-link { color: var(--danger); }
 .theme-name { font-family: var(--head); font-weight: var(--head-weight); letter-spacing: var(--head-spacing); text-transform: var(--head-case); font-size: 1.25rem; margin-top: 4px; }
 .theme-desc { color: var(--muted); font-size: 0.82rem; line-height: 1.35; }
 .theme-on { position: absolute; top: 8px; right: 10px; font-size: 0.75rem; font-weight: 600; color: var(--on-accent); background: var(--accent); padding: 2px 8px; border-radius: 999px; }
+
+/* ======================================================== screen sizes */
+
+/* Laptop, tablet, open foldable: list on the left, chosen password on the right. */
+.split { display: block; }
+@media (min-width: 760px) {
+  main { max-width: 1180px; padding-left: 24px; padding-right: 24px; }
+  main > .page, main > form.card:not(.auth), main > .kit-page { max-width: 680px; margin-left: auto; margin-right: auto; }
+  .split { display: grid; grid-template-columns: minmax(280px, 38%) minmax(0, 1fr); gap: 24px; align-items: start; }
+  .list-pane .top { margin: 0 -8px; padding: 0 8px; }
+  .detail-pane { position: sticky; top: 0; max-height: 100vh; overflow-y: auto; padding: 60px 4px 24px; }
+  .detail-pane .card { margin-top: 0; }
+  .pick { display: grid; place-items: center; min-height: 50vh; color: var(--muted); border: 2px dashed var(--line); border-radius: var(--radius); }
+  .entries li.selected { background: var(--accent-soft); }
+  .entries li.selected::before, .entries li.selected + li::before { display: none; }
+  .entries li.selected .entry .name { color: var(--accent); }
+  .detail-pane .entry-head h2 { font-size: 1.9rem; }
+}
+@media (min-width: 1100px) {
+  .split { grid-template-columns: 420px minmax(0, 1fr); gap: 40px; }
+}
+
+/* Small phones (classic candy-bar size). */
+@media (max-width: 360px) {
+  :root { font-size: 16px; }
+  main { padding-left: 12px; padding-right: 12px; }
+  .top { margin: 0 -12px; padding-left: 12px; padding-right: 12px; }
+  .bar .title { font-size: 1.8rem; }
+  .big-actions button { font-size: 0.95rem; padding: 8px 10px; }
+  .entry { column-gap: 10px; padding-left: 10px; }
+  .entries li + li::before { left: 58px; }
+}
+
+/* Tiny screens: a flip phone's outside screen, a narrow folded cover, or a phone on its side. */
+@media (max-width: 300px), (max-height: 460px) {
+  :root { font-size: 14px; }
+  main { padding: 4px 8px 32px; }
+  .top { position: static; margin: 0 -8px; padding: 0 8px; }
+  .bar { min-height: 40px; }
+  .bar .title { font-size: 1.4rem; }
+  .bar .icon { min-width: 36px; padding: 4px 6px; }
+  .toolbar { margin-bottom: 8px; gap: 6px; }
+  .toolbar .add { padding: 6px 12px; }
+  .add-word { display: none; }
+  .avatar { display: none; }
+  .entry { grid-template-columns: 1fr; padding: 8px 4px 8px 10px; min-height: 52px; }
+  .entry .name, .entry .sub { grid-column: 1; }
+  .entries li + li::before { left: 10px; }
+  .copy-pw { min-width: 0; padding: 4px 10px; margin-right: 8px; min-height: 34px; }
+  .important-bar { padding: 8px 10px; font-size: 0.85rem; }
+  .hint { display: none; }
+  .dial, .auth .tagline { display: none; }
+  .auth { margin-top: 4px; padding: 4px 0; }
+  .auth h1 { font-size: 1.5rem; margin-bottom: 4px; }
+  label { margin-top: 8px; }
+  input, select, textarea { min-height: 42px; padding: 8px 10px; }
+  form > button.primary { min-height: 44px; margin-top: 8px; }
+  .entry-head { gap: 10px; margin-bottom: 10px; }
+  .entry-head h2 { font-size: 1.3rem; }
+  .big-actions { flex-direction: column; gap: 6px; margin-bottom: 10px; }
+  .big-actions button { min-height: 44px; }
+  .group { padding: 0 10px; }
+  .row { min-height: 48px; padding: 6px 0; }
+  .card { padding: 14px; }
+  .theme-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 300px) {
+  .bar .lock { font-size: 0.95rem; }
+  .bar .back { max-width: 45vw; }
+  .readable { font-size: 1.2rem; }
+}

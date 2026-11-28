@@ -175,6 +175,12 @@ export class App {
     window.addEventListener('pagehide', () => this.lock());
 
     window.addEventListener('online', () => this.sync.schedule(0));
+    // Turning a tablet, opening a foldable or resizing a window can switch between
+    // one column and two; redraw when that happens (never mid-typing on a form).
+    this.wideQuery?.addEventListener('change', () => {
+      const n = this.screen.name;
+      if (n === 'list' || n === 'view') this.render();
+    });
     await this.sync.init();
     const exists = await VaultSession.exists(this.deps.store);
     this.go(exists ? { name: 'unlock' } : { name: 'setup' });
@@ -183,8 +189,11 @@ export class App {
   // -------------------------------------------------------------------------
 
   private go(screen: Screen): void {
+    const moved = JSON.stringify(screen) !== JSON.stringify(this.screen);
     this.screen = screen;
     this.render();
+    // A new screen starts at the top (small screens would otherwise open halfway down).
+    if (moved && !(this.wide && (screen.name === 'view' || screen.name === 'edit'))) window.scrollTo?.(0, 0);
   }
 
   /** Locks just the Important entries (they need the master password again). */
@@ -366,11 +375,13 @@ export class App {
       case 'unlock':
         return this.renderUnlock(this.screen.message);
       case 'list':
-        return this.renderList();
+        return this.wide ? this.renderSplit(null) : this.renderList();
       case 'view':
-        return this.renderView(this.screen.id);
+        return this.wide ? this.renderSplit(this.screen.id, this.renderView(this.screen.id, true)) : this.renderView(this.screen.id);
       case 'edit':
-        return this.renderEdit(this.screen.id, this.screen.prefill);
+        return this.wide
+          ? this.renderSplit(this.screen.id, this.renderEdit(this.screen.id, this.screen.prefill, true))
+          : this.renderEdit(this.screen.id, this.screen.prefill);
       case 'kit':
         return this.renderKit(this.screen.afterSetup);
       case 'settings':
@@ -596,13 +607,33 @@ export class App {
           : h('span', { class: 'title' }, APP_NAME),
         h('span', { class: 'spacer' }),
         h('button', { type: 'button', class: 'ghost icon', 'aria-label': 'Settings', title: 'Settings', onclick: () => this.go({ name: 'settings' }) }, '⚙︎'),
-        h('button', { type: 'button', class: 'ghost lock', onclick: () => this.lock() }, 'Lock'),
+        h('button', { type: 'button', class: 'lock', title: 'Lock the vault (log out)', onclick: () => this.lock() }, '🔒 Lock'),
       ),
       this.sync.enabled ? status : null,
     );
   }
 
-  private renderList(): HTMLElement {
+  /** Wide screens (laptop, tablet, open foldable): the list on the left, the chosen password on the right. */
+  private readonly wideQuery = typeof matchMedia === 'function' ? matchMedia('(min-width: 760px)') : null;
+  private get wide(): boolean {
+    return !!this.wideQuery?.matches;
+  }
+
+  private renderSplit(selected: string | null, detail?: HTMLElement): HTMLElement {
+    const empty = h(
+      'div',
+      { class: 'pick' },
+      h('p', {}, this.session!.list('').length ? 'Pick a password on the left.' : 'Your passwords will show here.'),
+    );
+    return h(
+      'div',
+      { class: 'split' },
+      h('div', { class: 'pane list-pane' }, this.renderList(selected)),
+      h('div', { class: 'pane detail-pane' }, detail ?? empty),
+    );
+  }
+
+  private renderList(selected: string | null = null): HTMLElement {
     const session = this.session!;
     const importantOpen = session.isUnlocked('important');
     const unlockImportant = async () => {
@@ -651,7 +682,7 @@ export class App {
         results.append(
           h(
             'li',
-            { class: i === 0 && top ? 'top' : '' },
+            { class: [i === 0 && top ? 'top' : '', entry.id === selected ? 'selected' : ''].join(' ').trim() },
             h(
               'button',
               { type: 'button', class: 'entry', onclick: () => this.go({ name: 'view', id: entry.id }) },
@@ -679,7 +710,7 @@ export class App {
       autocapitalize: 'off',
       autocorrect: 'off',
       spellcheck: 'false',
-      ...(hasMouse() ? { 'data-autofocus': true } : {}),
+      ...(hasMouse() && this.screen.name === 'list' ? { 'data-autofocus': true } : {}),
       oninput: (e: Event) => {
         this.query = (e.target as HTMLInputElement).value;
         fill();
@@ -719,7 +750,7 @@ export class App {
         'div',
         { class: 'toolbar' },
         search,
-        h('button', { type: 'button', class: 'primary add', onclick: () => this.go({ name: 'edit', id: null }) }, '+ Add'),
+        h('button', { type: 'button', class: 'primary add', 'aria-label': 'Add a password', onclick: () => this.go({ name: 'edit', id: null }) }, '+', h('span', { class: 'add-word' }, ' Add')),
       ),
       importantOpen ? null : importantBar,
       results,
@@ -728,7 +759,7 @@ export class App {
     );
   }
 
-  private renderView(id: string): HTMLElement {
+  private renderView(id: string, embedded = false): HTMLElement {
     const entry = this.session!.get(id);
     if (!entry) {
       queueMicrotask(() => this.go({ name: 'list' }));
@@ -762,7 +793,7 @@ export class App {
     return h(
       'section',
       { class: 'page' },
-      this.header({ label: 'All passwords', onclick: () => this.go({ name: 'list' }) }),
+      embedded ? null : this.header({ label: 'All passwords', onclick: () => this.go({ name: 'list' }) }),
       h(
         'div',
         { class: 'entry-head' },
@@ -1319,7 +1350,7 @@ export class App {
     dialog.querySelector<HTMLElement>('[data-autofocus]')?.focus();
   }
 
-  private renderEdit(id: string | null, prefill = ''): HTMLElement {
+  private renderEdit(id: string | null, prefill = '', embedded = false): HTMLElement {
     const existing = id ? this.session!.get(id) : undefined;
     const field = (name: keyof EntryFields, label: string, input: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement) => {
       input.id = `f-${name}`;
@@ -1392,7 +1423,7 @@ export class App {
     return h(
       'section',
       { class: 'page' },
-      this.header({ label: existing ? existing.name : 'All passwords', onclick: cancel }),
+      embedded ? null : this.header({ label: existing ? existing.name : 'All passwords', onclick: cancel }),
       h(
         'div',
         {
