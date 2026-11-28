@@ -147,6 +147,7 @@ _Update this after every session: date, phase, what got done, what's next._
 - 2026-11-28 — Work moves to cloud sessions (no longer on his Mac). Plan re-prioritised into Must / Should / Could / Don't Want and build phases reordered; detailed step list in `docs/BUILD-PLAN.md`. Phase 0 is done apart from the optional GitHub passkey. Next: Phase 1 (the lock).
 - 2026-11-28 — Phase 1 built (PR, awaiting his OK): Argon2id master key, separate Everyday/Important keys, versioned vault file with tamper-checked header, 27 tests (wrong password, tampering, swapped pieces, unsafe settings, no plaintext in the saved file). Automatic checks now run on every PR. Next: Phase 2 (the app on his Mac).
 - 2026-11-28 — Phase 2 built (PR): setup screen with no-recovery warning, unlock, searchable list, add/edit/delete with confirm, copy with 30-second clipboard wipe, 5-minute auto-lock, locks on close. 49 unit tests, plus a click-through in headless Chrome. Next: Phase 3.
+- 2026-11-28 — Phase 3 built (PR): installable app (manifest, icons, iPhone home-screen tags), service worker so it opens and works offline (tested offline in headless Chrome), automatic publish to GitHub Pages on every merge to main. Waiting on him: make the repo public and set Pages to "GitHub Actions" (this session isn't allowed to change repo settings), then install on iPhone and Mac. Next: Phase 4.
 
 ## 8. Decisions log
 
@@ -165,3 +166,5 @@ _Record every decision he makes and every technical choice you make beyond Secti
 - 2026-11-28 — Used the recommended defaults without asking (CLAUDE.md §6): app name "Vault", auto-lock 5 min Everyday / 1 min Important, categories Money, Email, Shopping, Entertainment, Work, Home, Other. Master password must be at least 12 characters. All easy to change.
 - 2026-11-28 — Deleted entries are kept as empty markers (no name, password or notes), so deletions can sync in Phase 4. Moving an entry between Everyday and Important gives it a new id and leaves a marker in the old section.
 - 2026-11-28 — Clipboard wipe overwrites with an empty string (a web page can't read the clipboard to check). If iPhone Safari refuses while the app is in the background, it retries when the app comes back.
+- 2026-11-28 — Service worker is hand-written (no plugin dependency). A small Vite build step lists every built file and versions the cache by their contents, so a new version only arrives when we publish. It never handles Google traffic or the vault. It uses `ignoreVary` so cached files are found offline.
+- 2026-11-28 — Repo visibility and the Pages setting have to be changed by him in GitHub Settings: cloud sessions are blocked from changing repo settings.
