@@ -4,7 +4,7 @@ import type { Tier } from '../crypto/vault-file';
 import type { VaultSession } from '../session';
 import { VAULT_KEY, type VaultStore } from '../storage/local-store';
 import { type DriveApi, DriveAuthError, GoogleDrive } from './drive';
-import { DifferentVaultError, downloadVaultToDevice, loadSyncState, markUnsent, syncOnce } from './engine';
+import { DifferentVaultError, downloadVaultToDevice, loadSyncState, markUnsent, replaceWithDriveVault, syncOnce } from './engine';
 import { syncAttachments } from './attachments';
 import { GoogleAuth, NeedsSignInError } from './google-auth';
 import { TamperedVaultError, VaultFormatError } from '../crypto/errors';
@@ -85,6 +85,18 @@ export class SyncController {
     if (!this.auth || !this.drive) return false;
     await this.auth.signIn();
     const found = await downloadVaultToDevice(this.drive, this.store, VAULT_KEY);
+    if (found) this.connectedBefore = true;
+    return found;
+  }
+
+  /**
+   * "Use the vault in Google Drive instead" (locked screen, after he confirms):
+   * replaces this device's vault with Drive's. Returns false if Drive has none.
+   */
+  async replaceFromTap(): Promise<boolean> {
+    if (!this.auth || !this.drive || this.session) return false;
+    await this.auth.signIn();
+    const found = await replaceWithDriveVault(this.drive, this.store, VAULT_KEY);
     if (found) this.connectedBefore = true;
     return found;
   }

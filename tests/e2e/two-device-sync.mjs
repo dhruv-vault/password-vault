@@ -108,5 +108,24 @@ await mac.click('button.lock'); await mac.fill('#pw', M); await mac.click('butto
 await mac.waitForSelector('.entry');
 await mac.waitForSelector('.entry >> nth=1', { timeout: 8000 });
 console.log('mac list after re-unlock:', await mac.$$eval('.entry .name', (n) => n.map((x) => x.textContent)), await status(mac));
+// Tablet: made its own vault before Drive was connected, then swaps it for Drive's
+const tab = await newDevice();
+const T = 'Different-Tablet-Password-77';
+await tab.fill('#pw', T); await tab.fill('#pw2', T); await tab.check('#understood'); await tab.click('form > button.primary');
+await tab.click('text=Skip for now'); await tab.click('text=Continue to my vault');
+await add(tab, 'Tablet Only');
+await tab.click('button.lock');
+await tab.waitForSelector('text=Use the vault in Google Drive instead');
+await tab.waitForTimeout(500);
+await tab.click('text=Use the vault in Google Drive instead');
+await tab.click('button:has-text("Cancel")');
+console.log('tablet cancel keeps ask button:', await tab.isVisible('text=Use the vault in Google Drive instead'));
+await tab.click('text=Use the vault in Google Drive instead');
+await tab.click('button:has-text("Replace the vault on this device")');
+await tab.waitForSelector('text=Your vault was copied from Google Drive');
+await tab.fill('#pw', M); await tab.click('button[type=submit]');
+await tab.waitForSelector('.entry');
+await tab.waitForSelector('#sync-status:has-text("Synced")');
+console.log('tablet list after swap:', await tab.$$eval('.entry .name', (n) => n.map((x) => x.textContent)), await status(tab));
 console.log('problems:', problems);
 await browser.close(); server.close();

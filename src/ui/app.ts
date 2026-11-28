@@ -660,7 +660,56 @@ export class App {
       error,
       button,
       forgot,
+      this.sync.enabled ? this.renderReplaceFromDrive() : null,
     );
+  }
+
+  /**
+   * For a device that made its own vault before Google Drive was connected:
+   * swap it for the one in Drive. Asks first, because this device's vault goes.
+   */
+  private renderReplaceFromDrive(): HTMLElement {
+    void this.sync.prepare();
+    const box = h('div', { class: 'drive-replace' });
+    const note = h('p', { class: 'error', role: 'alert' });
+    const ask = h('button', { type: 'button', class: 'ghost' }, 'Use the vault in Google Drive instead');
+    const confirm = h('div', { class: 'warning', hidden: true });
+    const yes = h('button', { type: 'button', class: 'danger' }, 'Replace the vault on this device');
+    const no = h('button', { type: 'button' }, 'Cancel');
+    confirm.append(
+      h('strong', {}, 'This removes the vault on this device. '),
+      'It is replaced with the one in your Google Drive, which opens with that vault’s master password. Anything saved only on this device is lost.',
+      h('div', { class: 'actions' }, yes, no),
+    );
+    ask.addEventListener('click', () => {
+      note.textContent = '';
+      ask.hidden = true;
+      confirm.hidden = false;
+    });
+    no.addEventListener('click', () => {
+      confirm.hidden = true;
+      ask.hidden = false;
+    });
+    yes.addEventListener('click', async () => {
+      note.textContent = '';
+      if (!this.sync.authReady) {
+        note.textContent = 'Still connecting to Google. Try again in a moment.';
+        void this.sync.prepare();
+        return;
+      }
+      yes.disabled = no.disabled = true;
+      try {
+        const found = await this.sync.replaceFromTap();
+        if (found) this.go({ name: 'unlock', message: 'Your vault was copied from Google Drive. Unlock it with its master password.' });
+        else note.textContent = 'No vault found in that Google Drive yet. Nothing was changed.';
+      } catch (err) {
+        note.textContent = friendlyError(err);
+      } finally {
+        yes.disabled = no.disabled = false;
+      }
+    });
+    box.append(ask, confirm, note);
+    return box;
   }
 
   /**
