@@ -1,4 +1,5 @@
-// Talking to Google Drive. Only the locked vault text ever passes through here.
+// Talking to Google Drive. Only locked text ever passes through here: the vault,
+// and documents kept with items (each locked with its own key).
 //
 // Scope is drive.file: the app can only see files it created itself.
 
@@ -19,6 +20,9 @@ export interface DriveApi {
   listBackups(): Promise<DriveFileMeta[]>;
   copyAsBackup(id: string, name: string): Promise<DriveFileMeta>;
   deleteFile(id: string): Promise<void>;
+  /** Every locked document file, with the document id it belongs to. */
+  listAttachments(): Promise<Array<{ id: string; attId: string }>>;
+  createAttachment(attId: string, text: string): Promise<{ id: string }>;
 }
 
 export const VAULT_FILE_NAME = 'Vault (locked).pwvault';
@@ -26,6 +30,9 @@ export const BACKUP_PREFIX = 'Vault backup ';
 const MIME = 'application/octet-stream';
 const KIND_VAULT = 'vault';
 const KIND_BACKUP = 'backup';
+const KIND_ATTACHMENT = 'attachment';
+/** Drive only ever sees this name: the real file name stays inside the locked vault. */
+export const ATTACHMENT_FILE_NAME = 'Vault document (locked).pwdoc';
 
 export class DriveAuthError extends Error {
   constructor() {
@@ -104,8 +111,39 @@ export class GoogleDrive implements DriveApi {
   }
 
   async createVault(text: string): Promise<DriveFileMeta> {
+    return this.createFile({ name: VAULT_FILE_NAME, mimeType: MIME, appProperties: { kind: KIND_VAULT } }, text);
+  }
+
+  async listAttachments(): Promise<Array<{ id: string; attId: string }>> {
+    const out: Array<{ id: string; attId: string }> = [];
+    let pageToken = '';
+    do {
+      const q = `appProperties has { key='kind' and value='${KIND_ATTACHMENT}' } and trashed = false`;
+      const url =
+        `${API}/files?spaces=drive&pageSize=1000&fields=nextPageToken,files(id,appProperties)&q=${encodeURIComponent(q)}` +
+        (pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : '');
+      const res = await this.call(url);
+      if (res.status === 404) break;
+      const body = (await res.json()) as { nextPageToken?: string; files?: Array<{ id: string; appProperties?: Record<string, string> }> };
+      for (const f of body.files ?? []) {
+        const attId = f.appProperties?.att;
+        if (attId) out.push({ id: f.id, attId });
+      }
+      pageToken = body.nextPageToken ?? '';
+    } while (pageToken);
+    return out;
+  }
+
+  async createAttachment(attId: string, text: string): Promise<{ id: string }> {
+    const meta = await this.createFile(
+      { name: ATTACHMENT_FILE_NAME, mimeType: MIME, appProperties: { kind: KIND_ATTACHMENT, att: attId } },
+      text,
+    );
+    return { id: meta.id };
+  }
+
+  private async createFile(metadata: object, text: string): Promise<DriveFileMeta> {
     const boundary = `vault${crypto.randomUUID().replace(/-/g, '')}`;
-    const metadata = { name: VAULT_FILE_NAME, mimeType: MIME, appProperties: { kind: KIND_VAULT } };
     const body =
       `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n` +
       `--${boundary}\r\nContent-Type: ${MIME}\r\n\r\n${text}\r\n--${boundary}--`;

@@ -3,7 +3,7 @@ import { type Entry, parseSection, searchEntries } from '../src/model';
 import { safeWebsiteUrl } from '../src/ui/app';
 
 const base: Entry = {
-  id: '1', name: 'Streamflix', website: 'streamflix.example', username: 'pat@example.com',
+  id: '1', kind: 'login', fields: [], attachments: [], name: 'Streamflix', website: 'streamflix.example', username: 'pat@example.com',
   password: 'x', notes: [{ id: 'n1', text: 'family plan', createdAt: 1, updatedAt: 1 }], category: 'Entertainment', tier: 'everyday', createdAt: 1, updatedAt: 1,
 };
 

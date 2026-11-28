@@ -5,6 +5,7 @@ import type { VaultSession } from '../session';
 import { VAULT_KEY, type VaultStore } from '../storage/local-store';
 import { type DriveApi, DriveAuthError, GoogleDrive } from './drive';
 import { DifferentVaultError, downloadVaultToDevice, loadSyncState, markUnsent, syncOnce } from './engine';
+import { syncAttachments } from './attachments';
 import { GoogleAuth, NeedsSignInError } from './google-auth';
 import { TamperedVaultError, VaultFormatError } from '../crypto/errors';
 
@@ -146,6 +147,8 @@ export class SyncController {
     this.setStatus({ kind: 'syncing' });
     try {
       const outcome = await session.exclusive(() => syncOnce(session, this.drive!, this.store));
+      // Documents are big, so they're copied outside the edit queue (edits stay quick).
+      await syncAttachments(session, this.drive!, this.store);
       if (this.session === session) {
         this.setStatus({ kind: 'ok', at: Date.now(), changedHere: outcome === 'pulled' || outcome === 'merged' });
       }

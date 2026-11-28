@@ -23,7 +23,7 @@ const URL = process.argv[2] || 'http://localhost:4173/';
   await page.click('text=Continue to my vault');
   await page.waitForSelector('input[type=search]');
   const add = async (name, pw, important) => {
-    await page.click('text=+ Add'); await page.fill('#f-name', name); await page.fill('#f-password', pw);
+    await page.click('text=+ Add'); await page.click('.kind-login'); await page.fill('#f-name', name); await page.fill('#f-password', pw);
     if (important) await page.click('text=Important').catch(() => page.selectOption('#f-tier', 'important'));
     await page.click('button:has-text("Save")');
     await page.waitForSelector(`h2:has-text("${name}")`);

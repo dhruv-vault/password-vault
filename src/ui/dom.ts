@@ -67,6 +67,36 @@ const ICONS: Record<string, Array<[string, Record<string, string>]>> = {
     ['path', { d: 'M8.2 10.5V7.6a3.8 3.8 0 0 1 7.6 0v2.9' }],
     ['path', { d: 'M12 14.6v2.2' }],
   ],
+  'kind-login': [
+    ['circle', { cx: '8', cy: '12', r: '3.6' }],
+    ['path', { d: 'M11.6 12H20.5M17.5 12v3M20.5 12v2.4' }],
+  ],
+  'kind-card': [
+    ['rect', { x: '3', y: '5.5', width: '18', height: '13', rx: '2.4' }],
+    ['path', { d: 'M3 9.5h18M6.5 14.5h4' }],
+  ],
+  'kind-license': [
+    ['rect', { x: '4.5', y: '3.5', width: '15', height: '17', rx: '2.2' }],
+    ['path', { d: 'M8 8h8M8 11.5h8' }],
+    ['circle', { cx: '12', cy: '16', r: '1.8' }],
+  ],
+  'kind-apikey': [
+    ['path', { d: 'M8.5 7 4 12l4.5 5M15.5 7 20 12l-4.5 5M13.2 5.5l-2.4 13' }],
+  ],
+  'kind-id': [
+    ['rect', { x: '3', y: '5', width: '18', height: '14', rx: '2.4' }],
+    ['circle', { cx: '8.8', cy: '11', r: '2' }],
+    ['path', { d: 'M5.8 16c.5-1.6 1.6-2.4 3-2.4s2.5.8 3 2.4M14.5 10h3.5M14.5 13.5h3.5' }],
+  ],
+  'kind-note': [
+    ['path', { d: 'M6 3.5h12a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 19V5A1.5 1.5 0 0 1 6 3.5Z' }],
+    ['path', { d: 'M8 8.5h8M8 12h8M8 15.5h5' }],
+  ],
+  doc: [
+    ['path', { d: 'M7 3.5h6.5L18 8v11.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 19.5v-14A2 2 0 0 1 7 3.5Z' }],
+    ['path', { d: 'M13.5 3.5V8H18' }],
+    ['path', { d: 'M9 12.5h6M9 15.5h6' }],
+  ],
   gear: [
     ['path', { d: gearPath(), 'stroke-linejoin': 'round' }],
     ['circle', { cx: '12', cy: '12', r: '3.2' }],

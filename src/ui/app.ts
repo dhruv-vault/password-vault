@@ -4,7 +4,26 @@ import { AutoLock } from '../autolock';
 import { AutoClearClipboard } from '../clipboard';
 import { TamperedVaultError, VaultFormatError, WrongAnswersError, WrongPasswordError } from '../crypto/errors';
 import { ANSWERS_NEEDED, QUESTION_COUNT, SUGGESTED_QUESTIONS } from '../crypto/recovery';
-import { type Entry, type EntryFields, type Note, CATEGORIES, MAX_NOTE_LENGTH, liveNotes } from '../model';
+import {
+  type Attachment,
+  type Entry,
+  type EntryFields,
+  type Field,
+  type FieldType,
+  type Kind,
+  type Note,
+  CATEGORIES,
+  KINDS,
+  MAX_ATTACHMENT_BYTES,
+  MAX_NOTE_LENGTH,
+  kindInfo,
+  liveAttachments,
+  liveNotes,
+  mainSecret,
+  newField,
+  sizeInWords,
+  starterFields,
+} from '../model';
 import { VaultSession } from '../session';
 import {
   APP_NAME,
@@ -29,7 +48,7 @@ type Screen =
   | { name: 'unlock'; message?: string }
   | { name: 'list' }
   | { name: 'view'; id: string }
-  | { name: 'edit'; id: string | null; prefill?: string }
+  | { name: 'edit'; id: string | null; prefill?: string; kind?: Kind }
   | { name: 'kit'; afterSetup: boolean }
   | { name: 'settings' }
   | { name: 'questions'; afterSetup: boolean }
@@ -114,6 +133,14 @@ function busy(form: EventTarget | null, on: boolean): void {
 /** A note's date and time in his own time zone, e.g. "Nov 28, 2026, 1:55 PM". */
 export function formatWhen(ms: number): string {
   return new Date(ms).toLocaleString(undefined, { year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+}
+
+/** A date box's value (2030-05-01) in words (May 1, 2030). Anything else is shown as typed. */
+export function formatDay(value: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!m) return value;
+  const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  return Number.isNaN(d.getTime()) ? value : d.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
 }
 
 export function friendlyError(err: unknown): string {
@@ -396,8 +423,8 @@ export class App {
         return this.wide ? this.renderSplit(this.screen.id, this.renderView(this.screen.id, true)) : this.renderView(this.screen.id);
       case 'edit':
         return this.wide
-          ? this.renderSplit(this.screen.id, this.renderEdit(this.screen.id, this.screen.prefill, true))
-          : this.renderEdit(this.screen.id, this.screen.prefill);
+          ? this.renderSplit(this.screen.id, this.renderEdit(this.screen.id, this.screen.prefill, true, this.screen.kind))
+          : this.renderEdit(this.screen.id, this.screen.prefill, false, this.screen.kind);
       case 'kit':
         return this.renderKit(this.screen.afterSetup);
       case 'settings':
@@ -701,31 +728,32 @@ export class App {
           h(
             'li',
             { class: 'empty' },
-            h('p', {}, name ? `Nothing called “${name}”.` : 'No passwords yet.'),
+            h('p', {}, name ? `Nothing called “${name}”.` : 'Nothing saved yet.'),
             !importantOpen && name
               ? h('button', { type: 'button', onclick: unlockImportant }, '★ Look in Important too')
               : null,
             h(
               'button',
               { type: 'button', class: name ? '' : 'primary', onclick: () => this.go({ name: 'edit', id: null, prefill: name }) },
-              name ? `+ Add “${name}”` : '+ Add your first password',
+              name ? `+ Add “${name}”` : '+ Add your first item',
             ),
           ),
         );
         return;
       }
       items.forEach((entry, i) => {
+        const secret = mainSecret(entry);
         const copyBtn = h(
           'button',
           {
             type: 'button',
             class: 'copy-pw',
-            'aria-label': `Copy password for ${entry.name}`,
-            disabled: !entry.password,
+            'aria-label': secret ? `Copy ${secret.label.toLowerCase()} for ${entry.name}` : `Nothing to copy for ${entry.name}`,
+            disabled: !secret,
           },
           'Copy',
         );
-        copyBtn.addEventListener('click', () => void this.copy(entry.password, 'Password', copyBtn));
+        copyBtn.addEventListener('click', () => secret && void this.copy(secret.value, secret.label, copyBtn));
         results.append(
           h(
             'li',
@@ -740,7 +768,7 @@ export class App {
                 h('span', { class: 'name-text' }, entry.name),
                 entry.tier === 'important' ? h('span', { class: 'star', title: 'Important' }, '★') : null,
               ),
-              h('span', { class: 'sub' }, entry.username || entry.website || ''),
+              h('span', { class: 'sub' }, kindInfo(entry.kind).login ? entry.username || entry.website || '' : kindInfo(entry.kind).name),
             ),
             copyBtn,
           ),
@@ -765,8 +793,9 @@ export class App {
       onkeydown: ((e: KeyboardEvent) => {
         if (e.key === 'Enter') {
           e.preventDefault();
-          // Return copies the best match's password: search, Return, paste.
-          if (top?.password) void this.copy(top.password, `${top.name} password`, results.querySelector<HTMLButtonElement>('li.top .copy-pw') ?? undefined);
+          // Return copies the best match's password (or main number): search, Return, paste.
+          const secret = top ? mainSecret(top) : null;
+          if (top && secret) void this.copy(secret.value, `${top.name} ${secret.label.toLowerCase()}`, results.querySelector<HTMLButtonElement>('li.top .copy-pw') ?? undefined);
           search.blur();
         } else if (e.key === 'Escape') {
           this.query = '';
@@ -797,7 +826,7 @@ export class App {
         'div',
         { class: 'toolbar' },
         search,
-        h('button', { type: 'button', class: 'primary add', 'aria-label': 'Add a password', onclick: () => this.go({ name: 'edit', id: null }) }, '+', h('span', { class: 'add-word' }, ' Add')),
+        h('button', { type: 'button', class: 'primary add', 'aria-label': 'Add an item', onclick: () => this.go({ name: 'edit', id: null }) }, '+', h('span', { class: 'add-word' }, ' Add')),
       ),
       importantOpen ? null : importantBar,
       results,
@@ -834,13 +863,22 @@ export class App {
     const copyUser = h('button', { type: 'button', class: 'big', disabled: !entry.username }, 'Copy username');
     copyUser.addEventListener('click', () => void this.copy(entry.username, 'Username', copyUser));
 
+    const isLogin = kindInfo(entry.kind).login;
+    const secret = mainSecret(entry);
+    let mainCopy: HTMLButtonElement | null = null;
+    if (!isLogin && secret) {
+      const btn = h('button', { type: 'button', class: 'primary big' }, `Copy ${secret.label.toLowerCase()}`);
+      btn.addEventListener('click', () => void this.copy(secret.value, secret.label, btn));
+      mainCopy = btn;
+    }
+
     const row = (label: string, value: Node | string, action?: HTMLElement | null, oneLine = false) =>
       h('div', { class: 'row' }, h('div', { class: 'label' }, label), h('div', { class: oneLine ? 'value one-line' : 'value' }, value), action ?? null);
 
     return h(
       'section',
       { class: 'page' },
-      embedded ? null : this.header({ label: 'All passwords', onclick: () => this.go({ name: 'list' }) }),
+      embedded ? null : this.header({ label: 'All items', onclick: () => this.go({ name: 'list' }) }),
       h(
         'div',
         { class: 'entry-head' },
@@ -857,21 +895,25 @@ export class App {
           ),
         ),
       ),
-      h('div', { class: 'big-actions' }, copyUser, copyPw),
-      h(
-        'div',
-        { class: 'group' },
-        row('Username', entry.username || '—'),
-        row('Password', pwValue, entry.password ? toggle : null),
-        entry.website
-          ? row(
-              'Website',
-              entry.website,
-              url ? h('a', { href: url, target: '_blank', rel: 'noopener noreferrer', class: 'link' }, 'Open ↗') : null,
-              true,
-            )
-          : null,
-      ),
+      isLogin ? h('div', { class: 'big-actions' }, copyUser, copyPw) : mainCopy ? h('div', { class: 'big-actions single' }, mainCopy) : null,
+      isLogin || entry.username || entry.password || entry.website
+        ? h(
+            'div',
+            { class: 'group' },
+            row('Username', entry.username || '—'),
+            row('Password', pwValue, entry.password ? toggle : null),
+            entry.website
+              ? row(
+                  'Website',
+                  entry.website,
+                  url ? h('a', { href: url, target: '_blank', rel: 'noopener noreferrer', class: 'link' }, 'Open ↗') : null,
+                  true,
+                )
+              : null,
+          )
+        : null,
+      this.renderFieldRows(entry, row),
+      this.renderAttachments(entry),
       this.renderNotes(entry),
       h(
         'div',
@@ -880,6 +922,156 @@ export class App {
         h('button', { type: 'button', class: 'danger', onclick: () => this.confirmDelete(entry) }, 'Delete'),
       ),
     );
+  }
+
+  /** The item's own boxes (from its kind, or added by him), each with the right buttons. */
+  private renderFieldRows(
+    entry: Entry,
+    row: (label: string, value: Node | string, action?: HTMLElement | null, oneLine?: boolean) => HTMLElement,
+  ): HTMLElement | null {
+    const filled = entry.fields.filter((f) => f.value);
+    if (filled.length === 0) return null;
+    const copyButton = (f: Field) => {
+      const btn = h('button', { type: 'button', class: 'link', 'aria-label': `Copy ${f.label}` }, 'Copy');
+      btn.addEventListener('click', () => void this.copy(f.value, f.label, btn));
+      return btn;
+    };
+    const rows = filled.map((f) => {
+      if (f.type === 'hidden') {
+        const dots = '•'.repeat(Math.min(Math.max(f.value.length, 8), 16));
+        const value = h('button', { type: 'button', class: 'secret', 'aria-label': `Show ${f.label}` }, dots);
+        let shown = false;
+        value.addEventListener('click', () => {
+          shown = !shown;
+          clear(value);
+          value.append(shown ? readablePassword(f.value) : dots);
+          value.setAttribute('aria-label', `${shown ? 'Hide' : 'Show'} ${f.label}`);
+        });
+        return row(f.label, value, copyButton(f));
+      }
+      if (f.type === 'link') {
+        const url = safeWebsiteUrl(f.value);
+        return row(
+          f.label,
+          f.value,
+          url ? h('a', { href: url, target: '_blank', rel: 'noopener noreferrer', class: 'link' }, 'Open ↗') : copyButton(f),
+          true,
+        );
+      }
+      if (f.type === 'date') return row(f.label, formatDay(f.value));
+      return row(f.label, f.value, copyButton(f));
+    });
+    return h('div', { class: 'group fields' }, ...rows);
+  }
+
+  /** Documents kept with an item: add one, open (download) or delete each. */
+  private renderAttachments(entry: Entry): HTMLElement {
+    const session = this.session!;
+    const list = liveAttachments(entry);
+    const error = h('p', { class: 'error', role: 'alert' });
+    const picker = h('input', { type: 'file', id: 'att-file', class: 'file-input', multiple: true, 'aria-label': 'Choose documents' });
+    const addBtn = h('button', { type: 'button', class: 'small' }, '+ Add document');
+    addBtn.addEventListener('click', () => picker.click());
+    picker.addEventListener('change', async () => {
+      const files = [...(picker.files ?? [])];
+      picker.value = '';
+      error.textContent = '';
+      for (const file of files) {
+        if (file.size > MAX_ATTACHMENT_BYTES) {
+          error.textContent = `“${file.name}” is too big. Documents can be up to ${MAX_ATTACHMENT_BYTES / 1024 / 1024} MB.`;
+          continue;
+        }
+        addBtn.disabled = true;
+        addBtn.textContent = 'Locking…';
+        try {
+          const bytes = new Uint8Array(await file.arrayBuffer());
+          await session.addAttachment(entry.id, { name: file.name, mime: file.type, bytes });
+          bytes.fill(0);
+        } catch (err) {
+          error.textContent = friendlyError(err);
+        }
+      }
+      if (files.length && !error.textContent) this.toast(files.length === 1 ? 'Document added and locked.' : 'Documents added and locked.');
+      this.render();
+    });
+    const item = (a: Attachment) => {
+      const open = h('button', { type: 'button', class: 'link' }, 'Open');
+      open.addEventListener('click', async () => {
+        try {
+          const bytes = await session.openAttachment(entry.id, a.id);
+          if (!bytes) {
+            this.toast('This document is still on its way from Google Drive. Try again in a moment.');
+            return;
+          }
+          // Unlocked only now, in memory, and handed straight to the device to show or save.
+          const url = URL.createObjectURL(new Blob([bytes], { type: a.mime || 'application/octet-stream' }));
+          const link = h('a', { href: url, download: a.name, class: 'file-input' });
+          this.deps.root.append(link);
+          link.click();
+          link.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 60_000);
+        } catch (err) {
+          this.toast(friendlyError(err));
+        }
+      });
+      const del = h('button', { type: 'button', class: 'link danger-link' }, 'Delete');
+      del.addEventListener('click', () => this.confirmDeleteAttachment(entry, a));
+      return h(
+        'li',
+        { class: 'doc' },
+        h('span', { class: 'doc-icon', 'aria-hidden': 'true' }, icon('doc')),
+        h('span', { class: 'doc-text' }, h('span', { class: 'doc-name' }, a.name), h('span', { class: 'muted' }, `${sizeInWords(a.size)} · added ${formatWhen(a.addedAt)}`)),
+        open,
+        del,
+      );
+    };
+    return h(
+      'div',
+      { class: 'docs' },
+      h('div', { class: 'docs-head' }, h('h3', {}, 'Documents'), addBtn),
+      list.length ? h('ul', { class: 'doc-list' }, ...list.map(item)) : h('p', { class: 'muted' }, 'Scans, PDFs or photos you keep with this item. Each is locked before it’s saved.'),
+      error,
+      picker,
+    );
+  }
+
+  private confirmDeleteAttachment(entry: Entry, a: Attachment): void {
+    const dialog = h(
+      'div',
+      { class: 'overlay', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'confirm-title' },
+      h(
+        'div',
+        { class: 'card' },
+        h('h2', { id: 'confirm-title' }, 'Delete this document?'),
+        h('p', { class: 'quote' }, a.name),
+        h('p', { class: 'muted' }, 'It’s removed from this device and from Google Drive. This can’t be undone.'),
+        h(
+          'div',
+          { class: 'actions' },
+          h('button', { type: 'button', 'data-autofocus': true, onclick: () => dialog.remove() }, 'Keep it'),
+          h(
+            'button',
+            {
+              type: 'button',
+              class: 'danger',
+              onclick: async () => {
+                dialog.remove();
+                try {
+                  await this.session!.deleteAttachment(entry.id, a.id);
+                  this.toast('Document deleted.');
+                  this.render();
+                } catch (err) {
+                  this.toast(friendlyError(err));
+                }
+              },
+            },
+            'Delete',
+          ),
+        ),
+      ),
+    );
+    this.deps.root.append(dialog);
+    dialog.querySelector<HTMLElement>('[data-autofocus]')?.focus();
   }
 
   /** The dated notes on an entry: add one, and edit or delete each. Newest first. */
@@ -1062,7 +1254,7 @@ export class App {
     return h(
       'section',
       { class: 'page' },
-      this.header({ label: 'All passwords', onclick: () => this.go({ name: 'list' }) }),
+      this.header({ label: 'All items', onclick: () => this.go({ name: 'list' }) }),
       h(
         'div',
         { class: 'card' },
@@ -1551,8 +1743,40 @@ export class App {
     dialog.querySelector<HTMLElement>('[data-autofocus]')?.focus();
   }
 
-  private renderEdit(id: string | null, prefill = '', embedded = false): HTMLElement {
+  /** "+ Add" first asks what kind of thing it is, so the form starts with the right boxes. */
+  private renderKindPicker(prefill: string, embedded: boolean): HTMLElement {
+    return h(
+      'section',
+      { class: 'page' },
+      embedded ? null : this.header({ label: 'All items', onclick: () => this.go({ name: 'list' }) }),
+      h(
+        'div',
+        { class: 'card' },
+        h('h2', {}, prefill ? `What is “${prefill}”?` : 'What are you adding?'),
+        h(
+          'div',
+          { class: 'kind-grid' },
+          ...KINDS.map((k) =>
+            h(
+              'button',
+              { type: 'button', class: `kind kind-${k.id}`, onclick: () => this.go({ name: 'edit', id: null, prefill, kind: k.id }) },
+              h('span', { class: 'kind-icon', 'aria-hidden': 'true' }, icon(`kind-${k.id}`)),
+              h('span', { class: 'kind-name' }, k.name),
+              h('span', { class: 'kind-hint' }, k.hint),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  private renderEdit(id: string | null, prefill = '', embedded = false, newKind?: Kind): HTMLElement {
     const existing = id ? this.session!.get(id) : undefined;
+    if (!existing && !newKind) return this.renderKindPicker(prefill, embedded);
+    const kind: Kind = existing?.kind ?? newKind ?? 'login';
+    const info = kindInfo(kind);
+    const showLogin = info.login || Boolean(existing && (existing.username || existing.password || existing.website));
+    const fieldEditor = this.fieldEditor(existing ? existing.fields : starterFields(kind));
     const field = (name: keyof EntryFields, label: string, input: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement) => {
       input.id = `f-${name}`;
       input.name = name;
@@ -1593,6 +1817,8 @@ export class App {
     save.addEventListener('click', async () => {
       error.textContent = '';
       const fields: EntryFields = {
+        kind,
+        fields: fieldEditor.read(),
         name: name.value,
         website: website.value,
         username: username.value,
@@ -1621,10 +1847,11 @@ export class App {
       }
     });
     const cancel = () => this.go(existing ? { name: 'view', id: existing.id } : { name: 'list' });
+    if (!info.login) name.placeholder = kind === 'card' ? 'e.g. TSA PreCheck' : kind === 'license' ? 'e.g. Photo editor' : kind === 'apikey' ? 'e.g. Weather service' : kind === 'id' ? 'e.g. Passport' : 'e.g. Safe combination';
     return h(
       'section',
       { class: 'page' },
-      embedded ? null : this.header({ label: existing ? existing.name : 'All passwords', onclick: cancel }),
+      embedded ? null : this.header({ label: existing ? existing.name : 'All items', onclick: cancel }),
       h(
         'div',
         {
@@ -1636,11 +1863,12 @@ export class App {
             }
           }) as EventListener,
         },
-        h('h2', {}, existing ? 'Edit' : 'Add a password'),
+        h('h2', {}, existing ? 'Edit' : `Add: ${info.name}`),
         field('name', 'Name', name),
-        field('website', 'Website', website),
-        field('username', 'Username or email', username),
-        h('div', { class: 'field' }, h('label', { for: 'f-password' }, 'Password'), h('div', { class: 'inline' }, password, showPw)),
+        showLogin ? field('website', 'Website', website) : null,
+        showLogin ? field('username', 'Username or email', username) : null,
+        showLogin ? h('div', { class: 'field' }, h('label', { for: 'f-password' }, 'Password'), h('div', { class: 'inline' }, password, showPw)) : null,
+        fieldEditor.element,
         field('category', 'Category', category),
         field('tier', 'Level', tier),
         error,
@@ -1660,4 +1888,44 @@ export class App {
       ),
     );
   }
+
+  /** The editable list of an item's own boxes: name, kind of box, value, remove; and "+ Add field". */
+  private fieldEditor(initial: readonly Field[]): { element: HTMLElement; read: () => Field[] } {
+    const rows: Array<{ field: Field; label: HTMLInputElement; type: HTMLSelectElement; value: HTMLInputElement }> = [];
+    const list = h('div', { class: 'field-rows' });
+    const typeNames: Record<FieldType, string> = { text: 'Text', hidden: 'Hidden', link: 'Link', date: 'Date' };
+    const styleValue = (input: HTMLInputElement, type: FieldType) => {
+      input.type = type === 'date' ? 'date' : 'text';
+      input.classList.toggle('masked', type === 'hidden');
+      input.inputMode = type === 'link' ? 'url' : 'text';
+      input.placeholder = type === 'link' ? 'example.com/…' : type === 'hidden' ? 'Hidden like a password' : '';
+    };
+    const addRow = (f: Field, focus = false) => {
+      const label = h('input', { type: 'text', value: f.label, placeholder: 'Name, e.g. Application link', 'aria-label': 'Box name', ...NO_SAVE, class: 'field-label' });
+      const type = h('select', { 'aria-label': 'Kind of box', class: 'field-type' });
+      for (const t of Object.keys(typeNames) as FieldType[]) type.append(h('option', { value: t, selected: t === f.type }, typeNames[t]));
+      const value = h('input', { type: 'text', value: f.value, 'aria-label': f.label || 'Value', ...NO_SAVE, autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', class: 'field-value' });
+      styleValue(value, f.type);
+      type.addEventListener('change', () => styleValue(value, type.value as FieldType));
+      label.addEventListener('input', () => value.setAttribute('aria-label', label.value || 'Value'));
+      const entry = { field: f, label, type, value };
+      const remove = h('button', { type: 'button', class: 'ghost remove-field', 'aria-label': 'Remove this box', title: 'Remove this box' }, '×');
+      const rowEl = h('div', { class: 'field-row' }, h('div', { class: 'field-row-top' }, label, type, remove), value);
+      remove.addEventListener('click', () => {
+        rows.splice(rows.indexOf(entry), 1);
+        rowEl.remove();
+      });
+      rows.push(entry);
+      list.append(rowEl);
+      if (focus) label.focus();
+    };
+    for (const f of initial) addRow(f);
+    const more = h('button', { type: 'button', class: 'small add-field' }, '+ Add field');
+    more.addEventListener('click', () => addRow(newField(), true));
+    return {
+      element: h('div', { class: 'field-editor' }, h('div', { class: 'field-editor-head' }, h('span', { class: 'label' }, 'Details')), list, more),
+      read: () => rows.map((r) => ({ id: r.field.id, label: r.label.value, value: r.value.value, type: r.type.value as FieldType })),
+    };
+  }
+
 }

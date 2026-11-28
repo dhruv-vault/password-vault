@@ -7,7 +7,7 @@ import { FAST, MASTER, fields } from './helpers';
 
 const note = (id: string, createdAt: number, updatedAt = createdAt, over: Partial<Note> = {}): Note => ({ id, text: `note ${id}`, createdAt, updatedAt, ...over });
 const entry = (updatedAt: number, notes: Note[], over: Partial<Entry> = {}): Entry => ({
-  id: 'e1', name: 'Prairie Bank', website: '', username: 'pat.k', password: 'Fake-Bank-1', notes,
+  id: 'e1', kind: 'login', fields: [], attachments: [], name: 'Prairie Bank', website: '', username: 'pat.k', password: 'Fake-Bank-1', notes,
   category: '', tier: 'everyday', createdAt: 1, updatedAt, ...over,
 });
 

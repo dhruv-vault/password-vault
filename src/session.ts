@@ -21,9 +21,12 @@ import {
   writeSection,
 } from './crypto/vault-file';
 import {
+  type Attachment,
   type Entry,
   type EntryFields,
   type Note,
+  MAX_ATTACHMENTS,
+  MAX_ATTACHMENT_BYTES,
   MAX_NOTES,
   MAX_NOTE_LENGTH,
   SECTION_VERSION,
@@ -34,6 +37,8 @@ import {
   tombstone,
 } from './model';
 import { VAULT_KEY, type VaultStore } from './storage/local-store';
+import { dropLockedFile, keepLockedFile, readLockedFile } from './storage/attachments';
+import { lockAttachment, unlockAttachment } from './crypto/attachment';
 import { type Progress, canKeepAnswers, setRecoveryQuestions, unlockWithAnswers } from './crypto/recovery';
 
 export interface SessionOptions {
@@ -326,7 +331,7 @@ export class VaultSession {
     if (!clean.name) throw new Error('Please give the entry a name.');
     const list = this.requireTier(clean.tier);
     const t = this.now();
-    const entry: Entry = { ...clean, notes: [], id: newId(), createdAt: t, updatedAt: t };
+    const entry: Entry = { ...clean, notes: [], attachments: [], id: newId(), createdAt: t, updatedAt: t };
     this.entries[clean.tier] = [...list, entry];
     await this.persist([clean.tier]);
     return entry;
@@ -339,7 +344,8 @@ export class VaultSession {
   private async updateNow(id: string, fields: EntryFields): Promise<Entry> {
     const existing = this.get(id);
     if (!existing) throw new Error('That entry no longer exists.');
-    const clean = cleanFields(fields);
+    // A form that doesn't deal with kind or extra boxes leaves them as they were.
+    const clean = cleanFields({ kind: existing.kind, fields: existing.fields, ...fields });
     if (!clean.name) throw new Error('Please give the entry a name.');
     const t = Math.max(this.now(), existing.updatedAt + 1);
     if (clean.tier === existing.tier) {
@@ -403,6 +409,78 @@ export class VaultSession {
     return updated;
   }
 
+  /**
+   * Keeps a document with an item: locks it with its own key, stores the locked
+   * file on this device (to be copied to Drive), and lists it on the item.
+   */
+  addAttachment(entryId: string, file: { name: string; mime: string; bytes: Uint8Array<ArrayBuffer> }): Promise<Entry> {
+    return this.exclusive(async () => {
+      const existing = this.get(entryId);
+      if (!existing) throw new Error('That entry no longer exists.');
+      if (file.bytes.length > MAX_ATTACHMENT_BYTES) {
+        throw new Error(`That file is too big. Documents can be up to ${MAX_ATTACHMENT_BYTES / 1024 / 1024} MB.`);
+      }
+      if (existing.attachments.filter((a) => !a.deleted).length >= MAX_ATTACHMENTS) {
+        throw new Error(`An item can hold up to ${MAX_ATTACHMENTS} documents. Please delete one first.`);
+      }
+      this.requireTier(existing.tier);
+      const id = newId();
+      const locked = await lockAttachment(file.bytes, this.file.vaultId, id);
+      await keepLockedFile(this.store, id, locked.text, true);
+      const name = file.name.trim().slice(0, 300) || 'Document';
+      return this.changeAttachments(entryId, (list, t) => [
+        ...list,
+        { id, name, mime: file.mime.slice(0, 200), size: file.bytes.length, key: locked.key, addedAt: t, updatedAt: t },
+      ]);
+    });
+  }
+
+  /** True if the locked file for this document is on this device. */
+  async hasAttachmentFile(attachmentId: string): Promise<boolean> {
+    return (await readLockedFile(this.store, attachmentId)) !== null;
+  }
+
+  /** Opens a document. Returns null if its locked file hasn't reached this device yet. */
+  async openAttachment(entryId: string, attachmentId: string): Promise<Uint8Array<ArrayBuffer> | null> {
+    const entry = this.get(entryId);
+    const att = entry?.attachments.find((a) => a.id === attachmentId && !a.deleted);
+    if (!att) throw new Error('That document no longer exists.');
+    const text = await readLockedFile(this.store, att.id);
+    if (text === null) return null;
+    return unlockAttachment(text, att.key, this.file.vaultId, att.id);
+  }
+
+  /** Deletes a document (kept as a marker so the deletion syncs; the locked file goes). */
+  deleteAttachment(entryId: string, attachmentId: string): Promise<Entry> {
+    return this.exclusive(async () => {
+      const updated = await this.changeAttachments(entryId, (list, t) =>
+        list.map((a) =>
+          a.id === attachmentId
+            ? { id: a.id, name: '', mime: '', size: 0, key: '', addedAt: a.addedAt, updatedAt: t, deleted: true as const }
+            : a,
+        ),
+      );
+      await dropLockedFile(this.store, attachmentId);
+      return updated;
+    });
+  }
+
+  private async changeAttachments(entryId: string, change: (list: Attachment[], t: number) => Attachment[]): Promise<Entry> {
+    const existing = this.get(entryId);
+    if (!existing) throw new Error('That entry no longer exists.');
+    const list = this.requireTier(existing.tier);
+    const t = Math.max(this.now(), existing.updatedAt + 1, ...existing.attachments.map((a) => a.updatedAt + 1));
+    const updated: Entry = { ...existing, attachments: change(existing.attachments, t), updatedAt: t };
+    this.entries[existing.tier] = list.map((e) => (e.id === entryId ? updated : e));
+    await this.persist([existing.tier]);
+    return updated;
+  }
+
+  /** The vault's id (for locking documents). */
+  get vaultId(): Uint8Array<ArrayBuffer> {
+    return this.file.vaultId;
+  }
+
   remove(id: string): Promise<void> {
     return this.exclusive(() => this.removeNow(id));
   }
@@ -416,6 +494,8 @@ export class VaultSession {
       e.id === id ? tombstone(id, existing.tier, existing.createdAt, t) : e,
     );
     await this.persist([existing.tier]);
+    // Its documents go too, here and (at the next sync) in Drive.
+    for (const a of existing.attachments) if (!a.deleted) await dropLockedFile(this.store, a.id);
   }
 
   /** Replace a tier's entries wholesale. Sync only, and only inside exclusive(). */

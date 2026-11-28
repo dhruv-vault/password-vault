@@ -3,7 +3,8 @@ import { BACKUP_PREFIX, VAULT_FILE_NAME } from '../../src/sync/drive';
 
 interface FakeFile extends DriveFileMeta {
   content: string;
-  kind: 'vault' | 'backup';
+  kind: 'vault' | 'backup' | 'attachment';
+  attId?: string;
 }
 
 /** An in-memory Google Drive for tests. */
@@ -81,6 +82,19 @@ export class FakeDrive implements DriveApi {
   async deleteFile(id: string) {
     this.check('deleteFile');
     this.files.delete(id);
+  }
+  async listAttachments() {
+    this.check('listAttachments');
+    return [...this.files.values()].filter((f) => f.kind === 'attachment').map((f) => ({ id: f.id, attId: f.attId! }));
+  }
+  async createAttachment(attId: string, text: string) {
+    this.check('createAttachment');
+    const f: FakeFile = { id: `f${++this.n}`, name: 'Vault document (locked).pwdoc', headRevisionId: this.rev(), content: text, kind: 'attachment', attId };
+    this.files.set(f.id, f);
+    return { id: f.id };
+  }
+  attachmentFiles() {
+    return [...this.files.values()].filter((f) => f.kind === 'attachment');
   }
   backupNames() {
     return [...this.files.values()].filter((f) => f.kind === 'backup').map((f) => f.name).sort();
