@@ -32,7 +32,7 @@ export interface SessionOptions {
   limits?: KdfLimits;
   now?: () => number;
   /** Called after every successful local save (used later to trigger Drive sync). */
-  onSaved?: (tiers: Tier[]) => void;
+  onSaved?: (tiers: Tier[]) => void | Promise<void>;
 }
 
 function newId(): string {
@@ -43,6 +43,7 @@ export class VaultSession {
   private keys: TierKeys;
   private entries: Partial<Record<Tier, Entry[]>> = {};
   private readonly now: () => number;
+  private queue: Promise<unknown> = Promise.resolve();
 
   private constructor(
     private file: VaultFile,
@@ -145,6 +146,16 @@ export class VaultSession {
     return this.entries[tier];
   }
 
+  /**
+   * Runs one job at a time. Edits and sync both go through here, so a sync can
+   * never overwrite an edit made while it was running.
+   */
+  exclusive<T>(job: () => Promise<T>): Promise<T> {
+    const run = this.queue.then(job, job);
+    this.queue = run.catch(() => undefined);
+    return run;
+  }
+
   // -------------------------------------------------------------------------
   // Changing
 
@@ -154,7 +165,11 @@ export class VaultSession {
     return list;
   }
 
-  async add(fields: EntryFields): Promise<Entry> {
+  add(fields: EntryFields): Promise<Entry> {
+    return this.exclusive(() => this.addNow(fields));
+  }
+
+  private async addNow(fields: EntryFields): Promise<Entry> {
     const clean = cleanFields(fields);
     if (!clean.name) throw new Error('Please give the entry a name.');
     const list = this.requireTier(clean.tier);
@@ -165,7 +180,11 @@ export class VaultSession {
     return entry;
   }
 
-  async update(id: string, fields: EntryFields): Promise<Entry> {
+  update(id: string, fields: EntryFields): Promise<Entry> {
+    return this.exclusive(() => this.updateNow(id, fields));
+  }
+
+  private async updateNow(id: string, fields: EntryFields): Promise<Entry> {
     const existing = this.get(id);
     if (!existing) throw new Error('That entry no longer exists.');
     const clean = cleanFields(fields);
@@ -190,7 +209,11 @@ export class VaultSession {
     return moved;
   }
 
-  async remove(id: string): Promise<void> {
+  remove(id: string): Promise<void> {
+    return this.exclusive(() => this.removeNow(id));
+  }
+
+  private async removeNow(id: string): Promise<void> {
     const existing = this.get(id);
     if (!existing) return;
     const list = this.requireTier(existing.tier);
@@ -201,17 +224,34 @@ export class VaultSession {
     await this.persist([existing.tier]);
   }
 
-  /** Replace a tier's entries wholesale (used by sync after merging). */
+  /** Replace a tier's entries wholesale. Sync only, and only inside exclusive(). */
   async replaceTier(tier: Tier, entries: Entry[]): Promise<void> {
     this.requireTier(tier);
     this.entries[tier] = entries;
     await this.persist([tier], false);
   }
 
-  /** Swap in a whole file (used by sync when adopting a section we can't open right now). */
-  async adoptFile(file: VaultFile): Promise<void> {
-    this.file = file;
-    await this.store.set(VAULT_KEY, serializeVault(file));
+  /** Swap in another copy's sealed section without opening it. Sync only, inside exclusive(). */
+  async adoptSection(tier: Tier, from: VaultFile): Promise<void> {
+    if (this.isUnlocked(tier)) throw new Error('adoptSection is only for locked sections');
+    this.file = { ...this.file, sections: { ...this.file.sections, [tier]: from.sections[tier] } };
+    await this.store.set(VAULT_KEY, serializeVault(this.file));
+  }
+
+  /** Opens a tier of another copy of this same vault (e.g. the Drive copy) with our key. */
+  async readOtherCopy(other: VaultFile, tier: Tier): Promise<Entry[]> {
+    const key = this.keys[tier];
+    if (!key) throw new Error(`The ${tier} section is locked.`);
+    return parseSection(await readSection(other, tier, key), tier);
+  }
+
+  /** True if the other file is a copy of this same vault (same salt and wrapped keys). */
+  isSameVault(other: VaultFile): boolean {
+    const eq = (a: Uint8Array, b: Uint8Array) => a.length === b.length && a.every((v, i) => v === b[i]);
+    return (
+      eq(this.file.salt, other.salt) &&
+      TIERS.every((t) => eq(this.file.keys[t].data, other.keys[t].data) && eq(this.file.keys[t].iv, other.keys[t].iv))
+    );
   }
 
   private async persist(tiers: Tier[], notify = true): Promise<void> {
@@ -224,6 +264,6 @@ export class VaultSession {
     }
     await this.store.set(VAULT_KEY, serializeVault(file));
     this.file = file;
-    if (notify) this.options.onSaved?.(tiers);
+    if (notify) await this.options.onSaved?.(tiers);
   }
 }

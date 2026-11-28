@@ -1,0 +1,220 @@
+// Keeping this device's locked box and the Google Drive copy in step.
+//
+// One sync round:
+//  1. Look at the Drive copy. If there is none, upload ours.
+//  2. If Drive hasn't changed since our last sync and we have nothing new, stop.
+//  3. Download it, check it's the same vault, and merge entry by entry for every
+//     section we have open. A section we can't open right now (locked Important)
+//     is taken from Drive if we have no unsent changes to it; otherwise our
+//     changes wait until it's next unlocked.
+//  4. Save the result here and, if Drive is missing anything, upload it. If
+//     Drive changed again while we worked, start over (a few times at most).
+//  5. Once a month, keep a dated backup copy in Drive and prune old ones.
+//
+// The state saved here (file id, last revision, unsent-changes flags) holds no secrets.
+
+import type { Tier, VaultFile } from '../crypto/vault-file';
+import { TIERS, parseVault, serializeVault } from '../crypto/vault-file';
+import { KDF_LIMITS } from '../crypto/kdf';
+import type { KdfLimits } from '../crypto/vault-file';
+import type { VaultSession } from '../session';
+import type { VaultStore } from '../storage/local-store';
+import { BACKUP_PREFIX, type DriveApi, type DriveFileMeta } from './drive';
+import { mergeEntries } from './merge';
+
+export const SYNC_STATE_KEY = 'sync-state';
+export const BACKUPS_TO_KEEP = 12;
+const MAX_ROUNDS = 4;
+
+export interface SyncState {
+  fileId: string | null;
+  /** Drive revision we last saw and were fully in step with. */
+  lastRevision: string | null;
+  /** Sections changed here and not yet sent to Drive. */
+  unsent: Record<Tier, boolean>;
+  lastSyncedAt: number | null;
+}
+
+export function emptySyncState(): SyncState {
+  return { fileId: null, lastRevision: null, unsent: { everyday: false, important: false }, lastSyncedAt: null };
+}
+
+export async function loadSyncState(store: VaultStore): Promise<SyncState> {
+  const raw = await store.get(SYNC_STATE_KEY);
+  if (!raw) return emptySyncState();
+  try {
+    const s = JSON.parse(raw) as Partial<SyncState>;
+    return {
+      fileId: typeof s.fileId === 'string' ? s.fileId : null,
+      lastRevision: typeof s.lastRevision === 'string' ? s.lastRevision : null,
+      unsent: { everyday: !!s.unsent?.everyday, important: !!s.unsent?.important },
+      lastSyncedAt: typeof s.lastSyncedAt === 'number' ? s.lastSyncedAt : null,
+    };
+  } catch {
+    return emptySyncState();
+  }
+}
+
+export async function saveSyncState(store: VaultStore, state: SyncState): Promise<void> {
+  await store.set(SYNC_STATE_KEY, JSON.stringify(state));
+}
+
+/** Call after every local save so the change is remembered even if we're offline. */
+export async function markUnsent(store: VaultStore, tiers: Tier[]): Promise<void> {
+  const state = await loadSyncState(store);
+  for (const t of tiers) state.unsent[t] = true;
+  await saveSyncState(store, state);
+}
+
+export class DifferentVaultError extends Error {
+  constructor() {
+    super(
+      'The vault in your Google Drive is a different one from the vault on this device, so they can’t be combined. Nothing was changed.',
+    );
+    this.name = 'DifferentVaultError';
+  }
+}
+
+export type SyncOutcome = 'created' | 'up-to-date' | 'pulled' | 'pushed' | 'merged';
+
+export interface SyncOptions {
+  now?: () => number;
+  limits?: KdfLimits;
+  keepBackups?: number;
+}
+
+function monthLabel(t: number): string {
+  const d = new Date(t);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+}
+
+export function backupName(t: number): string {
+  return `${BACKUP_PREFIX}${monthLabel(t)}.pwvault`;
+}
+
+async function monthlyBackup(drive: DriveApi, fileId: string, now: number, keep: number): Promise<void> {
+  const backups = await drive.listBackups();
+  const name = backupName(now);
+  if (!backups.some((b) => b.name === name)) {
+    backups.push(await drive.copyAsBackup(fileId, name));
+  }
+  const sorted = backups
+    .filter((b) => b.name.startsWith(BACKUP_PREFIX))
+    .sort((a, b) => (a.name < b.name ? 1 : a.name > b.name ? -1 : 0));
+  for (const old of sorted.slice(keep)) await drive.deleteFile(old.id);
+}
+
+export async function syncOnce(
+  session: VaultSession,
+  drive: DriveApi,
+  store: VaultStore,
+  options: SyncOptions = {},
+): Promise<SyncOutcome> {
+  const now = options.now ?? Date.now;
+  const limits = options.limits ?? KDF_LIMITS;
+  const state = await loadSyncState(store);
+
+  for (let round = 0; round < MAX_ROUNDS; round++) {
+    let meta: DriveFileMeta | null = state.fileId ? await drive.getMeta(state.fileId) : null;
+    if (!meta) meta = await drive.findVault();
+
+    if (!meta) {
+      const created = await drive.createVault(serializeVault(session.vaultFile));
+      Object.assign(state, {
+        fileId: created.id,
+        lastRevision: created.headRevisionId,
+        unsent: { everyday: false, important: false },
+        lastSyncedAt: now(),
+      });
+      await saveSyncState(store, state);
+      await monthlyBackup(drive, created.id, now(), options.keepBackups ?? BACKUPS_TO_KEEP);
+      return 'created';
+    }
+
+    const anyUnsent = TIERS.some((t) => state.unsent[t]);
+    if (meta.id === state.fileId && meta.headRevisionId === state.lastRevision && !anyUnsent) {
+      state.lastSyncedAt = now();
+      await saveSyncState(store, state);
+      return 'up-to-date';
+    }
+
+    const remote: VaultFile = parseVault(await drive.download(meta.id), limits);
+    if (!session.isSameVault(remote)) throw new DifferentVaultError();
+
+    let pulled = false;
+    let needUpload = false;
+    const stillUnsent: Record<Tier, boolean> = { ...state.unsent };
+    const uploadSections: Partial<Record<Tier, VaultFile>> = {};
+
+    for (const tier of TIERS) {
+      if (session.isUnlocked(tier)) {
+        const remoteEntries = await session.readOtherCopy(remote, tier);
+        const { merged, localChanged, remoteChanged } = mergeEntries(session.rawEntries(tier)!, remoteEntries);
+        if (localChanged) {
+          await session.replaceTier(tier, merged);
+          pulled = true;
+        }
+        if (remoteChanged) needUpload = true;
+        stillUnsent[tier] = false;
+      } else if (!state.unsent[tier]) {
+        // Locked here, nothing new here: take Drive's sealed copy as-is.
+        await session.adoptSection(tier, remote);
+        pulled = true;
+      } else {
+        // Locked here but we have unsent changes: keep ours locally, leave Drive's
+        // version of this section in Drive until we can open both and merge.
+        uploadSections[tier] = remote;
+        stillUnsent[tier] = true;
+      }
+    }
+
+    let newRevision = meta.headRevisionId;
+    if (needUpload) {
+      // Make sure nobody changed Drive while we were merging.
+      const check = await drive.getMeta(meta.id);
+      if (!check || check.headRevisionId !== meta.headRevisionId) continue; // start over
+      let toSend = session.vaultFile;
+      for (const tier of TIERS) {
+        const from = uploadSections[tier];
+        if (from) toSend = { ...toSend, sections: { ...toSend.sections, [tier]: from.sections[tier] } };
+      }
+      const updated = await drive.updateVault(meta.id, serializeVault(toSend));
+      newRevision = updated.headRevisionId;
+    }
+
+    Object.assign(state, {
+      fileId: meta.id,
+      lastRevision: newRevision,
+      unsent: stillUnsent,
+      lastSyncedAt: now(),
+    });
+    await saveSyncState(store, state);
+    await monthlyBackup(drive, meta.id, now(), options.keepBackups ?? BACKUPS_TO_KEEP);
+    return needUpload && pulled ? 'merged' : needUpload ? 'pushed' : pulled ? 'pulled' : 'up-to-date';
+  }
+  throw new Error('Google Drive kept changing while syncing. Will try again shortly.');
+}
+
+/**
+ * For a second device: fetch the vault from Drive and store it locally (still locked).
+ * Returns false if there is no vault in Drive.
+ */
+export async function downloadVaultToDevice(
+  drive: DriveApi,
+  store: VaultStore,
+  vaultKey: string,
+  limits: KdfLimits = KDF_LIMITS,
+): Promise<boolean> {
+  const meta = await drive.findVault();
+  if (!meta) return false;
+  const text = await drive.download(meta.id);
+  parseVault(text, limits); // refuse anything that isn't a valid vault
+  await store.set(vaultKey, text);
+  await saveSyncState(store, {
+    fileId: meta.id,
+    lastRevision: meta.headRevisionId,
+    unsent: { everyday: false, important: false },
+    lastSyncedAt: Date.now(),
+  });
+  return true;
+}

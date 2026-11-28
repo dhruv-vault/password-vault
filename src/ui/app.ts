@@ -7,6 +7,8 @@ import { type Entry, type EntryFields, CATEGORIES } from '../model';
 import { VaultSession } from '../session';
 import { APP_NAME, CLIPBOARD_CLEAR_MS, EVERYDAY_LOCK_MS, MIN_MASTER_LENGTH } from '../settings';
 import type { VaultStore } from '../storage/local-store';
+import { GOOGLE_CLIENT_ID } from '../config';
+import { SyncController, type SyncStatus } from '../sync/controller';
 import { clear, h } from './dom';
 
 type Screen =
@@ -21,6 +23,8 @@ export interface AppDeps {
   root: HTMLElement;
   store: VaultStore;
   clipboard?: AutoClearClipboard;
+  /** Override for tests; defaults to the configured client ID. */
+  googleClientId?: string;
 }
 
 export function safeWebsiteUrl(website: string): string | null {
@@ -50,11 +54,22 @@ export class App {
   private autolock: AutoLock | null = null;
   private readonly clipboard: AutoClearClipboard;
   private toastTimer: ReturnType<typeof setTimeout> | null = null;
+  private readonly sync: SyncController;
 
   constructor(private readonly deps: AppDeps) {
     this.clipboard =
       deps.clipboard ?? new AutoClearClipboard(navigator.clipboard, CLIPBOARD_CLEAR_MS);
+    this.sync = new SyncController(deps.store, deps.googleClientId ?? GOOGLE_CLIENT_ID, (s) => {
+      // New entries arrived from another device: refresh the list or entry being viewed.
+      if (s.kind === 'ok' && s.changedHere && (this.screen.name === 'list' || this.screen.name === 'view')) {
+        this.render();
+      } else {
+        this.renderSyncStatus();
+      }
+    });
   }
+
+  private readonly sessionOptions = { onSaved: (tiers: ('everyday' | 'important')[]) => this.sync.onSaved(tiers) };
 
   async start(): Promise<void> {
     const activity = () => this.autolock?.touch();
@@ -64,12 +79,15 @@ export class App {
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') {
         this.autolock?.check();
+        this.sync.schedule(0);
         if (this.clipboard.owesClear) void this.clipboard.clearNow();
       }
     });
     // Closing the tab or app: forget everything.
     window.addEventListener('pagehide', () => this.lock());
 
+    window.addEventListener('online', () => this.sync.schedule(0));
+    await this.sync.init();
     const exists = await VaultSession.exists(this.deps.store);
     this.go(exists ? { name: 'unlock' } : { name: 'setup' });
   }
@@ -84,6 +102,7 @@ export class App {
   lock(message?: string): void {
     this.autolock?.stop();
     this.autolock = null;
+    this.sync.detach();
     this.session?.lock();
     this.session = null;
     this.query = '';
@@ -101,6 +120,7 @@ export class App {
     });
     this.autolock.start();
     this.go({ name: 'list' });
+    this.sync.attach(session);
   }
 
   private toast(text: string): void {
@@ -178,7 +198,7 @@ export class App {
           button.disabled = true;
           button.textContent = 'Creating…';
           try {
-            const session = await VaultSession.create(pw.value, this.deps.store);
+            const session = await VaultSession.create(pw.value, this.deps.store, this.sessionOptions);
             pw.value = '';
             pw2.value = '';
             this.startSession(session);
@@ -204,8 +224,77 @@ export class App {
       h('label', { class: 'check', for: 'understood' }, understood, ' I understand there is no way to reset it.'),
       error,
       button,
+      this.sync.enabled ? this.renderFetchFromDrive() : null,
     );
     return form;
+  }
+
+  private renderFetchFromDrive(): HTMLElement {
+    void this.sync.prepare();
+    const note = h('p', { class: 'error', role: 'alert' });
+    const btn = h('button', { type: 'button' }, 'Get my vault from Google Drive');
+    btn.addEventListener('click', async () => {
+      note.textContent = '';
+      if (!this.sync.authReady) {
+        note.textContent = 'Still connecting to Google. Try again in a moment.';
+        void this.sync.prepare();
+        return;
+      }
+      btn.disabled = true;
+      try {
+        const found = await this.sync.fetchVaultFromTap();
+        if (found) this.go({ name: 'unlock', message: 'Your vault was copied from Google Drive. Unlock it with your master password.' });
+        else note.textContent = 'No vault found in that Google Drive yet.';
+      } catch (err) {
+        note.textContent = friendlyError(err);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+    return h(
+      'div',
+      { class: 'drive-fetch' },
+      h('p', { class: 'muted' }, 'Already using Vault on another device?'),
+      btn,
+      note,
+    );
+  }
+
+  private syncStatusText(s: SyncStatus): string {
+    switch (s.kind) {
+      case 'off':
+        return '';
+      case 'needs-sign-in':
+        return 'Google Drive: not connected.';
+      case 'syncing':
+        return 'Syncing with Google Drive…';
+      case 'ok':
+        return '✓ Synced with Google Drive.';
+      case 'offline':
+        return 'Offline. Changes are saved here and will sync later.';
+      case 'error':
+        return s.message;
+    }
+  }
+
+  private renderSyncStatus(): void {
+    const el = document.getElementById('sync-status');
+    if (!el) return;
+    clear(el);
+    const s = this.sync.status;
+    el.className = `sync ${s.kind}`;
+    el.append(this.syncStatusText(s));
+    if (s.kind === 'needs-sign-in' || s.kind === 'error') {
+      const btn = h('button', { type: 'button', class: 'small' }, s.kind === 'error' ? 'Try again' : 'Connect Google Drive');
+      btn.addEventListener('click', () => {
+        if (!this.sync.authReady) {
+          void this.sync.prepare().then(() => this.toast('Ready. Tap “Connect Google Drive” again.'));
+          return;
+        }
+        void (s.kind === 'error' ? this.sync.syncNow() : this.sync.connectFromTap());
+      });
+      el.append(' ', btn);
+    }
   }
 
   private renderUnlock(message?: string): HTMLElement {
@@ -225,10 +314,11 @@ export class App {
           e.preventDefault();
           if (!pw.value) return;
           error.textContent = '';
+          this.sync.signInDuringTap();
           button.disabled = true;
           button.textContent = 'Unlocking…';
           try {
-            const session = await VaultSession.open(pw.value, this.deps.store);
+            const session = await VaultSession.open(pw.value, this.deps.store, undefined, this.sessionOptions);
             pw.value = '';
             this.startSession(session);
           } catch (err) {
@@ -250,13 +340,20 @@ export class App {
   }
 
   private header(...right: HTMLElement[]): HTMLElement {
+    const status = h('div', { id: 'sync-status', role: 'status' });
+    queueMicrotask(() => this.renderSyncStatus());
     return h(
-      'header',
-      { class: 'bar' },
-      h('span', { class: 'title' }, APP_NAME),
-      h('span', { class: 'spacer' }),
-      ...right,
-      h('button', { type: 'button', class: 'ghost', onclick: () => this.lock() }, '🔒 Lock'),
+      'div',
+      {},
+      h(
+        'header',
+        { class: 'bar' },
+        h('span', { class: 'title' }, APP_NAME),
+        h('span', { class: 'spacer' }),
+        ...right,
+        h('button', { type: 'button', class: 'ghost', onclick: () => this.lock() }, '🔒 Lock'),
+      ),
+      this.sync.enabled ? status : null,
     );
   }
 

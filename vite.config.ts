@@ -5,11 +5,14 @@ import { type Plugin, defineConfig } from 'vite';
 
 /** After building, writes dist/sw.js listing every app file, versioned by their contents. */
 function serviceWorker(): Plugin {
+  let dist = 'dist';
   return {
     name: 'vault-service-worker',
     apply: 'build',
+    configResolved(config) {
+      dist = config.build.outDir;
+    },
     closeBundle() {
-      const dist = 'dist';
       const files: string[] = [];
       const walk = (dir: string) => {
         for (const name of readdirSync(dir)) {

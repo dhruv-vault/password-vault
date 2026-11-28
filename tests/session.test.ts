@@ -93,7 +93,7 @@ describe('vault session', () => {
 
   it('tells the app after each save which section changed', async () => {
     const saved: string[][] = [];
-    const s = await VaultSession.create(MASTER, new MemoryStore(), { ...FAST, onSaved: (t) => saved.push(t) });
+    const s = await VaultSession.create(MASTER, new MemoryStore(), { ...FAST, onSaved: (t) => { saved.push(t); } });
     await s.add(fields());
     expect(saved).toEqual([['everyday']]);
   });
