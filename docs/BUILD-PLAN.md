@@ -11,7 +11,7 @@ Based on PWD.md (updated 2026-11-27). Each numbered step is about one pull reque
 1. ✅ **Decided: public.** ~~Who can see the code (public or private)?~~ GitHub only hosts the web page for free from a *public* repo. A private repo needs GitHub Pro (about $4 a month) to host it.
    - **Recommended: public.** No passwords or secrets ever go in the code, and well-known password apps (Bitwarden, KeePassXC) publish their code openly. Your vault only lives in your browser and your Drive.
    - Or: private, plus GitHub Pro.
-2. ✅ **Repo:** the existing `dhruvc0110/password-vault`. Your web address will be `dhruvc0110.github.io/password-vault`.
+2. ✅ **Repo:** `dhruv-vault/password-vault`, in its own GitHub organization so no other app shares its address. Your web address will be `dhruv-vault.github.io/password-vault`.
 3. **App name and colors.** Recommended: just "Vault", in a calm dark theme. Easy to change later.
 4. **Auto-lock times.** Recommended: 5 minutes for Everyday, 1 minute for Important.
 5. **Starting categories.** Recommended: Money, Email, Shopping, Entertainment, Work, Home, Other.
@@ -23,7 +23,7 @@ The rest can wait until we reach them.
 
 ## Phase 0 — Set up the workshop ✅ Done
 
-Done in October: project skeleton and the repo `dhruvc0110/password-vault`. It stays private until Phase 3, when it goes public so it can be hosted. Optional: add a passkey to your GitHub account for extra protection.
+Done in October: project skeleton and the repo (now `dhruv-vault/password-vault`). It stays private until Phase 3, when it goes public so it can be hosted. Optional: add a passkey to your GitHub account for extra protection.
 
 ## Phase 1 — The lock (the most important part) ✅ Built, waiting for your OK
 
@@ -63,7 +63,7 @@ Done in October: project skeleton and the repo `dhruvc0110/password-vault`. It s
 - **5.2 Printable emergency kit.**
   *Try it:* 🖐 print the kit, write it out by hand, and store it somewhere safe. **Every Must Have is now done.**
 
-## Phase 6 — Independent check
+## Phase 6 — Independent check ✅ Done (one decision for you)
 
 - **6.1 Full security review** by a fresh session that hasn't seen the code, plus fixes.
 - **6.2 🖐 (Recommended)** Ask a technical person you trust to look it over.

@@ -130,3 +130,9 @@ form > button.primary { width: 100%; margin-top: 12px; }
   .kit-blank { border-bottom: 1px solid #000; }
   a { color: #000; }
 }
+
+/* Entry password field: shown as dots but not a "login" field browsers try to save. */
+input.masked { -webkit-text-security: disc; font-family: ui-monospace, Menlo, monospace; }
+
+/* Blank the screen while the app is in the background (app-switcher picture). */
+body.privacy main { visibility: hidden; }

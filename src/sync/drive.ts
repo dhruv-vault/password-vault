@@ -61,7 +61,17 @@ export class GoogleDrive implements DriveApi {
       cache: 'no-store',
       referrerPolicy: 'no-referrer',
     });
-    if (res.status === 401 || res.status === 403) throw new DriveAuthError();
+    if (res.status === 401) throw new DriveAuthError();
+    if (res.status === 403) {
+      // 403 can mean "too many requests" rather than "signed out".
+      const reason = await res
+        .clone()
+        .json()
+        .then((b: { error?: { errors?: { reason?: string }[] } }) => b.error?.errors?.[0]?.reason ?? '')
+        .catch(() => '');
+      if (/rateLimit/i.test(reason)) throw new DriveError(403);
+      throw new DriveAuthError();
+    }
     if (!res.ok && res.status !== 404) throw new DriveError(res.status);
     return res;
   }

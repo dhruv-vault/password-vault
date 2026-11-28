@@ -2,7 +2,10 @@ import './style.css';
 import { IndexedDbStore, requestPersistentStorage } from './storage/local-store';
 import { App } from './ui/app';
 
-const root = document.getElementById('app');
+// Refuse to run inside another website's frame (GitHub Pages can't send the header that blocks this).
+const framed = window.top !== window.self;
+const root = framed ? null : document.getElementById('app');
+if (framed) document.body.textContent = 'Vault can only be opened directly, not inside another page.';
 // Keep a copy of the app on the device so it opens offline (production builds only).
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {

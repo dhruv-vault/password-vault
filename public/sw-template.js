@@ -6,7 +6,10 @@ const FILES = __FILES__;
 const CACHE = `vault-app-${VERSION}`;
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(FILES)));
+  // cache: 'reload' makes sure we store the freshly published files, not stale copies.
+  event.waitUntil(
+    caches.open(CACHE).then((cache) => cache.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))),
+  );
 });
 
 self.addEventListener('activate', (event) => {

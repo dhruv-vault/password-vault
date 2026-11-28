@@ -14,6 +14,9 @@ export function h<K extends keyof HTMLElementTagNameMap>(
     if (value === undefined || value === false) continue;
     if (name.startsWith('on') && typeof value === 'function') {
       el.addEventListener(name.slice(2).toLowerCase(), value);
+    } else if (name === 'value') {
+      // Set as a live property, not an attribute, so the value never appears in the page markup.
+      (el as unknown as { value: string }).value = String(value);
     } else if (name === 'class') {
       el.className = String(value);
     } else if (name in el && typeof value !== 'string') {

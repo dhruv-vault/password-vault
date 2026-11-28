@@ -1,20 +1,15 @@
 # HANDOFF — Password Vault
 
 **Last updated:** 2026-11-28
-**Phase:** building Phases 2–6 as stacked PRs (each PR is based on the one before)
-
-## State
-- Work now runs in cloud sessions; each step is a pull request he approves. Nothing runs on his Mac.
-- Plan re-prioritised (Must / Should / Could / Don't Want); see CLAUDE.md §2 and §5, and the step list in `docs/BUILD-PLAN.md`.
-- Repo is private; he has chosen to make it public at Phase 3 for free GitHub Pages hosting.
+**Phase:** 0–6 built as stacked PRs #1 → #2 → #3 → #4 → #6 → #7 → #8, waiting for him to merge in order. (#5 is a separate reviewer-bot PR from another thread.)
 
 ## Waiting on owner
-- Optional: passkey on GitHub. Not blocking.
+1. Merge the PRs in order.
+2. GitHub Settings → make the repo Public; Settings → Pages → Source: GitHub Actions. Cloud sessions can't change repo settings.
+3. Google Cloud setup (authorised JavaScript origin `https://dhruv-vault.github.io`) → OAuth client ID → put it in `src/config.ts` (one small PR).
+4. Install on iPhone and Mac. Time the unlock (Argon2 is 64 MiB, 3 passes). Check the clipboard wipe and the Google sign-in pop-up inside the installed app.
 
-## Phase 1 notes
-- Crypto lives in `src/crypto/` (`vault-file.ts` is the entry point: createVault / unlock / readSection / writeSection / serializeVault / parseVault).
-- Phase 2 must add `'wasm-unsafe-eval'` to `script-src` in the CSP (index.html), because Argon2 runs as WebAssembly. Nothing in the UI imports the crypto yet.
-- Changing the master password (re-wrapping the tier keys) isn't built yet. Add it when there's a screen for it.
-
-## How to resume
-1. Once he OKs Phase 1, start Phase 2 step 2.1 from `docs/BUILD-PLAN.md`.
+## Notes
+- Repo moved to `dhruv-vault/password-vault` (own organization, so no other app shares its web address). Sessions must attach `dhruv-vault/password-vault`.
+- Browser click-throughs live in `tests/e2e/` (see the README there).
+- Changing the master password isn't built yet.
