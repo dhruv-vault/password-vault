@@ -18,6 +18,7 @@ import type { VaultStore } from '../storage/local-store';
 import { GOOGLE_CLIENT_ID } from '../config';
 import { SyncController, type SyncStatus } from '../sync/controller';
 import { clear, h } from './dom';
+import { THEMES, type Theme, applyTheme, savedTheme } from './themes';
 
 type Screen =
   | { name: 'loading' }
@@ -988,6 +989,9 @@ export class App {
         'div',
         { class: 'card' },
         h('h2', {}, 'Settings'),
+        h('h3', {}, 'Look'),
+        h('p', { class: 'muted' }, 'Each look has its own colours and lettering. This device remembers your choice.'),
+        this.renderThemePicker(),
         h('h3', {}, 'Master password'),
         h('p', { class: 'muted' }, 'Change it any time. Your other devices pick up the new one when they next sync.'),
         h('button', { type: 'button', onclick: () => this.go({ name: 'newpw', afterRecovery: false }) }, 'Change master password'),
@@ -1005,6 +1009,36 @@ export class App {
         h('button', { type: 'button', onclick: () => this.go({ name: 'kit', afterSetup: false }) }, 'Open emergency kit'),
       ),
     );
+  }
+
+  /** Cards that each show their own look, like a paint chip. Tap one to wear it. */
+  private renderThemePicker(): HTMLElement {
+    const current = savedTheme().id;
+    const card = (t: Theme) =>
+      h(
+        'button',
+        {
+          type: 'button',
+          class: 'theme-card',
+          'data-theme': t.id,
+          'aria-pressed': String(t.id === current),
+          onclick: () => {
+            applyTheme(t);
+            this.render();
+            this.toast(`${t.name} look on.`);
+          },
+        },
+        h(
+          'span',
+          { class: 'theme-sample', 'aria-hidden': 'true' },
+          h('span', { class: 'theme-dot' }),
+          h('span', { class: 'theme-lines' }, h('span', { class: 'l1' }), h('span', { class: 'l2' }), h('span', { class: 'l3' })),
+        ),
+        h('span', { class: 'theme-name' }, t.name),
+        h('span', { class: 'theme-desc' }, t.description),
+        t.id === current ? h('span', { class: 'theme-on' }, '✓ In use') : null,
+      );
+    return h('div', { class: 'theme-grid' }, ...THEMES.map(card));
   }
 
   private renderQuestions(afterSetup: boolean): HTMLElement {

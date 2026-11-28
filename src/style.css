@@ -4,13 +4,32 @@
  * light or dark setting. Built for one job above all: find a password and copy
  * it in as few taps as possible.
  */
+/*
+ * Themes. Each one sets its own colours, accent and lettering. The page's
+ * <html data-theme="…"> picks one; the theme cards in Settings use the same
+ * attribute so each card previews itself. Fonts are the device's own
+ * (on a Mac or iPhone: Iowan Old Style, Didot, Baskerville, Avenir Next
+ * Condensed, SF Rounded, Gill Sans…), so nothing is loaded from outside.
+ */
 :root {
-  --font: -apple-system, BlinkMacSystemFont, system-ui, 'SF Pro Text', 'Segoe UI', Roboto, Inter, sans-serif;
-  --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'JetBrains Mono', monospace;
+  --radius: 14px;
+  --radius-sm: 11px;
+}
 
+/* Plain: Apple's own look, follows the device's light or dark setting. */
+[data-theme='plain'] {
+  --font: -apple-system, BlinkMacSystemFont, system-ui, 'SF Pro Text', 'Segoe UI', Roboto, Inter, sans-serif;
+  --head: -apple-system, BlinkMacSystemFont, system-ui, 'SF Pro Display', 'Segoe UI', Roboto, 'Inter Display', Inter, sans-serif;
+  --head-weight: 700;
+  --head-spacing: -0.025em;
+  --head-case: none;
+  --body-spacing: -0.01em;
+  --stretch: normal;
   --accent: #007aff;
   --accent-press: #0062cc;
   --accent-soft: rgba(0, 122, 255, 0.12);
+  --on-accent: #fff;
   --bg: #f2f2f7;
   --card: #fff;
   --fill: rgba(118, 118, 128, 0.12);
@@ -20,24 +39,17 @@
   --danger: #ff3b30;
   --ok: #34c759;
   --gold: #e6a700;
+  --gold-text: #8a6500;
   --gold-soft: rgba(255, 204, 0, 0.18);
   --digit: #007aff;
   --symbol: #e8590c;
-  --radius: 14px;
-  --radius-sm: 11px;
-
-  font-family: var(--font);
-  font-size: 17px;
-  letter-spacing: -0.01em;
-  color: var(--text);
-  background: var(--bg);
-  -webkit-font-smoothing: antialiased;
-  -webkit-tap-highlight-color: transparent;
-  -webkit-text-size-adjust: 100%;
+  --card-border: transparent;
+  --emblem: linear-gradient(180deg, #3d9bff, #0062cc);
+  --emblem-ink: #fff;
+  color-scheme: light;
 }
-
 @media (prefers-color-scheme: dark) {
-  :root {
+  [data-theme='plain'] {
     --accent: #0a84ff;
     --accent-press: #409cff;
     --accent-soft: rgba(10, 132, 255, 0.2);
@@ -50,10 +62,195 @@
     --danger: #ff453a;
     --ok: #30d158;
     --gold: #ffd60a;
+    --gold-text: #ffd60a;
     --gold-soft: rgba(255, 214, 10, 0.16);
     --digit: #64b5ff;
     --symbol: #ff9f5a;
+    color-scheme: dark;
   }
+}
+
+/* Brass: midnight steel and brass, classic book lettering, like a bank vault door. */
+[data-theme='brass'] {
+  --font: -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Inter, sans-serif;
+  --head: 'Iowan Old Style', 'Charter', 'Bitstream Charter', 'Palatino Linotype', Palatino, Georgia, serif;
+  --head-weight: 600;
+  --head-spacing: 0;
+  --head-case: none;
+  --body-spacing: 0;
+  --stretch: normal;
+  --accent: #d9a94f;
+  --accent-press: #f1cd85;
+  --accent-soft: rgba(217, 169, 79, 0.16);
+  --on-accent: #1b1306;
+  --bg: #0b0f16;
+  --card: #151c27;
+  --fill: rgba(255, 255, 255, 0.07);
+  --line: #263142;
+  --text: #efe9dc;
+  --muted: #8d99ab;
+  --danger: #ef7b6f;
+  --ok: #7fd1a8;
+  --gold: #d9a94f;
+  --gold-text: #f1cd85;
+  --gold-soft: rgba(217, 169, 79, 0.16);
+  --digit: #8fc1ff;
+  --symbol: #f1cd85;
+  --card-border: #232d3d;
+  --emblem: radial-gradient(circle at 35% 30%, #f1cd85, #d9a94f 45%, #a8792c);
+  --emblem-ink: #1b1306;
+  color-scheme: dark;
+}
+
+/* Ledger: ivory, ink and oxblood, like a bank's leather-bound ledger. */
+[data-theme='ledger'] {
+  --font: 'Baskerville', 'Iowan Old Style', 'Charter', 'Bitstream Charter', Georgia, serif;
+  --head: 'Didot', 'Bodoni 72', 'Baskerville', 'Caladea', Georgia, serif;
+  --head-weight: 600;
+  --head-spacing: 0.005em;
+  --head-case: none;
+  --body-spacing: 0;
+  --stretch: normal;
+  --accent: #7d1d2c;
+  --accent-press: #5e1220;
+  --accent-soft: rgba(125, 29, 44, 0.1);
+  --on-accent: #fbf7ee;
+  --bg: #f1ebdf;
+  --card: #fbf8f1;
+  --fill: rgba(60, 40, 20, 0.07);
+  --line: #ddd2bf;
+  --text: #2a2622;
+  --muted: #7b7166;
+  --danger: #b0262f;
+  --ok: #3d7a4f;
+  --gold: #9a6b16;
+  --gold-text: #7a5410;
+  --gold-soft: rgba(154, 107, 22, 0.14);
+  --digit: #1f4e8c;
+  --symbol: #7d1d2c;
+  --card-border: #e2d8c6;
+  --emblem: #7d1d2c;
+  --emblem-ink: #fbf7ee;
+  --radius: 6px;
+  --radius-sm: 4px;
+  color-scheme: light;
+}
+
+/* Signal: graphite and signal orange, narrow lettering, like a safe's keypad. */
+[data-theme='signal'] {
+  --font: 'Avenir Next Condensed', 'DIN Condensed', 'Roboto Condensed', 'Arial Narrow', 'DejaVu Sans', sans-serif;
+  --head: 'DIN Condensed', 'Avenir Next Condensed', 'Roboto Condensed', 'Arial Narrow', 'DejaVu Sans', sans-serif;
+  --head-weight: 700;
+  --head-spacing: 0.06em;
+  --head-case: uppercase;
+  --body-spacing: 0.01em;
+  --stretch: condensed;
+  --accent: #ff7a1a;
+  --accent-press: #ff9a4d;
+  --accent-soft: rgba(255, 122, 26, 0.16);
+  --on-accent: #1a1006;
+  --bg: #141515;
+  --card: #1f2120;
+  --fill: rgba(255, 255, 255, 0.07);
+  --line: #303331;
+  --text: #ecebe6;
+  --muted: #9a9d97;
+  --danger: #ff5a4f;
+  --ok: #8fd14f;
+  --gold: #ffc21a;
+  --gold-text: #ffc21a;
+  --gold-soft: rgba(255, 194, 26, 0.14);
+  --digit: #ffc21a;
+  --symbol: #ff7a1a;
+  --card-border: #2b2e2c;
+  --emblem: #ff7a1a;
+  --emblem-ink: #141515;
+  --radius: 8px;
+  --radius-sm: 6px;
+  color-scheme: dark;
+}
+
+/* Harbour: sky, white and coral, soft and rounded, like a summer harbour. */
+[data-theme='harbour'] {
+  --font: ui-rounded, 'SF Pro Rounded', 'Avenir Next', 'Nunito', 'Varela Round', Inter, sans-serif;
+  --head: ui-rounded, 'SF Pro Rounded', 'Avenir Next', 'Nunito', Inter, sans-serif;
+  --head-weight: 700;
+  --head-spacing: -0.01em;
+  --head-case: none;
+  --body-spacing: 0;
+  --stretch: normal;
+  --accent: #d9502e;
+  --accent-press: #b93d1e;
+  --accent-soft: rgba(217, 80, 46, 0.12);
+  --on-accent: #fff;
+  --bg: #e8f1f8;
+  --card: #fff;
+  --fill: rgba(30, 70, 110, 0.07);
+  --line: #d3e1ec;
+  --text: #1d3a55;
+  --muted: #6c8499;
+  --danger: #c8372d;
+  --ok: #2e9a6a;
+  --gold: #e0a100;
+  --gold-text: #8a6300;
+  --gold-soft: rgba(224, 161, 0, 0.16);
+  --digit: #2a6fb0;
+  --symbol: #d9502e;
+  --card-border: transparent;
+  --emblem: linear-gradient(180deg, #ff8a65, #d9502e);
+  --emblem-ink: #fff;
+  --radius: 20px;
+  --radius-sm: 14px;
+  color-scheme: light;
+}
+
+/* Field: forest green and cream, sturdy lettering, like a field notebook. */
+[data-theme='field'] {
+  --font: 'Seravek', 'Gill Sans', 'Gill Sans MT', 'Trebuchet MS', 'Carlito', sans-serif;
+  --head: 'Gill Sans', 'Gill Sans MT', 'Seravek', 'Trebuchet MS', 'Carlito', sans-serif;
+  --head-weight: 600;
+  --head-spacing: 0.01em;
+  --head-case: none;
+  --body-spacing: 0;
+  --stretch: normal;
+  --accent: #2f5d3a;
+  --accent-press: #234a2c;
+  --accent-soft: rgba(47, 93, 58, 0.12);
+  --on-accent: #f6f1e3;
+  --bg: #efeadb;
+  --card: #faf7ee;
+  --fill: rgba(47, 60, 30, 0.07);
+  --line: #dcd5c0;
+  --text: #22301f;
+  --muted: #6f7563;
+  --danger: #a8402f;
+  --ok: #2f7d3f;
+  --gold: #b07d12;
+  --gold-text: #7f5a0c;
+  --gold-soft: rgba(176, 125, 18, 0.15);
+  --digit: #2f5d3a;
+  --symbol: #a8402f;
+  --card-border: #e2dcc8;
+  --emblem: #2f5d3a;
+  --emblem-ink: #f6f1e3;
+  --radius: 10px;
+  --radius-sm: 8px;
+  color-scheme: light;
+}
+
+/* Everything themed takes its lettering and ink from the theme. */
+[data-theme] {
+  font-family: var(--font);
+  font-stretch: var(--stretch);
+  letter-spacing: var(--body-spacing);
+  color: var(--text);
+}
+:root {
+  font-size: 17px;
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
 }
 
 * { box-sizing: border-box; }
@@ -64,7 +261,8 @@ body {
 }
 main { max-width: 640px; margin: 0 auto; padding: 8px 16px 56px; }
 
-h1, h2, h3 { font-weight: 700; letter-spacing: -0.025em; }
+h1, h2, h3, .bar .title, .entry .name, .entry-head h2 { font-family: var(--head); font-weight: var(--head-weight); letter-spacing: var(--head-spacing); }
+h1, h2, .bar .title { text-transform: var(--head-case); }
 h1 { font-size: 2.1rem; line-height: 1.1; margin: 0 0 8px; }
 h2 { font-size: 1.5rem; line-height: 1.2; margin: 4px 0 12px; }
 h3 { font-size: 1.05rem; margin: 24px 0 4px; }
@@ -132,7 +330,7 @@ button {
 }
 button:active:not(:disabled) { transform: scale(0.97); }
 button:disabled { opacity: 0.4; cursor: default; }
-button.primary { color: #fff; background: var(--accent); }
+button.primary { color: var(--on-accent); background: var(--accent); }
 button.primary:active:not(:disabled) { background: var(--accent-press); }
 button.danger { color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, transparent); }
 button.ghost { background: transparent; }
@@ -150,10 +348,10 @@ form > button.primary { width: 100%; margin-top: 14px; min-height: 52px; }
 /* ------------------------------------------------------ the app emblem */
 
 /* A blue app-icon square with a white keyhole (the old dial, redrawn plainly). */
-.dial { position: relative; width: 76px; height: 76px; margin: 0 auto 16px; border-radius: 18px; background: linear-gradient(180deg, #3d9bff, #0062cc); box-shadow: 0 10px 24px -12px rgba(0, 98, 204, 0.7); }
+.dial { position: relative; width: 76px; height: 76px; margin: 0 auto 16px; border-radius: 18px; background: var(--emblem); box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.6); }
 .dial-ticks { display: none; }
 .dial-hub { position: absolute; inset: 0; }
-.dial-hub::before, .dial-hub::after { content: ''; position: absolute; left: 50%; background: #fff; }
+.dial-hub::before, .dial-hub::after { content: ''; position: absolute; left: 50%; background: var(--emblem-ink); }
 .dial-hub::before { top: 30%; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; }
 .dial-hub::after { top: 46%; width: 7px; height: 16px; margin-left: -3.5px; border-radius: 0 0 3px 3px; }
 .busy .dial { animation: pulse 1s ease-in-out infinite; }
@@ -171,7 +369,7 @@ form > button.primary { width: 100%; margin-top: 14px; min-height: 52px; }
 
 .top { position: sticky; top: 0; z-index: 5; background: var(--bg); margin: 0 -16px; padding: 0 16px; padding-top: env(safe-area-inset-top); margin-top: calc(-1 * env(safe-area-inset-top)); }
 .bar { display: flex; align-items: center; gap: 2px; min-height: 52px; }
-.bar .title { font-weight: 700; font-size: 2.1rem; letter-spacing: -0.03em; }
+.bar .title { font-size: 2.1rem; }
 .bar .back { padding: 6px 8px 6px 0; font-weight: 400; font-size: 1.05rem; min-height: 44px; max-width: 60vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
 .bar .icon { font-size: 1.35rem; padding: 4px 10px; min-width: 44px; font-weight: 400; }
 .bar .lock { padding: 4px 4px 4px 10px; font-weight: 500; }
@@ -229,10 +427,13 @@ form > button.primary { width: 100%; margin-top: 14px; min-height: 52px; }
 .hue-5 { background: #ff375f; }
 .hue-6 { background: #bf5af2; }
 .hue-7 { background: #8e8e93; }
+/* Themed looks use quiet letter tiles in the theme's own accent. */
+[data-theme]:not([data-theme='plain']) .avatar { background: var(--accent-soft); color: var(--accent); font-family: var(--head); }
+/* Thin edges on the panels, for the themes that use them. */
+.card, .entries:not(.none), .group, .notes-list, .note-add, .important-bar:not(.open) { border: 1px solid var(--card-border); }
 
 .tag { display: inline-block; font-size: 0.82rem; font-weight: 500; color: var(--muted); background: var(--fill); border-radius: 999px; padding: 2px 9px; margin-right: 6px; white-space: nowrap; }
-.tag.important { color: #8a6500; background: var(--gold-soft); }
-@media (prefers-color-scheme: dark) { .tag.important { color: var(--gold); } }
+.tag.important { color: var(--gold-text); background: var(--gold-soft); }
 .star { color: var(--gold); font-size: 0.85em; flex: none; }
 
 .important-bar {
@@ -324,7 +525,7 @@ form > button.primary { width: 100%; margin-top: 14px; min-height: 52px; }
 .card > h3 ~ button { width: 100%; }
 .questions { padding-left: 0; margin: 14px 0; list-style: none; counter-reset: q; }
 .questions li { counter-increment: q; position: relative; margin: 0 0 10px; padding: 12px 12px 12px 48px; border-radius: var(--radius-sm); background: var(--fill); }
-.questions li::before { content: counter(q); position: absolute; left: 12px; top: 13px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-weight: 600; font-size: 0.85rem; color: #fff; background: var(--accent); }
+.questions li::before { content: counter(q); position: absolute; left: 12px; top: 13px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-weight: 600; font-size: 0.85rem; color: var(--on-accent); background: var(--accent); }
 .questions li textarea.question { resize: none; font-weight: 600; background: transparent; padding: 2px 4px; min-height: 0; }
 .questions li textarea.question:focus { background: var(--card); }
 .questions li textarea + input, .questions li input { background: var(--card); }
@@ -385,3 +586,34 @@ body.privacy main { visibility: hidden; }
 button.link.danger-link { color: var(--danger); }
 .small-text { font-size: 0.88rem; margin: 10px 4px 0; }
 .quote { color: var(--muted); white-space: pre-wrap; overflow-wrap: anywhere; border-left: 3px solid var(--line); padding-left: 10px; }
+
+/* ---------------------------------------------------------- theme picker */
+
+.theme-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin: 10px 0 6px; }
+.card > .theme-grid button { width: auto; }
+.theme-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  text-align: left;
+  padding: 14px;
+  min-height: 0;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius);
+  font-weight: 400;
+}
+.theme-card[aria-pressed='true'] { outline: 3px solid var(--accent); outline-offset: 2px; }
+.theme-sample { display: flex; align-items: center; gap: 12px; padding: 12px; background: var(--card); border: 1px solid var(--card-border); border-radius: var(--radius-sm); }
+.theme-dot { width: 30px; height: 30px; border-radius: 50%; border: 3px solid var(--accent); background: var(--fill); flex: none; }
+.theme-lines { flex: 1; display: grid; gap: 5px; }
+.theme-lines span { display: block; height: 6px; border-radius: 3px; }
+.theme-lines .l1 { width: 30%; background: var(--accent); }
+.theme-lines .l2 { width: 100%; background: var(--text); opacity: 0.8; }
+.theme-lines .l3 { width: 45%; background: var(--muted); }
+.theme-name { font-family: var(--head); font-weight: var(--head-weight); letter-spacing: var(--head-spacing); text-transform: var(--head-case); font-size: 1.25rem; margin-top: 4px; }
+.theme-desc { color: var(--muted); font-size: 0.82rem; line-height: 1.35; }
+.theme-on { position: absolute; top: 8px; right: 10px; font-size: 0.75rem; font-weight: 600; color: var(--on-accent); background: var(--accent); padding: 2px 8px; border-radius: 999px; }
