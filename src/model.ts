@@ -2,13 +2,26 @@
 
 import type { Tier } from './crypto/vault-file';
 
+/** One dated note on an entry. Deleted notes are kept as a marker so the deletion syncs. */
+export interface Note {
+  id: string;
+  text: string;
+  createdAt: number;
+  updatedAt: number;
+  deleted?: true;
+}
+
+export const MAX_NOTE_LENGTH = 10_000;
+export const MAX_NOTES = 500;
+
 export interface Entry {
   id: string;
   name: string;
   website: string;
   username: string;
   password: string;
-  notes: string;
+  /** Dated notes, oldest first, including deletion markers. */
+  notes: Note[];
   category: string;
   tier: Tier;
   createdAt: number;
@@ -17,7 +30,44 @@ export interface Entry {
   deleted?: true;
 }
 
-export type EntryFields = Pick<Entry, 'name' | 'website' | 'username' | 'password' | 'notes' | 'category' | 'tier'>;
+/** What the add/edit form changes. Notes are added, edited and deleted one at a time instead. */
+export type EntryFields = Pick<Entry, 'name' | 'website' | 'username' | 'password' | 'category' | 'tier'>;
+
+/** Notes that haven't been deleted, newest first (how they're shown). */
+export function liveNotes(entry: Pick<Entry, 'notes'>): Note[] {
+  return entry.notes.filter((n) => !n.deleted).sort((a, b) => b.createdAt - a.createdAt || (a.id < b.id ? 1 : -1));
+}
+
+function num(value: unknown, fallback: number): number {
+  return typeof value === 'number' && Number.isFinite(value) ? value : fallback;
+}
+
+/**
+ * Reads an entry's notes. Older files kept notes as one block of text: that
+ * becomes a single note dated when the entry was last changed, with a fixed id
+ * so every device converts it the same way.
+ */
+function parseNotes(value: unknown, entryUpdatedAt: number): Note[] {
+  if (typeof value === 'string') {
+    const text = value.slice(0, MAX_NOTE_LENGTH);
+    return text.trim() ? [{ id: 'n-legacy', text, createdAt: entryUpdatedAt, updatedAt: entryUpdatedAt }] : [];
+  }
+  if (!Array.isArray(value)) return [];
+  const out: Note[] = [];
+  const seen = new Set<string>();
+  for (const raw of value.slice(0, MAX_NOTES)) {
+    if (!raw || typeof raw !== 'object') continue;
+    const r = raw as Record<string, unknown>;
+    const id = str(r.id, 100);
+    if (!id || seen.has(id)) continue;
+    seen.add(id);
+    const updatedAt = num(r.updatedAt, 0);
+    const createdAt = num(r.createdAt, updatedAt);
+    if (r.deleted === true) out.push({ id, text: '', createdAt, updatedAt, deleted: true });
+    else out.push({ id, text: str(r.text, MAX_NOTE_LENGTH), createdAt, updatedAt });
+  }
+  return out;
+}
 
 /** Starting categories (his to change later). */
 export const CATEGORIES = ['Money', 'Email', 'Shopping', 'Entertainment', 'Work', 'Home', 'Other'] as const;
@@ -60,7 +110,7 @@ export function parseSection(data: unknown, tier: Tier): Entry[] {
       website: str(r.website, 2000),
       username: str(r.username, 1000),
       password: str(r.password, 2000),
-      notes: str(r.notes),
+      notes: parseNotes(r.notes, updatedAt),
       category: str(r.category, 100),
       tier,
       createdAt,
@@ -77,7 +127,7 @@ export function tombstone(id: string, tier: Tier, createdAt: number, updatedAt: 
     website: '',
     username: '',
     password: '',
-    notes: '',
+    notes: [],
     category: '',
     tier,
     createdAt,
@@ -92,7 +142,6 @@ export function cleanFields(fields: EntryFields): EntryFields {
     website: fields.website.trim().slice(0, 2000),
     username: fields.username.trim().slice(0, 1000),
     password: fields.password.slice(0, 2000),
-    notes: fields.notes.slice(0, 10_000),
     category: fields.category.trim().slice(0, 100),
     tier: fields.tier === 'important' ? 'important' : 'everyday',
   };
@@ -105,7 +154,7 @@ export function searchEntries(entries: readonly Entry[], query: string): Entry[]
     .filter((e) => !e.deleted)
     .filter((e) => {
       if (words.length === 0) return true;
-      const hay = `${e.name} ${e.website} ${e.username} ${e.category} ${e.notes}`.toLowerCase();
+      const hay = `${e.name} ${e.website} ${e.username} ${e.category} ${liveNotes(e).map((n) => n.text).join(' ')}`.toLowerCase();
       return words.every((w) => hay.includes(w));
     })
     .map((e) => ({ e, rank: searchRank(e.name, words) }))

@@ -4,7 +4,7 @@ import { AutoLock } from '../autolock';
 import { AutoClearClipboard } from '../clipboard';
 import { TamperedVaultError, VaultFormatError, WrongAnswersError, WrongPasswordError } from '../crypto/errors';
 import { ANSWERS_NEEDED, QUESTION_COUNT, SUGGESTED_QUESTIONS } from '../crypto/recovery';
-import { type Entry, type EntryFields, CATEGORIES } from '../model';
+import { type Entry, type EntryFields, type Note, CATEGORIES, MAX_NOTE_LENGTH, liveNotes } from '../model';
 import { VaultSession } from '../session';
 import {
   APP_NAME,
@@ -103,6 +103,11 @@ function readablePassword(password: string): HTMLElement {
 /** Marks a form busy (spins the dial) while a slow step runs. */
 function busy(form: EventTarget | null, on: boolean): void {
   if (form instanceof HTMLElement) form.classList.toggle('busy', on);
+}
+
+/** A note's date and time in his own time zone, e.g. "Nov 28, 2026, 1:55 PM". */
+export function formatWhen(ms: number): string {
+  return new Date(ms).toLocaleString(undefined, { year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 }
 
 export function friendlyError(err: unknown): string {
@@ -787,8 +792,8 @@ export class App {
               true,
             )
           : null,
-        entry.notes ? row('Notes', h('span', { class: 'notes' }, entry.notes)) : null,
       ),
+      this.renderNotes(entry),
       h(
         'div',
         { class: 'actions quiet' },
@@ -796,6 +801,120 @@ export class App {
         h('button', { type: 'button', class: 'danger', onclick: () => this.confirmDelete(entry) }, 'Delete'),
       ),
     );
+  }
+
+  /** The dated notes on an entry: add one, and edit or delete each. Newest first. */
+  private renderNotes(entry: Entry): HTMLElement {
+    const box = h('textarea', { id: 'note-new', rows: 2, placeholder: 'Add a note…', maxlength: MAX_NOTE_LENGTH, 'aria-label': 'New note', ...NO_SAVE });
+    const addBtn = h('button', { type: 'button', class: 'primary small' }, 'Add note');
+    const error = h('p', { class: 'error', role: 'alert' });
+    addBtn.addEventListener('click', async () => {
+      error.textContent = '';
+      if (!box.value.trim()) {
+        box.focus();
+        return;
+      }
+      addBtn.disabled = true;
+      try {
+        await this.session!.addNote(entry.id, box.value);
+        this.toast('Note added.');
+        this.render();
+      } catch (err) {
+        error.textContent = friendlyError(err);
+        addBtn.disabled = false;
+      }
+    });
+    const notes = liveNotes(entry);
+    return h(
+      'div',
+      { class: 'notes-section' },
+      h('h3', {}, 'Notes'),
+      h('div', { class: 'note-add' }, box, h('div', { class: 'note-add-row' }, addBtn)),
+      error,
+      notes.length
+        ? h('ul', { class: 'notes-list' }, ...notes.map((n) => this.renderNote(entry, n)))
+        : h('p', { class: 'muted small-text' }, 'No notes yet. Each note you add is dated.'),
+    );
+  }
+
+  private renderNote(entry: Entry, note: Note): HTMLElement {
+    const li = h('li', { class: 'note' });
+    const show = () => {
+      clear(li);
+      li.append(
+        h('div', { class: 'note-text' }, note.text),
+        h(
+          'div',
+          { class: 'note-meta' },
+          h('time', { datetime: new Date(note.createdAt).toISOString() }, formatWhen(note.createdAt)),
+          note.updatedAt > note.createdAt + 1000 ? h('span', {}, ` · edited ${formatWhen(note.updatedAt)}`) : null,
+          h('span', { class: 'spacer' }),
+          h('button', { type: 'button', class: 'link', onclick: edit }, 'Edit'),
+          h('button', { type: 'button', class: 'link danger-link', onclick: () => this.confirmDeleteNote(entry, note) }, 'Delete'),
+        ),
+      );
+    };
+    const edit = () => {
+      clear(li);
+      const box = h('textarea', { rows: 3, maxlength: MAX_NOTE_LENGTH, 'aria-label': 'Edit note', ...NO_SAVE });
+      box.value = note.text;
+      const error = h('p', { class: 'error', role: 'alert' });
+      const save = h('button', { type: 'button', class: 'primary small' }, 'Save');
+      save.addEventListener('click', async () => {
+        save.disabled = true;
+        try {
+          await this.session!.editNote(entry.id, note.id, box.value);
+          this.toast('Note saved.');
+          this.render();
+        } catch (err) {
+          error.textContent = friendlyError(err);
+          save.disabled = false;
+        }
+      });
+      li.append(box, error, h('div', { class: 'note-add-row' }, h('button', { type: 'button', class: 'small', onclick: show }, 'Cancel'), save));
+      box.focus();
+    };
+    show();
+    return li;
+  }
+
+  private confirmDeleteNote(entry: Entry, note: Note): void {
+    const preview = note.text.length > 80 ? `${note.text.slice(0, 80)}…` : note.text;
+    const dialog = h(
+      'div',
+      { class: 'overlay', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'confirm-title' },
+      h(
+        'div',
+        { class: 'card' },
+        h('h2', { id: 'confirm-title' }, 'Delete this note?'),
+        h('p', { class: 'quote' }, preview),
+        h(
+          'div',
+          { class: 'actions' },
+          h('button', { type: 'button', 'data-autofocus': true, onclick: () => dialog.remove() }, 'Keep it'),
+          h(
+            'button',
+            {
+              type: 'button',
+              class: 'danger',
+              onclick: async () => {
+                dialog.remove();
+                try {
+                  await this.session!.deleteNote(entry.id, note.id);
+                  this.toast('Note deleted.');
+                  this.render();
+                } catch (err) {
+                  this.toast(friendlyError(err));
+                }
+              },
+            },
+            'Delete',
+          ),
+        ),
+      ),
+    );
+    this.deps.root.append(dialog);
+    dialog.querySelector<HTMLElement>('[data-autofocus]')?.focus();
   }
 
   private renderKit(afterSetup: boolean): HTMLElement {
@@ -1203,8 +1322,6 @@ export class App {
       h('option', { value: 'everyday', selected: (existing?.tier ?? 'everyday') === 'everyday' }, 'Everyday (shopping, streaming, forums)'),
       h('option', { value: 'important', selected: existing?.tier === 'important' }, 'Important (bank, email, anything with money)'),
     );
-    const notes = h('textarea', { rows: 3 });
-    notes.value = existing?.notes ?? '';
     const error = h('p', { class: 'error', role: 'alert' });
     const save = h('button', { type: 'button', class: 'primary' }, 'Save');
     save.addEventListener('click', async () => {
@@ -1214,7 +1331,6 @@ export class App {
         website: website.value,
         username: username.value,
         password: password.value,
-        notes: notes.value,
         category: category.value,
         tier: tier.value === 'important' ? 'important' : 'everyday',
       };
@@ -1261,7 +1377,6 @@ export class App {
         h('div', { class: 'field' }, h('label', { for: 'f-password' }, 'Password'), h('div', { class: 'inline' }, password, showPw)),
         field('category', 'Category', category),
         field('tier', 'Level', tier),
-        field('notes', 'Notes', notes),
         error,
         h(
           'div',

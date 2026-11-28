@@ -22,6 +22,9 @@ import {
 import {
   type Entry,
   type EntryFields,
+  type Note,
+  MAX_NOTES,
+  MAX_NOTE_LENGTH,
   SECTION_VERSION,
   cleanFields,
   emptySection,
@@ -38,6 +41,12 @@ export interface SessionOptions {
   now?: () => number;
   /** Called after every successful local save (used later to trigger Drive sync). */
   onSaved?: (tiers: Tier[]) => void | Promise<void>;
+}
+
+function cleanNote(text: string): string {
+  const clean = text.replace(/\s+$/, '').replace(/^\s*\n/, '').slice(0, MAX_NOTE_LENGTH);
+  if (!clean.trim()) throw new Error('The note is empty.');
+  return clean;
 }
 
 function newId(): string {
@@ -286,7 +295,7 @@ export class VaultSession {
     if (!clean.name) throw new Error('Please give the entry a name.');
     const list = this.requireTier(clean.tier);
     const t = this.now();
-    const entry: Entry = { ...clean, id: newId(), createdAt: t, updatedAt: t };
+    const entry: Entry = { ...clean, notes: [], id: newId(), createdAt: t, updatedAt: t };
     this.entries[clean.tier] = [...list, entry];
     await this.persist([clean.tier]);
     return entry;
@@ -319,6 +328,48 @@ export class VaultSession {
     this.entries[clean.tier] = [...to, moved];
     await this.persist([existing.tier, clean.tier]);
     return moved;
+  }
+
+  /** Adds a dated note to an entry. */
+  addNote(entryId: string, text: string): Promise<Entry> {
+    return this.exclusive(() =>
+      this.changeNotes(entryId, (notes, t) => {
+        const clean = cleanNote(text);
+        if (notes.length >= MAX_NOTES) throw new Error('This entry has too many notes. Please delete some first.');
+        return [...notes, { id: newId(), text: clean, createdAt: t, updatedAt: t }];
+      }),
+    );
+  }
+
+  /** Changes a note's words. It keeps its original date and shows when it was edited. */
+  editNote(entryId: string, noteId: string, text: string): Promise<Entry> {
+    return this.exclusive(() =>
+      this.changeNotes(entryId, (notes, t) => {
+        const clean = cleanNote(text);
+        if (!notes.some((n) => n.id === noteId && !n.deleted)) throw new Error('That note no longer exists.');
+        return notes.map((n) => (n.id === noteId ? { id: n.id, text: clean, createdAt: n.createdAt, updatedAt: t } : n));
+      }),
+    );
+  }
+
+  /** Deletes a note (kept as an empty marker so the deletion reaches other devices). */
+  deleteNote(entryId: string, noteId: string): Promise<Entry> {
+    return this.exclusive(() =>
+      this.changeNotes(entryId, (notes, t) =>
+        notes.map((n) => (n.id === noteId ? { id: n.id, text: '', createdAt: n.createdAt, updatedAt: t, deleted: true as const } : n)),
+      ),
+    );
+  }
+
+  private async changeNotes(entryId: string, change: (notes: Note[], t: number) => Note[]): Promise<Entry> {
+    const existing = this.get(entryId);
+    if (!existing) throw new Error('That entry no longer exists.');
+    const list = this.requireTier(existing.tier);
+    const t = Math.max(this.now(), existing.updatedAt + 1, ...existing.notes.map((n) => n.updatedAt + 1));
+    const updated: Entry = { ...existing, notes: change(existing.notes, t), updatedAt: t };
+    this.entries[existing.tier] = list.map((e) => (e.id === entryId ? updated : e));
+    await this.persist([existing.tier]);
+    return updated;
   }
 
   remove(id: string): Promise<void> {

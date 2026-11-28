@@ -367,3 +367,21 @@ input.masked { -webkit-text-security: disc; }
 
 /* Blank the screen while the app is in the background (app-switcher picture). */
 body.privacy main { visibility: hidden; }
+
+/* ---------------------------------------------------------- dated notes */
+
+.notes-section { margin-top: 22px; }
+.notes-section h3 { margin: 0 4px 8px; font-size: 0.82rem; font-weight: 500; color: var(--muted); }
+.note-add { background: var(--card); border-radius: var(--radius); padding: 10px; }
+.note-add textarea, .note textarea { background: var(--fill); min-height: 60px; }
+.note-add-row { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+.notes-list { list-style: none; margin: 10px 0 0; padding: 0 16px; background: var(--card); border-radius: var(--radius); }
+.note { padding: 12px 0; }
+.note + .note { border-top: 1px solid var(--line); }
+.note-text { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.4; }
+.note-meta { display: flex; align-items: center; gap: 14px; margin-top: 6px; color: var(--muted); font-size: 0.8rem; flex-wrap: wrap; }
+.note-meta .spacer { flex: 1; }
+.note-meta button.link { font-size: 0.85rem; min-height: 32px; }
+button.link.danger-link { color: var(--danger); }
+.small-text { font-size: 0.88rem; margin: 10px 4px 0; }
+.quote { color: var(--muted); white-space: pre-wrap; overflow-wrap: anywhere; border-left: 3px solid var(--line); padding-left: 10px; }
