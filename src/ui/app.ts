@@ -2,7 +2,8 @@
 
 import { AutoLock } from '../autolock';
 import { AutoClearClipboard } from '../clipboard';
-import { TamperedVaultError, VaultFormatError, WrongPasswordError } from '../crypto/errors';
+import { TamperedVaultError, VaultFormatError, WrongAnswersError, WrongPasswordError } from '../crypto/errors';
+import { ANSWERS_NEEDED, QUESTION_COUNT, SUGGESTED_QUESTIONS } from '../crypto/recovery';
 import { type Entry, type EntryFields, CATEGORIES } from '../model';
 import { VaultSession } from '../session';
 import {
@@ -25,7 +26,11 @@ type Screen =
   | { name: 'list' }
   | { name: 'view'; id: string }
   | { name: 'edit'; id: string | null }
-  | { name: 'kit'; afterSetup: boolean };
+  | { name: 'kit'; afterSetup: boolean }
+  | { name: 'settings' }
+  | { name: 'questions'; afterSetup: boolean }
+  | { name: 'recover'; questions: string[] }
+  | { name: 'newpw'; afterRecovery: boolean };
 
 export interface AppDeps {
   root: HTMLElement;
@@ -55,6 +60,7 @@ export function safeWebsiteUrl(website: string): string | null {
 
 export function friendlyError(err: unknown): string {
   if (err instanceof WrongPasswordError) return 'That master password didn’t work. Please try again.';
+  if (err instanceof WrongAnswersError) return err.message;
   if (err instanceof TamperedVaultError) return 'The saved vault looks damaged or changed, so it won’t open.';
   if (err instanceof VaultFormatError) return err.message;
   if (err instanceof Error && err.message && !/\b(key|password)\b.*[:=]/i.test(err.message)) return err.message;
@@ -230,7 +236,7 @@ export class App {
     this.session = null;
     this.query = '';
     void this.clipboard.clearNow();
-    if (this.screen.name !== 'setup' && this.screen.name !== 'loading') {
+    if (this.screen.name !== 'setup' && this.screen.name !== 'loading' && this.screen.name !== 'recover') {
       this.go({ name: 'unlock', message });
     }
   }
@@ -291,6 +297,14 @@ export class App {
         return this.renderEdit(this.screen.id);
       case 'kit':
         return this.renderKit(this.screen.afterSetup);
+      case 'settings':
+        return this.renderSettings();
+      case 'questions':
+        return this.renderQuestions(this.screen.afterSetup);
+      case 'recover':
+        return this.renderRecover(this.screen.questions);
+      case 'newpw':
+        return this.renderNewPassword(this.screen.afterRecovery);
     }
   }
 
@@ -317,7 +331,7 @@ export class App {
             return;
           }
           if (!understood.checked) {
-            error.textContent = 'Please tick the box to confirm you understand there is no password reset.';
+            error.textContent = 'Please tick the box to confirm you understand nobody can reset it for you.';
             return;
           }
           button.disabled = true;
@@ -327,7 +341,7 @@ export class App {
             pw.value = '';
             pw2.value = '';
             session.lockTier('important');
-            this.startSession(session, { name: 'kit', afterSetup: true });
+            this.startSession(session, { name: 'questions', afterSetup: true });
           } catch (err) {
             error.textContent = friendlyError(err);
             button.disabled = false;
@@ -340,14 +354,14 @@ export class App {
       h(
         'div',
         { class: 'warning' },
-        h('strong', {}, 'There is no “forgot password”. '),
-        'If you lose the master password, nobody (not even us) can open your vault. Write it down on paper and keep it somewhere safe at home.',
+        h('strong', {}, 'Nobody can reset it for you. '),
+        'If you forget the master password, the only other way in is the recovery questions you’ll set up next. Without either, nobody (not even us) can open your vault. Write the password on paper and keep it somewhere safe at home.',
       ),
       h('label', { for: 'pw' }, 'Master password'),
       pw,
       h('label', { for: 'pw2' }, 'Type it again'),
       pw2,
-      h('label', { class: 'check', for: 'understood' }, understood, ' I understand there is no way to reset it.'),
+      h('label', { class: 'check', for: 'understood' }, understood, ' I understand nobody can reset it for me.'),
       error,
       button,
       this.sync.enabled ? this.renderFetchFromDrive() : null,
@@ -432,6 +446,17 @@ export class App {
     });
     const error = h('p', { class: 'error', role: 'alert' });
     const button = h('button', { type: 'submit', class: 'primary' }, 'Unlock');
+    const forgot = h('div', { class: 'forgot' });
+    void VaultSession.recoveryQuestions(this.deps.store).then((questions) => {
+      if (!questions) return;
+      forgot.append(
+        h(
+          'button',
+          { type: 'button', class: 'ghost', onclick: () => this.go({ name: 'recover', questions }) },
+          'Forgot it? Answer your recovery questions',
+        ),
+      );
+    });
     return h(
       'form',
       {
@@ -462,6 +487,7 @@ export class App {
       pw,
       error,
       button,
+      forgot,
     );
   }
 
@@ -477,7 +503,7 @@ export class App {
         h('span', { class: 'title' }, APP_NAME),
         h('span', { class: 'spacer' }),
         ...right,
-        h('button', { type: 'button', class: 'ghost', onclick: () => this.go({ name: 'kit', afterSetup: false }) }, 'Emergency kit'),
+        h('button', { type: 'button', class: 'ghost', onclick: () => this.go({ name: 'settings' }) }, '⚙ Settings'),
         h('button', { type: 'button', class: 'ghost', onclick: () => this.lock() }, '🔒 Lock'),
       ),
       this.sync.enabled ? status : null,
@@ -652,20 +678,302 @@ export class App {
           h('li', {}, 'Unlock it with the master password below.'),
           h('li', {}, 'Optional: add it to your home screen (Share → Add to Home Screen).'),
         ),
+        h('h2', {}, 'If you forget the master password'),
+        this.session?.hasRecoveryQuestions
+          ? h(
+              'p',
+              {},
+              `On the unlock screen, tap “Forgot it? Answer your recovery questions”. Any ${ANSWERS_NEEDED} of your ${QUESTION_COUNT} answers being right gets you in, and then you choose a new master password. Capitals don’t matter. Don’t write the answers on this sheet.`,
+            )
+          : h('p', {}, 'You haven’t set up recovery questions, so the master password below is the only way in. You can set them up any time under Settings.'),
         h('h2', {}, 'Write these in by hand'),
         blank('Master password'),
         blank(''),
         blank('Google account (email)'),
         blank('Google password'),
-        h('p', { class: 'muted' }, 'Nobody can reset your master password, not even us. If you change it, make a new kit.'),
+        h('p', { class: 'muted' }, 'Nobody can reset your master password for you, not even us. If you change it, make a new kit.'),
         h('p', { class: 'muted' }, `Printed ${new Date().toLocaleDateString()}`),
         h(
           'div',
           { class: 'actions no-print' },
           afterSetup
             ? h('button', { type: 'button', onclick: () => this.go({ name: 'list' }) }, 'Continue to my vault')
-            : h('button', { type: 'button', onclick: () => this.go({ name: 'list' }) }, '‹ Back'),
+            : h('button', { type: 'button', onclick: () => this.go({ name: 'settings' }) }, '‹ Back'),
           h('button', { type: 'button', class: 'primary', onclick: () => window.print() }, '🖨 Print'),
+        ),
+      ),
+    );
+  }
+
+  // -------------------------------------------------------------------------
+  // Settings, recovery questions, changing the master password
+
+  private renderSettings(): HTMLElement {
+    const session = this.session!;
+    const hasQ = session.hasRecoveryQuestions;
+    return h(
+      'section',
+      { class: 'page' },
+      this.header(),
+      h(
+        'div',
+        { class: 'card' },
+        h('button', { type: 'button', class: 'ghost back', onclick: () => this.go({ name: 'list' }) }, '‹ Back'),
+        h('h2', {}, 'Settings'),
+        h('h3', {}, 'Master password'),
+        h('p', { class: 'muted' }, 'Change it any time. Your other devices pick up the new one when they next sync.'),
+        h('button', { type: 'button', onclick: () => this.go({ name: 'newpw', afterRecovery: false }) }, 'Change master password'),
+        h('h3', {}, 'Recovery questions'),
+        h(
+          'p',
+          { class: 'muted' },
+          hasQ
+            ? `✓ Set up. If you forget your master password, any ${ANSWERS_NEEDED} of your ${QUESTION_COUNT} answers open the vault.`
+            : 'Not set up yet. Without them, forgetting the master password means losing the vault.',
+        ),
+        h('button', { type: 'button', onclick: () => this.go({ name: 'questions', afterSetup: false }) }, hasQ ? 'Change recovery questions' : 'Set up recovery questions'),
+        h('h3', {}, 'Emergency kit'),
+        h('p', { class: 'muted' }, 'A page to print and keep at home, with instructions for getting back in.'),
+        h('button', { type: 'button', onclick: () => this.go({ name: 'kit', afterSetup: false }) }, 'Open emergency kit'),
+      ),
+    );
+  }
+
+  private renderQuestions(afterSetup: boolean): HTMLElement {
+    const session = this.session!;
+    const existing = session.recoveryQuestions;
+    const rows: { q: HTMLTextAreaElement; a: HTMLInputElement }[] = [];
+    const list = h('ol', { class: 'questions' });
+    for (let i = 0; i < QUESTION_COUNT; i++) {
+      // A small text box (not one line) so the whole question shows on a phone, and he can rewrite it.
+      const q = h('textarea', { id: `q-${i}`, rows: 2, class: 'question', ...NO_SAVE, 'aria-label': `Question ${i + 1}` });
+      q.value = existing?.[i] ?? SUGGESTED_QUESTIONS[i] ?? '';
+      const a = h('input', {
+        type: 'text',
+        id: `a-${i}`,
+        name: `recovery-answer-${i}`,
+        ...NO_SAVE,
+        autocapitalize: 'off',
+        autocorrect: 'off',
+        spellcheck: 'false',
+        'aria-label': `Answer ${i + 1}`,
+        placeholder: 'Your answer',
+      });
+      rows.push({ q, a });
+      list.append(h('li', {}, q, a));
+    }
+    const pw = h('input', { type: 'password', id: 'q-pw', ...NO_SAVE });
+    const error = h('p', { class: 'error', role: 'alert' });
+    const progress = h('p', { class: 'muted', role: 'status' });
+    const save = h('button', { type: 'submit', class: 'primary' }, 'Save recovery questions');
+    const next = (): Screen => (afterSetup ? { name: 'kit', afterSetup: true } : { name: 'settings' });
+    const clearAll = () => {
+      for (const r of rows) r.a.value = '';
+      pw.value = '';
+    };
+    return h(
+      'section',
+      { class: 'page' },
+      afterSetup ? null : this.header(),
+      h(
+        'form',
+        {
+          class: 'card',
+          onsubmit: async (e: Event) => {
+            e.preventDefault();
+            error.textContent = '';
+            if (!pw.value) {
+              error.textContent = 'Please type your master password at the bottom to confirm.';
+              pw.focus();
+              return;
+            }
+            save.disabled = true;
+            save.textContent = 'Saving…';
+            try {
+              await session.setRecovery(
+                pw.value,
+                rows.map((r) => r.q.value),
+                rows.map((r) => r.a.value),
+                (done, total) => {
+                  progress.textContent = `Locking in your answers… ${done} of ${total}. This can take up to a minute.`;
+                },
+              );
+              clearAll();
+              this.toast('Recovery questions saved.');
+              this.go(next());
+            } catch (err) {
+              pw.value = '';
+              progress.textContent = '';
+              error.textContent = friendlyError(err);
+              save.disabled = false;
+              save.textContent = 'Save recovery questions';
+            }
+          },
+        },
+        afterSetup ? null : h('button', { type: 'button', class: 'ghost back', onclick: () => { clearAll(); this.go({ name: 'settings' }); } }, '‹ Back'),
+        h('h2', {}, afterSetup ? 'Next: your recovery questions' : 'Recovery questions'),
+        h(
+          'p',
+          {},
+          `If you ever forget your master password, answering any ${ANSWERS_NEEDED} of these ${QUESTION_COUNT} questions gets you back in. Capitals and extra spaces don’t matter.`,
+        ),
+        h(
+          'div',
+          { class: 'warning' },
+          h('strong', {}, 'Pick answers only you would know. '),
+          'Anyone who can guess or look up 8 of them can open your vault, so avoid things on Facebook or in public records (like your birthday or your mother’s maiden name). You can rewrite any question. The questions are stored with your locked vault; the answers never are.',
+        ),
+        existing ? h('p', { class: 'muted' }, 'Saving replaces your old answers. The old ones stop working.') : null,
+        list,
+        h('label', { for: 'q-pw' }, 'Your master password (to confirm it’s you)'),
+        pw,
+        error,
+        progress,
+        h(
+          'div',
+          { class: 'actions' },
+          afterSetup
+            ? h('button', { type: 'button', onclick: () => { clearAll(); this.go(next()); } }, 'Skip for now')
+            : null,
+          save,
+        ),
+      ),
+    );
+  }
+
+  private renderRecover(questions: string[]): HTMLElement {
+    const inputs: HTMLInputElement[] = [];
+    const list = h('ol', { class: 'questions' });
+    questions.forEach((q, i) => {
+      const a = h('input', {
+        type: 'text',
+        id: `r-${i}`,
+        name: `recovery-check-${i}`,
+        ...NO_SAVE,
+        autocapitalize: 'off',
+        autocorrect: 'off',
+        spellcheck: 'false',
+        ...(i === 0 ? { 'data-autofocus': true } : {}),
+      });
+      inputs.push(a);
+      list.append(h('li', {}, h('label', { for: a.id }, q), a));
+    });
+    const error = h('p', { class: 'error', role: 'alert' });
+    const progress = h('p', { class: 'muted', role: 'status' });
+    const button = h('button', { type: 'submit', class: 'primary' }, 'Open my vault');
+    return h(
+      'form',
+      {
+        class: 'card',
+        onsubmit: async (e: Event) => {
+          e.preventDefault();
+          error.textContent = '';
+          button.disabled = true;
+          button.textContent = 'Checking…';
+          this.sync.signInDuringTap();
+          try {
+            const session = await VaultSession.openWithAnswers(
+              inputs.map((a) => a.value),
+              this.deps.store,
+              this.sessionOptions,
+              (done, total) => {
+                progress.textContent = `Checking your answers… ${done} of ${total}. This can take up to a minute.`;
+              },
+            );
+            for (const a of inputs) a.value = '';
+            this.startSession(session, { name: 'newpw', afterRecovery: true });
+            this.startImportantTimer();
+          } catch (err) {
+            progress.textContent = '';
+            error.textContent = friendlyError(err);
+            button.disabled = false;
+            button.textContent = 'Open my vault';
+          }
+        },
+      },
+      h('button', { type: 'button', class: 'ghost back', onclick: () => { for (const a of inputs) a.value = ''; this.go({ name: 'unlock' }); } }, '‹ Back'),
+      h('h1', {}, 'Recovery questions'),
+      h('p', {}, `Answer as many as you can. Any ${ANSWERS_NEEDED} right opens your vault. Capitals don’t matter.`),
+      list,
+      error,
+      progress,
+      button,
+    );
+  }
+
+  private renderNewPassword(afterRecovery: boolean): HTMLElement {
+    const session = this.session!;
+    const rescue = afterRecovery && session.openedWithAnswers;
+    const current = h('input', { type: 'password', id: 'cur-pw', ...NO_SAVE, ...(rescue ? {} : { 'data-autofocus': true }) });
+    const pw = h('input', { type: 'password', id: 'new-pw', ...NO_SAVE, ...(rescue ? { 'data-autofocus': true } : {}) });
+    const pw2 = h('input', { type: 'password', id: 'new-pw2', ...NO_SAVE });
+    const error = h('p', { class: 'error', role: 'alert' });
+    const save = h('button', { type: 'submit', class: 'primary' }, 'Save new master password');
+    const wipe = () => {
+      current.value = '';
+      pw.value = '';
+      pw2.value = '';
+    };
+    return h(
+      'section',
+      { class: 'page' },
+      this.header(),
+      h(
+        'form',
+        {
+          class: 'card',
+          onsubmit: async (e: Event) => {
+            e.preventDefault();
+            error.textContent = '';
+            if (!rescue && !current.value) {
+              error.textContent = 'Please type your current master password.';
+              return;
+            }
+            if (pw.value.length < MIN_MASTER_LENGTH) {
+              error.textContent = `Please use at least ${MIN_MASTER_LENGTH} characters. Five or six random words works well.`;
+              return;
+            }
+            if (pw.value !== pw2.value) {
+              error.textContent = 'The two new passwords don’t match.';
+              return;
+            }
+            save.disabled = true;
+            save.textContent = 'Saving…';
+            try {
+              await session.setNewMasterPassword(rescue ? null : current.value, pw.value);
+              wipe();
+              this.toast('Master password changed.');
+              this.go({ name: 'kit', afterSetup: false });
+            } catch (err) {
+              current.value = '';
+              error.textContent = friendlyError(err);
+              save.disabled = false;
+              save.textContent = 'Save new master password';
+            }
+          },
+        },
+        rescue
+          ? null
+          : h('button', { type: 'button', class: 'ghost back', onclick: () => { wipe(); this.go({ name: 'settings' }); } }, '‹ Back'),
+        h('h2', {}, rescue ? 'You’re in. Choose a new master password?' : 'Change master password'),
+        rescue
+          ? h('p', {}, 'Your recovery answers worked. We recommend choosing a new master password now, so you don’t have to rely on the questions again. Your passwords and questions stay as they are.')
+          : h('p', { class: 'muted' }, 'Your passwords and recovery questions stay as they are. Other devices switch to the new password when they next sync.'),
+        rescue ? null : h('label', { for: 'cur-pw' }, 'Current master password'),
+        rescue ? null : current,
+        h('label', { for: 'new-pw' }, 'New master password'),
+        pw,
+        h('label', { for: 'new-pw2' }, 'Type the new one again'),
+        pw2,
+        h('p', { class: 'muted' }, 'Afterwards, write the new one on your emergency kit.'),
+        error,
+        h(
+          'div',
+          { class: 'actions' },
+          rescue
+            ? h('button', { type: 'button', onclick: () => { wipe(); session.dropRescue(); this.go({ name: 'list' }); } }, 'Not now')
+            : null,
+          save,
         ),
       ),
     );

@@ -8,8 +8,12 @@ import {
   type TierKeys,
   type VaultFile,
   TIERS,
+  changeMasterPassword,
   createVault,
   parseVault,
+  relockWithPassword,
+  sameVaultId,
+  withLockFrom,
   readSection,
   serializeVault,
   unlock,
@@ -26,6 +30,7 @@ import {
   tombstone,
 } from './model';
 import { VAULT_KEY, type VaultStore } from './storage/local-store';
+import { type Progress, setRecoveryQuestions, unlockWithAnswers } from './crypto/recovery';
 
 export interface SessionOptions {
   kdf?: KdfParams;
@@ -44,6 +49,12 @@ export class VaultSession {
   private entries: Partial<Record<Tier, Entry[]>> = {};
   private readonly now: () => number;
   private queue: Promise<unknown> = Promise.resolve();
+  /**
+   * Only after opening with the recovery answers: copies of the tier keys that can
+   * be sealed under a new master password, so he isn't asked the answers twice.
+   * Dropped as soon as a new password is set, or on lock.
+   */
+  private rescueKeys: Record<Tier, CryptoKey> | null = null;
 
   private constructor(
     private file: VaultFile,
@@ -89,6 +100,106 @@ export class VaultSession {
     return session;
   }
 
+  /** The recovery questions saved with this device's vault, or null if none are set up. */
+  static async recoveryQuestions(store: VaultStore, limits: KdfLimits = KDF_LIMITS): Promise<string[] | null> {
+    const text = await store.get(VAULT_KEY);
+    if (text === null) return null;
+    try {
+      return parseVault(text, limits).recovery?.questions ?? null;
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * Opens the saved vault with the recovery answers (any 8 of 10). Opens both
+   * Everyday and Important. Throws WrongAnswersError / TamperedVaultError.
+   */
+  static async openWithAnswers(
+    answers: string[],
+    store: VaultStore,
+    options: SessionOptions = {},
+    onProgress?: Progress,
+  ): Promise<VaultSession> {
+    const text = await store.get(VAULT_KEY);
+    if (text === null) throw new Error('No vault on this device yet.');
+    const file = parseVault(text, options.limits ?? KDF_LIMITS);
+    const { keys, forRelock } = await unlockWithAnswers(file, answers, onProgress);
+    const session = new VaultSession(file, keys, store, options);
+    for (const tier of TIERS) await session.loadTier(tier);
+    session.rescueKeys = forRelock;
+    return session;
+  }
+
+  /** True right after opening with the recovery answers, until a new password is set. */
+  get openedWithAnswers(): boolean {
+    return this.rescueKeys !== null;
+  }
+
+  /** Forget the rescue keys (he chose not to set a new password now). */
+  dropRescue(): void {
+    this.rescueKeys = null;
+  }
+
+  get hasRecoveryQuestions(): boolean {
+    return this.file.recovery !== null;
+  }
+
+  get recoveryQuestions(): string[] | null {
+    return this.file.recovery?.questions ?? null;
+  }
+
+  /**
+   * Sets a new master password. Needs the current one, unless the vault was just
+   * opened with the recovery answers. Entries and recovery questions stay as they are.
+   */
+  setNewMasterPassword(currentPassword: string | null, newPassword: string): Promise<void> {
+    return this.exclusive(async () => {
+      const kdf = this.options.kdf ?? this.file.kdf;
+      const limits = this.options.limits ?? KDF_LIMITS;
+      const result =
+        currentPassword === null
+          ? await (() => {
+              if (!this.rescueKeys) throw new Error('Please enter your current master password.');
+              return relockWithPassword(this.file, this.rescueKeys, newPassword, kdf, limits, this.now());
+            })()
+          : await changeMasterPassword(this.file, currentPassword, newPassword, kdf, limits);
+      this.rescueKeys = null;
+      // Keep whichever tiers were open, with the freshly unwrapped keys.
+      for (const tier of TIERS) if (this.keys[tier]) this.keys[tier] = result.keys[tier];
+      await this.saveFile(result.file);
+    });
+  }
+
+  /** Sets up or replaces the 10 recovery questions. Needs the master password. Slow (45 key runs). */
+  setRecovery(masterPassword: string, questions: string[], answers: string[], onProgress?: Progress): Promise<void> {
+    return this.exclusive(async () => {
+      const file = await setRecoveryQuestions(this.file, masterPassword, questions, answers, {
+        kdf: this.options.kdf ?? this.file.kdf,
+        limits: this.options.limits ?? KDF_LIMITS,
+        onProgress,
+        now: this.now(),
+      });
+      await this.saveFile(file);
+    });
+  }
+
+  /**
+   * Takes the lock (master password and recovery questions) from another copy of
+   * this vault, e.g. after the password was changed on another device. Sync only,
+   * inside exclusive(). The keys in hand stay the same: the tier keys never change.
+   */
+  async adoptLock(other: VaultFile): Promise<void> {
+    await this.saveFile(withLockFrom(this.file, other), false);
+  }
+
+  private async saveFile(file: VaultFile, notify = true): Promise<void> {
+    await this.store.set(VAULT_KEY, serializeVault(file));
+    this.file = file;
+    // Lock changes go to Drive with the next sync.
+    if (notify) await this.options.onSaved?.(['everyday']);
+  }
+
   private async loadTier(tier: Tier): Promise<void> {
     const key = this.keys[tier];
     if (!key) return;
@@ -121,6 +232,7 @@ export class VaultSession {
 
   /** Forgets everything. The session can't be used after this. */
   lock(): void {
+    this.rescueKeys = null;
     for (const tier of TIERS) this.lockTier(tier);
   }
 
@@ -238,19 +350,9 @@ export class VaultSession {
     return parseSection(await readSection(other, tier, key), tier);
   }
 
-  /** True if the other file is a copy of this same vault (same salt and wrapped keys). */
+  /** True if the other file is a copy of this same vault (same random vault id). */
   isSameVault(other: VaultFile): boolean {
-    const eq = (a: Uint8Array, b: Uint8Array) => a.length === b.length && a.every((v, i) => v === b[i]);
-    const a = this.file.kdf;
-    const b = other.kdf;
-    return (
-      a.name === b.name &&
-      a.memoryKiB === b.memoryKiB &&
-      a.iterations === b.iterations &&
-      a.parallelism === b.parallelism &&
-      eq(this.file.salt, other.salt) &&
-      TIERS.every((t) => eq(this.file.keys[t].data, other.keys[t].data) && eq(this.file.keys[t].iv, other.keys[t].iv))
-    );
+    return sameVaultId(this.file, other);
   }
 
   private async persist(tiers: Tier[], notify = true): Promise<void> {

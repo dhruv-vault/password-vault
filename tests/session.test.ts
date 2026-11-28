@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { WrongPasswordError } from '../src/crypto/errors';
+import { WrongAnswersError, WrongPasswordError } from '../src/crypto/errors';
 import { VaultSession } from '../src/session';
 import { MemoryStore, VAULT_KEY } from '../src/storage/local-store';
 import { FAST, MASTER, fields } from './helpers';
@@ -96,5 +96,81 @@ describe('vault session', () => {
     const s = await VaultSession.create(MASTER, new MemoryStore(), { ...FAST, onSaved: (t) => { saved.push(t); } });
     await s.add(fields());
     expect(saved).toEqual([['everyday']]);
+  });
+});
+
+describe('recovery questions and changing the master password', () => {
+  const QUESTIONS = Array.from({ length: 10 }, (_, i) => `Fake question number ${i + 1}?`);
+  const ANSWERS = Array.from({ length: 10 }, (_, i) => `Fake Answer ${i + 1}`);
+  const NEW = 'Barn-Pickup-Maple-Harbor-42';
+
+  async function withQuestions() {
+    const store = new MemoryStore();
+    const s = await VaultSession.create(MASTER, store, FAST);
+    await s.add(fields());
+    await s.add(fields({ name: 'Prairie Bank', tier: 'important' }));
+    await s.setRecovery(MASTER, QUESTIONS, ANSWERS);
+    s.lock();
+    return store;
+  }
+
+  it('shows the questions before unlocking, and opens everything with 8 right answers', async () => {
+    const store = await withQuestions();
+    expect(await VaultSession.recoveryQuestions(store, FAST.limits)).toEqual(QUESTIONS);
+    const answers = ANSWERS.map((a, i) => (i < 2 ? 'wrong' : a.toLowerCase()));
+    const s = await VaultSession.openWithAnswers(answers, store, FAST);
+    expect(s.isUnlocked('important')).toBe(true);
+    expect(s.list().map((e) => e.name)).toEqual(['Prairie Bank', 'Streamflix']);
+    expect(s.openedWithAnswers).toBe(true);
+  });
+
+  it('7 right answers are refused', async () => {
+    const store = await withQuestions();
+    const answers = ANSWERS.map((a, i) => (i < 3 ? 'wrong' : a));
+    await expect(VaultSession.openWithAnswers(answers, store, FAST)).rejects.toBeInstanceOf(WrongAnswersError);
+  });
+
+  it('after the answers, a new master password can be set without the old one', async () => {
+    const store = await withQuestions();
+    const s = await VaultSession.openWithAnswers(ANSWERS, store, FAST);
+    await s.setNewMasterPassword(null, NEW);
+    expect(s.openedWithAnswers).toBe(false);
+    await s.add(fields({ name: 'After reset' }));
+    s.lock();
+    await expect(VaultSession.open(MASTER, store, undefined, FAST)).rejects.toBeInstanceOf(WrongPasswordError);
+    const again = await VaultSession.open(NEW, store, undefined, FAST);
+    expect(again.list()).toHaveLength(3);
+    // The questions still work too.
+    await expect(VaultSession.openWithAnswers(ANSWERS, store, FAST)).resolves.toBeDefined();
+  });
+
+  it('changing the password normally needs the current one', async () => {
+    const store = await withQuestions();
+    const s = await VaultSession.open(MASTER, store, ['everyday'], FAST);
+    await expect(s.setNewMasterPassword(null, NEW)).rejects.toThrow(/current master password/);
+    await expect(s.setNewMasterPassword('wrong', NEW)).rejects.toBeInstanceOf(WrongPasswordError);
+    await s.setNewMasterPassword(MASTER, NEW);
+    expect(s.isUnlocked('everyday')).toBe(true);
+    expect(s.isUnlocked('important')).toBe(false);
+    await s.unlockTier(NEW, 'important');
+    expect(s.list()).toHaveLength(2);
+  });
+
+  it('setting questions needs the master password and tells sync', async () => {
+    const store = new MemoryStore();
+    const saved: string[][] = [];
+    const s = await VaultSession.create(MASTER, store, { ...FAST, onSaved: (t) => { saved.push(t); } });
+    await expect(s.setRecovery('wrong', QUESTIONS, ANSWERS)).rejects.toBeInstanceOf(WrongPasswordError);
+    expect(s.hasRecoveryQuestions).toBe(false);
+    await s.setRecovery(MASTER, QUESTIONS, ANSWERS);
+    expect(s.hasRecoveryQuestions).toBe(true);
+    expect(saved).toEqual([['everyday']]);
+  });
+
+  it('locking forgets that it was opened with the answers', async () => {
+    const store = await withQuestions();
+    const s = await VaultSession.openWithAnswers(ANSWERS, store, FAST);
+    s.lock();
+    expect(s.openedWithAnswers).toBe(false);
   });
 });

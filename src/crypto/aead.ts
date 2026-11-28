@@ -70,11 +70,16 @@ export async function wrapTierKey(
   return { iv, data };
 }
 
-/** Unwraps a tier key as non-extractable: it can be used but never read back out. */
+/**
+ * Unwraps a tier key. Normally non-extractable: it can be used but never read
+ * back out. `forRelock` makes it sealable again under a new lock (changing the
+ * master password, setting up recovery); such keys are only held for that step.
+ */
 export async function unwrapTierKey(
   masterKey: CryptoKey,
   wrapped: Sealed,
   associatedData: Bytes,
+  forRelock = false,
 ): Promise<CryptoKey> {
   return crypto.subtle.unwrapKey(
     'raw',
@@ -82,7 +87,28 @@ export async function unwrapTierKey(
     masterKey,
     { name: 'AES-GCM', iv: wrapped.iv, additionalData: associatedData },
     { name: 'AES-GCM', length: 256 },
-    false,
+    forRelock,
     ['encrypt', 'decrypt'],
+  );
+}
+
+/** A fresh random key whose only job is sealing other keys (the recovery key). Extractable so it can be sealed once per answer set. */
+export async function generateWrappingKey(): Promise<CryptoKey> {
+  return crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['wrapKey', 'unwrapKey']);
+}
+
+export async function unwrapWrappingKey(
+  withKey: CryptoKey,
+  wrapped: Sealed,
+  associatedData: Bytes,
+): Promise<CryptoKey> {
+  return crypto.subtle.unwrapKey(
+    'raw',
+    wrapped.data,
+    withKey,
+    { name: 'AES-GCM', iv: wrapped.iv, additionalData: associatedData },
+    { name: 'AES-GCM', length: 256 },
+    false,
+    ['wrapKey', 'unwrapKey'],
   );
 }

@@ -136,10 +136,30 @@ describe('tampering is caught', () => {
     await expect(unlock(edited, MASTER)).rejects.toBeInstanceOf(WrongPasswordError);
   });
 
-  it('rejects an edited header even when the key is already in hand', async () => {
-    const { file, keys } = await newVault();
+  it('rejects an edited salt (the derived key no longer opens the keys)', async () => {
+    const { file } = await newVault();
     const edited: VaultFile = { ...file, salt: flip(file.salt) };
+    await expect(unlock(edited, MASTER)).rejects.toBeInstanceOf(WrongPasswordError);
+  });
+
+  it('rejects an edited lock counter', async () => {
+    const { file } = await newVault();
+    await expect(unlock({ ...file, lockVersion: file.lockVersion + 1 }, MASTER)).rejects.toBeInstanceOf(WrongPasswordError);
+    await expect(unlock({ ...file, lockChangedAt: file.lockChangedAt - 1 }, MASTER)).rejects.toBeInstanceOf(WrongPasswordError);
+  });
+
+  it('rejects an edited vault id even when the key is already in hand', async () => {
+    const { file, keys } = await newVault();
+    const edited: VaultFile = { ...file, vaultId: flip(file.vaultId) };
     await expect(readSection(edited, 'everyday', keys.everyday)).rejects.toBeInstanceOf(TamperedVaultError);
+    await expect(unlock(edited, MASTER)).rejects.toBeInstanceOf(WrongPasswordError);
+  });
+
+  it('rejects a section copied in from a different vault made with the same password', async () => {
+    const a = await newVault();
+    const b = await newVault();
+    const mixed: VaultFile = { ...a.file, sections: { ...a.file.sections, everyday: b.file.sections.everyday } };
+    await expect(readSection(mixed, 'everyday', a.keys.everyday)).rejects.toBeInstanceOf(TamperedVaultError);
   });
 });
 
@@ -189,7 +209,9 @@ describe('reading the file', () => {
   it('rejects a file from an unknown future version with a clear reason', async () => {
     const { file } = await newVault();
     const json = JSON.parse(serializeVault(file));
-    json.version = 2;
+    json.version = 3;
+    expect(() => parseVault(JSON.stringify(json), TEST_LIMITS)).toThrow(/different version/);
+    json.version = 1;
     expect(() => parseVault(JSON.stringify(json), TEST_LIMITS)).toThrow(/different version/);
   });
 
@@ -226,7 +248,9 @@ describe('reading the file', () => {
     const { file } = await newVault();
     const json = JSON.parse(serializeVault(file));
     expect(json.format).toBe('password-vault');
-    expect(json.version).toBe(1);
+    expect(json.version).toBe(2);
+    expect(json.recovery).toBeNull();
+    expect(json.lock).toMatchObject({ version: 1 });
     expect(json.kdf).toMatchObject({ name: 'argon2id', memoryKiB: 256, iterations: 1, parallelism: 1 });
     expect(typeof json.kdf.salt).toBe('string');
   });

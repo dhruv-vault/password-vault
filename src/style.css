@@ -136,3 +136,12 @@ input.masked { -webkit-text-security: disc; font-family: ui-monospace, Menlo, mo
 
 /* Blank the screen while the app is in the background (app-switcher picture). */
 body.privacy main { visibility: hidden; }
+
+/* Recovery questions */
+.questions { padding-left: 1.4em; margin: 12px 0; }
+.questions li { margin: 0 0 14px; }
+.questions li textarea.question { resize: none; font-weight: 600; }
+.questions li textarea + input { margin-top: 6px; }
+.questions li label { color: var(--text); margin-top: 0; }
+.forgot { margin-top: 14px; text-align: center; }
+.card h3 { margin: 20px 0 4px; font-size: 1.05rem; }
