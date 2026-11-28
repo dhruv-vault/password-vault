@@ -58,6 +58,24 @@ export function safeWebsiteUrl(website: string): string | null {
   }
 }
 
+/** The vault dial emblem (drawn entirely in CSS). */
+function dial(mini = false): HTMLElement {
+  return h('div', { class: mini ? 'dial mini' : 'dial', 'aria-hidden': 'true' }, h('span', { class: 'dial-ticks' }), h('span', { class: 'dial-hub' }));
+}
+
+/** A letter tile coloured by the entry's name (8 colours, picked from the name). */
+function avatar(name: string, big = false): HTMLElement {
+  let hash = 0;
+  for (const ch of name) hash = (hash * 31 + ch.codePointAt(0)!) >>> 0;
+  const letter = [...name.trim()][0]?.toUpperCase() ?? '?';
+  return h('span', { class: `avatar hue-${hash % 8}${big ? ' big' : ''}`, 'aria-hidden': 'true' }, letter);
+}
+
+/** Marks a form busy (spins the dial) while a slow step runs. */
+function busy(form: EventTarget | null, on: boolean): void {
+  if (form instanceof HTMLElement) form.classList.toggle('busy', on);
+}
+
 export function friendlyError(err: unknown): string {
   if (err instanceof WrongPasswordError) return 'That master password didn’t work. Please try again.';
   if (err instanceof WrongAnswersError) return err.message;
@@ -318,7 +336,7 @@ export class App {
     const form = h(
       'form',
       {
-        class: 'card',
+        class: 'card auth',
         onsubmit: async (e: Event) => {
           e.preventDefault();
           error.textContent = '';
@@ -336,6 +354,7 @@ export class App {
           }
           button.disabled = true;
           button.textContent = 'Creating…';
+          busy(form, true);
           try {
             const session = await VaultSession.create(pw.value, this.deps.store, this.sessionOptions);
             pw.value = '';
@@ -343,14 +362,16 @@ export class App {
             session.lockTier('important');
             this.startSession(session, { name: 'questions', afterSetup: true });
           } catch (err) {
+            busy(form, false);
             error.textContent = friendlyError(err);
             button.disabled = false;
             button.textContent = 'Create my vault';
           }
         },
       },
+      dial(),
       h('h1', {}, `Welcome to ${APP_NAME}`),
-      h('p', {}, 'Choose one master password. It’s the only key to all your other passwords.'),
+      h('p', { class: 'tagline' }, 'Choose one master password. It’s the only key to all your other passwords.'),
       h(
         'div',
         { class: 'warning' },
@@ -460,7 +481,7 @@ export class App {
     return h(
       'form',
       {
-        class: 'card',
+        class: 'card auth',
         onsubmit: async (e: Event) => {
           e.preventDefault();
           if (!pw.value) return;
@@ -468,11 +489,14 @@ export class App {
           this.sync.signInDuringTap();
           button.disabled = true;
           button.textContent = 'Unlocking…';
+          busy(e.currentTarget, true);
+          const form = e.currentTarget;
           try {
             const session = await VaultSession.open(pw.value, this.deps.store, ['everyday'], this.sessionOptions);
             pw.value = '';
             this.startSession(session);
           } catch (err) {
+            busy(form, false);
             pw.value = '';
             error.textContent = friendlyError(err);
             button.disabled = false;
@@ -481,8 +505,9 @@ export class App {
           }
         },
       },
-      h('h1', {}, `🔒 ${APP_NAME}`),
-      message ? h('p', { class: 'muted' }, message) : null,
+      dial(),
+      h('h1', {}, APP_NAME),
+      h('p', { class: 'tagline' }, message ?? 'Your passwords, under lock and key.'),
       h('label', { for: 'pw' }, 'Master password'),
       pw,
       error,
@@ -500,7 +525,7 @@ export class App {
       h(
         'header',
         { class: 'bar' },
-        h('span', { class: 'title' }, APP_NAME),
+        h('span', { class: 'brand' }, dial(true), h('span', { class: 'title' }, APP_NAME)),
         h('span', { class: 'spacer' }),
         ...right,
         h('button', { type: 'button', class: 'ghost', onclick: () => this.go({ name: 'settings' }) }, '⚙ Settings'),
@@ -534,7 +559,13 @@ export class App {
             h(
               'button',
               { type: 'button', class: 'entry', onclick: () => this.go({ name: 'view', id: entry.id }) },
-              h('span', { class: 'name' }, entry.tier === 'important' ? `⭐ ${entry.name}` : entry.name),
+              avatar(entry.name),
+              h(
+                'span',
+                { class: 'name' },
+                h('span', { class: 'name-text' }, entry.name),
+                entry.tier === 'important' ? h('span', { class: 'star', title: 'Important' }, '★') : null,
+              ),
               h('span', { class: 'sub' }, entry.username || entry.website || ''),
               entry.category ? h('span', { class: 'tag' }, entry.category) : null,
             ),
@@ -559,7 +590,7 @@ export class App {
       ? h(
           'div',
           { class: 'important-bar open' },
-          h('span', {}, '⭐ Important entries are open. They lock again after a minute of no use.'),
+          h('span', {}, 'Important entries are open. They lock again after a minute of no use.'),
           h('button', { type: 'button', class: 'small', onclick: () => this.lockImportant(true) }, 'Lock now'),
         )
       : h(
@@ -573,7 +604,7 @@ export class App {
               }
             },
           },
-          '⭐ Important entries are locked. Tap to unlock.',
+          h('span', {}, 'Important entries are locked. Tap to unlock.'),
         );
     return h(
       'section',
@@ -617,8 +648,12 @@ export class App {
         'div',
         { class: 'card' },
         h('button', { type: 'button', class: 'ghost back', onclick: () => this.go({ name: 'list' }) }, '‹ Back'),
-        h('h2', {}, entry.name),
-        entry.tier === 'important' ? h('p', { class: 'tag important' }, 'Important') : null,
+        h(
+          'div',
+          { class: 'entry-head' },
+          avatar(entry.name, true),
+          h('div', {}, h('h2', {}, entry.name), entry.tier === 'important' ? h('span', { class: 'tag important' }, '★ Important') : null),
+        ),
         entry.website
           ? row(
               'Website',
@@ -864,10 +899,12 @@ export class App {
     return h(
       'form',
       {
-        class: 'card',
+        class: 'card auth',
         onsubmit: async (e: Event) => {
           e.preventDefault();
           error.textContent = '';
+          const form = e.currentTarget;
+          busy(form, true);
           button.disabled = true;
           button.textContent = 'Checking…';
           this.sync.signInDuringTap();
@@ -884,6 +921,7 @@ export class App {
             this.startSession(session, { name: 'newpw', afterRecovery: true });
             this.startImportantTimer();
           } catch (err) {
+            busy(form, false);
             progress.textContent = '';
             error.textContent = friendlyError(err);
             button.disabled = false;
@@ -892,8 +930,9 @@ export class App {
         },
       },
       h('button', { type: 'button', class: 'ghost back', onclick: () => { for (const a of inputs) a.value = ''; this.go({ name: 'unlock' }); } }, '‹ Back'),
+      dial(),
       h('h1', {}, 'Recovery questions'),
-      h('p', {}, `Answer as many as you can. Any ${ANSWERS_NEEDED} right opens your vault. Capitals don’t matter.`),
+      h('p', { class: 'tagline' }, `Answer as many as you can. Any ${ANSWERS_NEEDED} right opens your vault. Capitals don’t matter.`),
       list,
       error,
       progress,

@@ -193,3 +193,4 @@ _Record every decision he makes and every technical choice you make beyond Secti
 - 2026-11-28 — Settings page added (header button "⚙ Settings"): change master password, set up/change recovery questions, emergency kit. Setup now goes: create vault → recovery questions (can skip) → emergency kit.
 
 - 2026-11-28 — He asked for the master password minimum to be 8 characters instead of 12. Told him longer is much harder to crack if someone gets a copy of the locked box; his call. The screens still suggest five or six random words.
+- 2026-11-28 — He said the app looked too basic. New look: "bank vault" theme (midnight steel and brass in dark mode, warm ivory and brass in light mode, follows the device setting), a combination-dial emblem drawn in CSS that spins while unlocking, letter tiles for entries, book-style headings. Fonts come from his devices only (Iowan Old Style / Charter, rounded system font), so no outside fonts. Easy to change colours later.
