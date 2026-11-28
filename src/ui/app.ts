@@ -42,6 +42,8 @@ export interface AppDeps {
   clipboard?: AutoClearClipboard;
   /** Override for tests; defaults to the configured client ID. */
   googleClientId?: string;
+  /** Called after the vault locks (used to switch to a newly published version). */
+  onLocked?: () => void;
 }
 
 /**
@@ -319,6 +321,16 @@ export class App {
     if (this.screen.name !== 'setup' && this.screen.name !== 'loading' && this.screen.name !== 'recover') {
       this.go({ name: 'unlock', message });
     }
+    this.deps.onLocked?.();
+  }
+
+  /**
+   * True when nothing would be lost by reloading the page: the vault is locked,
+   * the unlock screen is showing and nothing has been typed into it.
+   */
+  get safeToReload(): boolean {
+    if (this.session || this.screen.name !== 'unlock') return false;
+    return !Array.from(this.deps.root.querySelectorAll('input')).some((i) => i.value);
   }
 
   private startSession(session: VaultSession, first: Screen = { name: 'list' }): void {
