@@ -6,6 +6,7 @@ import { VAULT_KEY, type VaultStore } from '../storage/local-store';
 import { type DriveApi, DriveAuthError, GoogleDrive } from './drive';
 import { DifferentVaultError, downloadVaultToDevice, loadSyncState, markUnsent, syncOnce } from './engine';
 import { GoogleAuth, NeedsSignInError } from './google-auth';
+import { TamperedVaultError, VaultFormatError } from '../crypto/errors';
 
 export type SyncStatus =
   | { kind: 'off' }
@@ -157,6 +158,11 @@ export class SyncController {
         this.setStatus({ kind: 'offline' });
       } else if (err instanceof DifferentVaultError) {
         this.setStatus({ kind: 'error', message: err.message });
+      } else if (err instanceof TamperedVaultError || err instanceof VaultFormatError) {
+        this.setStatus({
+          kind: 'error',
+          message: 'The copy in Google Drive looks damaged or changed, so it wasn’t used. Your vault on this device is fine.',
+        });
       } else {
         this.setStatus({ kind: 'error', message: 'Couldn’t sync with Google Drive. Will try again shortly.' });
       }

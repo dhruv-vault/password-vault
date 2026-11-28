@@ -33,8 +33,8 @@ export const DEFAULT_KDF: KdfParams = {
  * freeze or crash the phone.
  */
 export const KDF_LIMITS = {
-  memoryKiB: { min: 19 * 1024, max: 1024 * 1024 },
-  iterations: { min: 2, max: 50 },
+  memoryKiB: { min: 19 * 1024, max: 256 * 1024 },
+  iterations: { min: 2, max: 10 },
   parallelism: { min: 1, max: 4 },
 } as const;
 

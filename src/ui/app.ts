@@ -5,7 +5,14 @@ import { AutoClearClipboard } from '../clipboard';
 import { TamperedVaultError, VaultFormatError, WrongPasswordError } from '../crypto/errors';
 import { type Entry, type EntryFields, CATEGORIES } from '../model';
 import { VaultSession } from '../session';
-import { APP_NAME, CLIPBOARD_CLEAR_MS, EVERYDAY_LOCK_MS, IMPORTANT_LOCK_MS, MIN_MASTER_LENGTH } from '../settings';
+import {
+  APP_NAME,
+  CLIPBOARD_CLEAR_MS,
+  EVERYDAY_LOCK_MS,
+  IMPORTANT_LOCK_MS,
+  IMPORTANT_MAX_OPEN_MS,
+  MIN_MASTER_LENGTH,
+} from '../settings';
 import type { VaultStore } from '../storage/local-store';
 import { GOOGLE_CLIENT_ID } from '../config';
 import { SyncController, type SyncStatus } from '../sync/controller';
@@ -27,6 +34,12 @@ export interface AppDeps {
   /** Override for tests; defaults to the configured client ID. */
   googleClientId?: string;
 }
+
+/**
+ * Attributes that ask browsers and password-manager extensions not to offer to
+ * save what's typed (so nothing ends up in iCloud Keychain or Google's manager).
+ */
+const NO_SAVE = { autocomplete: 'off', 'data-1p-ignore': 'true', 'data-lpignore': 'true', 'data-form-type': 'other' } as const;
 
 export function safeWebsiteUrl(website: string): string | null {
   const trimmed = website.trim();
@@ -77,14 +90,20 @@ export class App {
     const activity = () => {
       this.autolock?.touch();
       this.importantLock?.touch();
+      // Safari only allows clipboard writes during a tap or key press, so an owed wipe is retried here.
+      if (this.clipboard.owesClear) void this.clipboard.clearNow();
     };
     for (const evt of ['pointerdown', 'keydown', 'scroll', 'touchstart']) {
       document.addEventListener(evt, activity, { passive: true, capture: true });
     }
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') {
-        // Leaving the app: Important entries lock straight away.
+        // Leaving the app: Important entries lock straight away, and the screen is
+        // blanked so the phone's app-switcher picture shows nothing.
         this.lockImportant(false);
+        document.body.classList.add('privacy');
+      } else {
+        document.body.classList.remove('privacy');
       }
       if (document.visibilityState === 'visible') {
         this.autolock?.check();
@@ -110,6 +129,8 @@ export class App {
 
   /** Locks just the Important entries (they need the master password again). */
   private lockImportant(rerender = true): void {
+    if (this.importantMax) clearTimeout(this.importantMax);
+    this.importantMax = null;
     this.importantLock?.stop();
     this.importantLock = null;
     if (!this.session?.isUnlocked('important')) return;
@@ -132,7 +153,7 @@ export class App {
   /** Asks for the master password and opens the Important entries. Resolves true if opened. */
   private askToUnlockImportant(reason: string): Promise<boolean> {
     return new Promise((resolve) => {
-      const pw = h('input', { type: 'password', id: 'imp-pw', autocomplete: 'current-password' });
+      const pw = h('input', { type: 'password', id: 'imp-pw', ...NO_SAVE });
       const error = h('p', { class: 'error', role: 'alert' });
       const ok = h('button', { type: 'submit', class: 'primary' }, 'Unlock');
       const close = (result: boolean) => {
@@ -184,8 +205,13 @@ export class App {
     });
   }
 
+  private importantMax: ReturnType<typeof setTimeout> | null = null;
+
   private startImportantTimer(): void {
     this.importantLock?.stop();
+    if (this.importantMax) clearTimeout(this.importantMax);
+    // Hard limit: Important locks again a few minutes after unlocking, however busy he is.
+    this.importantMax = setTimeout(() => this.lockImportant(true), IMPORTANT_MAX_OPEN_MS);
     this.importantLock = new AutoLock({
       timeoutMs: IMPORTANT_LOCK_MS,
       checkEveryMs: 2_000,
@@ -269,8 +295,8 @@ export class App {
   }
 
   private renderSetup(): HTMLElement {
-    const pw = h('input', { type: 'password', id: 'pw', autocomplete: 'new-password', 'data-autofocus': true });
-    const pw2 = h('input', { type: 'password', id: 'pw2', autocomplete: 'new-password' });
+    const pw = h('input', { type: 'password', id: 'pw', ...NO_SAVE, 'data-autofocus': true });
+    const pw2 = h('input', { type: 'password', id: 'pw2', ...NO_SAVE });
     const understood = h('input', { type: 'checkbox', id: 'understood' });
     const error = h('p', { class: 'error', role: 'alert' });
     const button = h('button', { type: 'submit', class: 'primary' }, 'Create my vault');
@@ -401,7 +427,7 @@ export class App {
     const pw = h('input', {
       type: 'password',
       id: 'pw',
-      autocomplete: 'current-password',
+      ...NO_SAVE,
       'data-autofocus': true,
     });
     const error = h('p', { class: 'error', role: 'alert' });
@@ -690,14 +716,24 @@ export class App {
       input.name = name;
       return h('div', { class: 'field' }, h('label', { for: input.id }, label), input);
     };
-    const name = h('input', { type: 'text', value: existing?.name ?? '', required: true, 'data-autofocus': true, autocomplete: 'off' });
-    const website = h('input', { type: 'text', value: existing?.website ?? '', inputmode: 'url', autocomplete: 'off', placeholder: 'example.com' });
-    const username = h('input', { type: 'text', value: existing?.username ?? '', autocomplete: 'off', autocapitalize: 'off' });
-    const password = h('input', { type: 'password', id: 'f-password', name: 'password', value: existing?.password ?? '', autocomplete: 'new-password' });
+    const name = h('input', { type: 'text', value: existing?.name ?? '', 'data-autofocus': true, ...NO_SAVE });
+    const website = h('input', { type: 'text', value: existing?.website ?? '', inputmode: 'url', ...NO_SAVE, autocapitalize: 'off', placeholder: 'example.com' });
+    const username = h('input', { type: 'text', value: existing?.username ?? '', ...NO_SAVE, autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false' });
+    const password = h('input', {
+      type: 'text',
+      id: 'f-password',
+      name: 'secret-value',
+      class: 'masked',
+      value: existing?.password ?? '',
+      ...NO_SAVE,
+      autocapitalize: 'off',
+      autocorrect: 'off',
+      spellcheck: 'false',
+    });
     const showPw = h('button', { type: 'button', class: 'ghost small' }, 'Show');
     showPw.addEventListener('click', () => {
-      password.type = password.type === 'password' ? 'text' : 'password';
-      showPw.textContent = password.type === 'password' ? 'Show' : 'Hide';
+      const hidden = password.classList.toggle('masked');
+      showPw.textContent = hidden ? 'Show' : 'Hide';
     });
     const category = h('select', {});
     const currentCat = existing?.category ?? '';
@@ -713,48 +749,52 @@ export class App {
     const notes = h('textarea', { rows: 3 });
     notes.value = existing?.notes ?? '';
     const error = h('p', { class: 'error', role: 'alert' });
-    const save = h('button', { type: 'submit', class: 'primary' }, 'Save');
-
+    const save = h('button', { type: 'button', class: 'primary' }, 'Save');
+    save.addEventListener('click', async () => {
+      error.textContent = '';
+      const fields: EntryFields = {
+        name: name.value,
+        website: website.value,
+        username: username.value,
+        password: password.value,
+        notes: notes.value,
+        category: category.value,
+        tier: tier.value === 'important' ? 'important' : 'everyday',
+      };
+      save.disabled = true;
+      const needsImportant = fields.tier === 'important' || existing?.tier === 'important';
+      if (needsImportant && !this.session!.isUnlocked('important')) {
+        const opened = await this.askToUnlockImportant('Saving to Important needs your master password.');
+        if (!opened) {
+          save.disabled = false;
+          return;
+        }
+      }
+      try {
+        const saved = existing
+          ? await this.session!.update(existing.id, fields)
+          : await this.session!.add(fields);
+        this.toast('Saved.');
+        this.go({ name: 'view', id: saved.id });
+      } catch (err) {
+        error.textContent = friendlyError(err);
+        save.disabled = false;
+      }
+    });
     return h(
       'section',
       { class: 'page' },
       this.header(),
       h(
-        'form',
+        'div',
         {
           class: 'card',
-          onsubmit: async (e: Event) => {
-            e.preventDefault();
-            error.textContent = '';
-            const fields: EntryFields = {
-              name: name.value,
-              website: website.value,
-              username: username.value,
-              password: password.value,
-              notes: notes.value,
-              category: category.value,
-              tier: tier.value === 'important' ? 'important' : 'everyday',
-            };
-            save.disabled = true;
-            const needsImportant = fields.tier === 'important' || existing?.tier === 'important';
-            if (needsImportant && !this.session!.isUnlocked('important')) {
-              const opened = await this.askToUnlockImportant('Saving to Important needs your master password.');
-              if (!opened) {
-                save.disabled = false;
-                return;
-              }
+          onkeydown: ((e: KeyboardEvent) => {
+            if (e.key === 'Enter' && (e.target as HTMLElement).tagName === 'INPUT') {
+              e.preventDefault();
+              save.click();
             }
-            try {
-              const saved = existing
-                ? await this.session!.update(existing.id, fields)
-                : await this.session!.add(fields);
-              this.toast('Saved.');
-              this.go({ name: 'view', id: saved.id });
-            } catch (err) {
-              error.textContent = friendlyError(err);
-              save.disabled = false;
-            }
-          },
+          }) as EventListener,
         },
         h('h2', {}, existing ? 'Edit' : 'Add a password'),
         field('name', 'Name', name),

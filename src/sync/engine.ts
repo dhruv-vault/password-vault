@@ -5,8 +5,8 @@
 //  2. If Drive hasn't changed since our last sync and we have nothing new, stop.
 //  3. Download it, check it's the same vault, and merge entry by entry for every
 //     section we have open. A section we can't open right now (locked Important)
-//     is taken from Drive if we have no unsent changes to it; otherwise our
-//     changes wait until it's next unlocked.
+//     is never replaced from Drive unchecked: both copies are kept and merged
+//     the next time it's unlocked.
 //  4. Save the result here and, if Drive is missing anything, upload it. If
 //     Drive changed again while we worked, start over (a few times at most).
 //  5. Once a month, keep a dated backup copy in Drive and prune old ones.
@@ -32,11 +32,19 @@ export interface SyncState {
   lastRevision: string | null;
   /** Sections changed here and not yet sent to Drive. */
   unsent: Record<Tier, boolean>;
+  /** Sections that were locked during a sync, so Drive may hold changes we haven't merged yet. */
+  behind: Record<Tier, boolean>;
   lastSyncedAt: number | null;
 }
 
 export function emptySyncState(): SyncState {
-  return { fileId: null, lastRevision: null, unsent: { everyday: false, important: false }, lastSyncedAt: null };
+  return {
+    fileId: null,
+    lastRevision: null,
+    unsent: { everyday: false, important: false },
+    behind: { everyday: false, important: false },
+    lastSyncedAt: null,
+  };
 }
 
 export async function loadSyncState(store: VaultStore): Promise<SyncState> {
@@ -48,6 +56,7 @@ export async function loadSyncState(store: VaultStore): Promise<SyncState> {
       fileId: typeof s.fileId === 'string' ? s.fileId : null,
       lastRevision: typeof s.lastRevision === 'string' ? s.lastRevision : null,
       unsent: { everyday: !!s.unsent?.everyday, important: !!s.unsent?.important },
+      behind: { everyday: !!s.behind?.everyday, important: !!s.behind?.important },
       lastSyncedAt: typeof s.lastSyncedAt === 'number' ? s.lastSyncedAt : null,
     };
   } catch {
@@ -124,6 +133,7 @@ export async function syncOnce(
         fileId: created.id,
         lastRevision: created.headRevisionId,
         unsent: { everyday: false, important: false },
+        behind: { everyday: false, important: false },
         lastSyncedAt: now(),
       });
       await saveSyncState(store, state);
@@ -131,8 +141,8 @@ export async function syncOnce(
       return 'created';
     }
 
-    const anyUnsent = TIERS.some((t) => state.unsent[t]);
-    if (meta.id === state.fileId && meta.headRevisionId === state.lastRevision && !anyUnsent) {
+    const anyWork = TIERS.some((t) => state.unsent[t] || (state.behind[t] && session.isUnlocked(t)));
+    if (meta.id === state.fileId && meta.headRevisionId === state.lastRevision && !anyWork) {
       state.lastSyncedAt = now();
       await saveSyncState(store, state);
       return 'up-to-date';
@@ -144,6 +154,7 @@ export async function syncOnce(
     let pulled = false;
     let needUpload = false;
     const stillUnsent: Record<Tier, boolean> = { ...state.unsent };
+    const behind: Record<Tier, boolean> = { ...state.behind };
     const uploadSections: Partial<Record<Tier, VaultFile>> = {};
 
     for (const tier of TIERS) {
@@ -156,15 +167,13 @@ export async function syncOnce(
         }
         if (remoteChanged) needUpload = true;
         stillUnsent[tier] = false;
-      } else if (!state.unsent[tier]) {
-        // Locked here, nothing new here: take Drive's sealed copy as-is.
-        await session.adoptSection(tier, remote);
-        pulled = true;
+        behind[tier] = false;
       } else {
-        // Locked here but we have unsent changes: keep ours locally, leave Drive's
-        // version of this section in Drive until we can open both and merge.
+        // Locked here: we can't open Drive's copy to check it, so we never replace
+        // ours with it. Keep ours here, leave Drive's version of this section in
+        // Drive, and merge entry by entry the next time it's unlocked.
         uploadSections[tier] = remote;
-        stillUnsent[tier] = true;
+        behind[tier] = true;
       }
     }
 
@@ -186,6 +195,7 @@ export async function syncOnce(
       fileId: meta.id,
       lastRevision: newRevision,
       unsent: stillUnsent,
+      behind,
       lastSyncedAt: now(),
     });
     await saveSyncState(store, state);
@@ -214,6 +224,7 @@ export async function downloadVaultToDevice(
     fileId: meta.id,
     lastRevision: meta.headRevisionId,
     unsent: { everyday: false, important: false },
+    behind: { everyday: false, important: false },
     lastSyncedAt: Date.now(),
   });
   return true;

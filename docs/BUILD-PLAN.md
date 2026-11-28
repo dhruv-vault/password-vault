@@ -63,7 +63,7 @@ Done in October: project skeleton and the repo `dhruvc0110/password-vault`. It s
 - **5.2 Printable emergency kit.**
   *Try it:* 🖐 print the kit, write it out by hand, and store it somewhere safe. **Every Must Have is now done.**
 
-## Phase 6 — Independent check
+## Phase 6 — Independent check ✅ Done (one decision for you)
 
 - **6.1 Full security review** by a fresh session that hasn't seen the code, plus fixes.
 - **6.2 🖐 (Recommended)** Ask a technical person you trust to look it over.

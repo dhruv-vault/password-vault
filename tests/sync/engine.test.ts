@@ -164,14 +164,62 @@ describe('sync between two devices', () => {
 });
 
 describe('Important section while it is locked', () => {
-  it('takes Drive’s copy if nothing changed here, without opening it', async () => {
+  it('never replaces a locked section from Drive unchecked; merges once unlocked', async () => {
+    const { drive, mac, macStore, phoneStore } = await twoDevices();
+    await mac.add(fields({ name: 'Bank', tier: 'important' }));
+    await sync(mac, drive, macStore);
+    const phone = await device(phoneStore, ['everyday']);
+    await sync(phone, drive, phoneStore);
+    expect((await loadSyncState(phoneStore)).behind.important).toBe(true);
+    await phone.unlockTier(MASTER, 'important');
+    await sync(phone, drive, phoneStore); // Drive unchanged, but the locked section is behind: must still merge
+    expect(names(phone)).toEqual(['Bank']);
+    expect((await loadSyncState(phoneStore)).behind.important).toBe(false);
+  });
+
+  it('a garbage Important section in Drive cannot wipe out the good one here', async () => {
     const { drive, mac, macStore, phoneStore } = await twoDevices();
     await mac.add(fields({ name: 'Bank', tier: 'important' }));
     await sync(mac, drive, macStore);
     const phone = await device(phoneStore, ['everyday']);
     await sync(phone, drive, phoneStore);
     await phone.unlockTier(MASTER, 'important');
+    await sync(phone, drive, phoneStore);
+    phone.lockTier('important');
+    // Drive copy's Important section is replaced with junk.
+    const json = JSON.parse(drive.vault()!.content);
+    json.sections.important.data = btoa('x'.repeat(64));
+    drive.overwrite(JSON.stringify(json));
+    await sync(phone, drive, phoneStore); // locked: must not adopt
+    await phone.unlockTier(MASTER, 'important');
+    await expect(sync(phone, drive, phoneStore)).rejects.toThrow(); // refuses to merge junk
     expect(names(phone)).toEqual(['Bank']);
+    const reopened = await device(phoneStore);
+    await reopened.unlockTier(MASTER, 'important');
+    expect(names(reopened)).toEqual(['Bank']);
+  });
+
+  it('an old Drive revision (rolled back) does not undo newer changes here', async () => {
+    const { drive, mac, macStore } = await twoDevices();
+    const a = await mac.add(fields({ name: 'Forum' }));
+    await sync(mac, drive, macStore);
+    const old = drive.vault()!.content;
+    await mac.update(a.id, fields({ name: 'Forum', notes: 'newer' }));
+    const b = await mac.add(fields({ name: 'Shop' }));
+    await mac.remove(b.id);
+    await sync(mac, drive, macStore);
+    drive.overwrite(old);
+    await sync(mac, drive, macStore);
+    expect(mac.get(a.id)?.notes).toBe('newer');
+    expect(names(mac)).toEqual(['Forum']);
+  });
+
+  it('refuses a Drive copy whose Argon2 settings were changed', async () => {
+    const { drive, mac, macStore } = await twoDevices();
+    const json = JSON.parse(drive.vault()!.content);
+    json.kdf.iterations += 1;
+    drive.overwrite(JSON.stringify(json));
+    await expect(sync(mac, drive, macStore)).rejects.toBeInstanceOf(DifferentVaultError);
   });
 
   it('keeps unsent Important changes here until it is unlocked again, then merges', async () => {

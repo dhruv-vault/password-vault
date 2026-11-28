@@ -15,7 +15,7 @@ await page.waitForSelector('#pw2', { timeout: 5000 });
 console.log('offline reload OK: setup screen shown');
 const M='Tractor-Lantern-Orchard-Gravel-19';
 await page.fill('#pw', M); await page.fill('#pw2', M); await page.check('#understood'); await page.click('button[type=submit]');
-await page.waitForSelector('input[type=search]', { timeout: 10000 });
+await page.waitForSelector('text=Emergency Kit', { timeout: 10000 });
 console.log('created vault while offline (wasm cached) OK');
 console.log('problems:', problems);
 await browser.close();

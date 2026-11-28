@@ -231,13 +231,6 @@ export class VaultSession {
     await this.persist([tier], false);
   }
 
-  /** Swap in another copy's sealed section without opening it. Sync only, inside exclusive(). */
-  async adoptSection(tier: Tier, from: VaultFile): Promise<void> {
-    if (this.isUnlocked(tier)) throw new Error('adoptSection is only for locked sections');
-    this.file = { ...this.file, sections: { ...this.file.sections, [tier]: from.sections[tier] } };
-    await this.store.set(VAULT_KEY, serializeVault(this.file));
-  }
-
   /** Opens a tier of another copy of this same vault (e.g. the Drive copy) with our key. */
   async readOtherCopy(other: VaultFile, tier: Tier): Promise<Entry[]> {
     const key = this.keys[tier];
@@ -248,7 +241,13 @@ export class VaultSession {
   /** True if the other file is a copy of this same vault (same salt and wrapped keys). */
   isSameVault(other: VaultFile): boolean {
     const eq = (a: Uint8Array, b: Uint8Array) => a.length === b.length && a.every((v, i) => v === b[i]);
+    const a = this.file.kdf;
+    const b = other.kdf;
     return (
+      a.name === b.name &&
+      a.memoryKiB === b.memoryKiB &&
+      a.iterations === b.iterations &&
+      a.parallelism === b.parallelism &&
       eq(this.file.salt, other.salt) &&
       TIERS.every((t) => eq(this.file.keys[t].data, other.keys[t].data) && eq(this.file.keys[t].iv, other.keys[t].iv))
     );
