@@ -693,8 +693,8 @@ export class App {
                 dialog.remove();
                 try {
                   await this.session!.remove(entry.id);
-                  this.toast('Deleted.');
                   this.go({ name: 'list' });
+                  this.toast('Deleted.');
                 } catch (err) {
                   this.toast(friendlyError(err));
                 }
@@ -774,8 +774,9 @@ export class App {
         const saved = existing
           ? await this.session!.update(existing.id, fields)
           : await this.session!.add(fields);
-        this.toast('Saved.');
+        // Show the message after the new screen is drawn, or the redraw wipes it.
         this.go({ name: 'view', id: saved.id });
+        this.toast('Saved.');
       } catch (err) {
         error.textContent = friendlyError(err);
         save.disabled = false;
