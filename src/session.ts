@@ -17,6 +17,7 @@ import {
   readSection,
   serializeVault,
   unlock,
+  unwrapForRelock,
   writeSection,
 } from './crypto/vault-file';
 import {
@@ -107,6 +108,31 @@ export class VaultSession {
     const session = new VaultSession(file, keys, store, options);
     for (const tier of tiers) await session.loadTier(tier);
     return session;
+  }
+
+  /** The saved vault file (still locked). Null if there's none on this device. */
+  static async savedFile(store: VaultStore, limits: KdfLimits = KDF_LIMITS): Promise<VaultFile | null> {
+    const text = await store.get(VAULT_KEY);
+    return text === null ? null : parseVault(text, limits);
+  }
+
+  /**
+   * Opens Everyday only, with a key that was kept sealed by Face ID / Touch ID.
+   * Important stays locked and still needs the master password.
+   */
+  static async openWithEverydayKey(everyday: CryptoKey, file: VaultFile, store: VaultStore, options: SessionOptions = {}): Promise<VaultSession> {
+    const session = new VaultSession(file, { everyday }, store, options);
+    await session.loadTier('everyday');
+    return session;
+  }
+
+  /**
+   * For switching on Face ID / Touch ID: checks the master password and hands back
+   * a copy of the Everyday key that can be sealed once, plus the vault's lock details.
+   */
+  async everydayKeyForBiometric(password: string): Promise<{ key: CryptoKey; file: Pick<VaultFile, 'vaultId' | 'lockVersion'> }> {
+    const keys = await unwrapForRelock(this.file, password);
+    return { key: keys.everyday, file: { vaultId: this.file.vaultId, lockVersion: this.file.lockVersion } };
   }
 
   /** The recovery questions saved with this device's vault, or null if none are set up. */
