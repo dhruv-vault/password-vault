@@ -15,4 +15,4 @@ export const IMPORTANT_MAX_OPEN_MS = 3 * 60_000;
 export const CLIPBOARD_CLEAR_MS = 30_000;
 
 /** Minimum master password length accepted at setup. */
-export const MIN_MASTER_LENGTH = 12;
+export const MIN_MASTER_LENGTH = 8;
