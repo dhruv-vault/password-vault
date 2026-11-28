@@ -2,8 +2,8 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 5fcda58 (Phase 6: independent security review and fixes), re-checked 2026-11-28 run 2: unchanged
-Last reviewed branch: phase-6/security-review (PR #8, top of the builder's stack)
+Last reviewed commit: e849747 (PR #28 "Pick up new versions by itself while locked; line icons"), on top of main @ 72849ba
+Last reviewed branch: claude/project-thread-0afbor (PR #28, top of the builder's stack)
 
 ## Signals
 
@@ -23,10 +23,27 @@ _(none yet)_
 - 2026-11-28: Google Drive sync ("Get my vault from Google Drive", sync status line) and the Important-entries unlock bar/dialog exist in code but no journey covers them. Drive can't be walked until it's switched on (no client ID in the build). Journey 06 step 3 covers Important only lightly. Watch: if this still holds after Phase 4 setup, propose a sync journey.
 - 2026-11-28 (run 2): Important entries have behaviour no journey exercises: locking when he leaves the app, a 3-minute hard limit, and asking for the master password on save. Found a real gap there (#16). Second sighting; one more and I'll propose an Important-entries journey.
 
+- 2026-11-28 (run 3): Important behaviour changed again (main unlock now opens Important; leaving the app only locks it after a minute away). Third sighting -> proposal #1. Also new and uncovered by any journey: recovery questions, change master password, Settings, looks (themes), dated notes, Face ID / Touch ID, side-by-side layout on wide screens, automatic update while locked.
+
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-11-28 (run 3)
+**Reviewed:** a lot changed since run 2. All builder PRs (#1-#8, #24-#27) are merged into `main` (now 72849ba): recovery questions, change master password, the plain Apple-style redesign built for speed, six looks, dated notes, screen sizes, Face ID / Touch ID. Top of the stack is now PR #28 (`claude/project-thread-0afbor` @ e849747): the app switches to a newly published version by itself while locked, and line icons for Lock and Settings. No answers in NEEDS_DHRUV or IMPROVEMENTS; no comments on #12, #13, #16.
+**Tested:** `npm ci`, `npm test` (142/142), `npm run build`, `vite preview`. Headless Chromium at 1280x800 and iPhone 13, fake data only: setup (with recovery questions skipped), emergency kit, empty list, add Everyday + Important entries, search + Return to copy (clipboard held the fake password), lock, wrong then right master password, Settings, "Lock now" on Important, search while Important locked, Cancel on a changed edit, delete with "Are you sure?" and Escape, tap-target sizes on the list. Face ID / Touch ID and Google Drive not clicked through (no fingerprint reader or Google client ID here); the auto-update in PR #28 reviewed from code only.
+**What works well:** the new look is calm and fast: Copy on every row, Return copies the best match, big Copy buttons on the entry page; the Important bar is now readable and says plainly when it's locked, and a search miss offers "Look in Important too"; wrong password message is calm; the side-by-side layout on the Mac is tidy. PR #28 only reloads when the vault is locked and nothing is typed, which is the right rule.
+**Findings:**
+1. Still present from run 1: "Saved." / "Deleted." never show, and now the same for "Note added/saved/deleted", "Recovery questions saved" and "Master password changed". Fixed once for all -> PR #29.
+2. Still present from run 2: Escape doesn't close any of the four pop-ups (two "Are you sure?" boxes, Important password, Face ID switch-on). -> PR #30.
+3. Fixed by the builder's redesign, so my old PRs are no longer needed: #10 (locked list said "No passwords yet"; now a clear locked bar, though with only Important entries it still also says "No passwords yet" below the bar, minor), #11 (Important bar contrast), #14 (Copy/Show sizes). Closed #9, #10, #11, #14, #15: their target branch was merged, so they could never land; #9 and #15 live on as #29 and #30.
+4. Still open, unchanged: #12 (Cancel on a changed edit throws it away with no question; reconfirmed today), #13 + NEEDS_DHRUV Q1 (kit still says "Tap Get my vault from Google Drive" and the published build still has no Google client ID). #16 is partly eased: leaving the app no longer locks Important at once, but the 3-minute hard limit can still cut off an Important edit.
+5. Minor, not acted on yet: on the phone the Lock button is 36 px tall (below the 44 px Apple suggests), and it's the button he said he couldn't find. Candidate small fix next run if still present.
+6. Watching (PR #28): if a new version finishes downloading a second or two after he opens the app, and he hasn't started typing yet, the page reloads under his finger. Harmless (nothing typed is lost), but may feel like a flicker. Worth a look on his iPhone.
+**Actions:** PRs #29, #30 (target PR #28's branch, assigned to Dhruv, not merged); closed my stale PRs #9, #10, #11, #14, #15; proposal #1 in IMPROVEMENTS.md.
+**Decisions:** Fixed the message bug once in the shared redraw instead of moving each message, since seven messages had the same problem. Re-made fixes as new PRs rather than force-pushing my old branches.
+**Proposals:** #1 add journeys for Important entries and for recovery / change master password (Drift, 3 sightings).
 
 ### 2026-11-28 (run 2)
 **Reviewed:** nothing new from the builder: `phase-6/security-review` still @ 5fcda58 (PR #8), `main` still 8f1e1fa, no answers in NEEDS_DHRUV or IMPROVEMENTS, no comments on #9-#13. So per the rules, a deeper pass on the least-covered top job: **job 7, Important entries locking**.
