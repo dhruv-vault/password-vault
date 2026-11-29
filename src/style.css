@@ -750,3 +750,19 @@ input[type='password']::placeholder, input.masked::placeholder { font-family: va
 .add-def input { flex: 1 1 auto; min-width: 0; }
 .make-kind { display: block; margin: 14px auto 0; }
 #f-newcat { margin-top: 8px; }
+
+/* Order pills above the list: A–Z, By type, By category. */
+.order-pills { display: flex; gap: 8px; margin: 10px 0 10px; overflow-x: auto; scrollbar-width: none; }
+.order-pills::-webkit-scrollbar { display: none; }
+.order-pills .pill { flex: none; min-height: 34px; padding: 6px 14px; border-radius: 999px; font-size: 0.9rem; font-weight: 500; background: var(--fill); color: var(--text); }
+.order-pills .pill[aria-pressed='true'] { background: var(--accent); color: #fff; }
+
+/* Group headings inside the list when grouped by type or category. */
+.entries li.group-head { justify-content: space-between; padding: 14px 16px 6px; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); background: var(--bg, transparent); }
+.entries li.group-head::before, .entries li.group-head + li::before { display: none; }
+.entries li.group-head .count { font-weight: 500; }
+
+/* The Important star: a line icon like the others, in gold. */
+.star { display: inline-flex; color: var(--gold); }
+.important-bar .ico, .tag.important .ico, #imp-title .ico, .entries .empty .ico { display: inline-block; vertical-align: -0.12em; }
+.important-bar .ico, #imp-title .ico { color: var(--gold); }

@@ -31,6 +31,7 @@ import {
   CLIPBOARD_CLEAR_MS,
   MIN_MASTER_LENGTH,
 } from '../settings';
+import { type ListOrder, saveListOrder, savedListOrder } from './list-order';
 import { EVERYDAY_CHOICES, IMPORTANT_CHOICES, choiceLabel, importantHardLimitMs, saveLockTimes, savedLockTimes, type LockChoice } from '../lock-times';
 import type { VaultStore } from '../storage/local-store';
 import { GOOGLE_CLIENT_ID } from '../config';
@@ -300,7 +301,7 @@ export class App {
               }
             },
           },
-          h('h2', { id: 'imp-title' }, '⭐ Important entries'),
+          h('h2', { id: 'imp-title' }, icon('star'), ' Important entries'),
           h('p', {}, reason),
           bio,
           h('label', { for: 'imp-pw' }, 'Master password'),
@@ -833,7 +834,7 @@ export class App {
             { class: 'empty' },
             h('p', {}, name ? `Nothing called “${name}”.` : 'Nothing saved yet.'),
             !importantOpen && name
-              ? h('button', { type: 'button', onclick: unlockImportant }, '★ Look in Important too')
+              ? h('button', { type: 'button', onclick: unlockImportant }, icon('star'), ' Look in Important too')
               : null,
             h(
               'button',
@@ -844,7 +845,20 @@ export class App {
         );
         return;
       }
+      // Order pills: A–Z, or grouped by type or category (groups A–Z, items A–Z inside).
+      // While searching, best matches stay first so Return copies the right one.
+      const order = this.query.trim() ? 'az' : savedListOrder();
+      const groupOf = (e: Entry) => (order === 'kind' ? kindInfo(e.kind).name : e.category || 'No category');
+      const byName = (a: Entry, b: Entry) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' });
+      if (!this.query.trim()) items.sort(byName);
+      if (order !== 'az') items.sort((a, b) => groupOf(a).localeCompare(groupOf(b), undefined, { sensitivity: 'base' }) || byName(a, b));
+      let lastGroup: string | null = null;
       items.forEach((entry, i) => {
+        if (order !== 'az' && groupOf(entry) !== lastGroup) {
+          lastGroup = groupOf(entry);
+          const count = items.filter((e) => groupOf(e) === lastGroup).length;
+          results.append(h('li', { class: 'group-head', role: 'presentation' }, h('span', {}, lastGroup), h('span', { class: 'count' }, String(count))));
+        }
         const secret = mainSecret(entry);
         const copyBtn = h(
           'button',
@@ -869,9 +883,14 @@ export class App {
                 'span',
                 { class: 'name' },
                 h('span', { class: 'name-text' }, entry.name),
-                entry.tier === 'important' ? h('span', { class: 'star', title: 'Important' }, '★') : null,
+                entry.tier === 'important' ? h('span', { class: 'star', title: 'Important', 'aria-label': 'Important' }, icon('star')) : null,
               ),
-              h('span', { class: 'sub' }, kindInfo(entry.kind).login ? entry.username || entry.website || '' : kindInfo(entry.kind).name),
+              h(
+                'span',
+                { class: 'sub' },
+                // What it is (username or kind), then its category, e.g. "pat.k · Money".
+                [kindInfo(entry.kind).login ? entry.username || entry.website : kindInfo(entry.kind).name, entry.category].filter(Boolean).join(' · '),
+              ),
             ),
             copyBtn,
           ),
@@ -912,13 +931,13 @@ export class App {
       ? h(
           'div',
           { class: 'important-bar open' },
-          h('span', {}, `★ Important is open. It locks after ${choiceLabel(IMPORTANT_CHOICES, savedLockTimes().importantMs)} of no use.`),
+          h('span', {}, icon('star'), ` Important is open. It locks after ${choiceLabel(IMPORTANT_CHOICES, savedLockTimes().importantMs)} of no use.`),
           h('button', { type: 'button', class: 'link', onclick: () => this.lockImportant(true) }, 'Lock now'),
         )
       : h(
           'button',
           { type: 'button', class: 'important-bar', onclick: unlockImportant },
-          h('span', {}, '★ Important entries are locked.'),
+          h('span', {}, icon('star'), ' Important entries are locked.'),
           h('span', { class: 'link' }, 'Unlock'),
         );
     return h(
@@ -931,11 +950,32 @@ export class App {
         search,
         h('button', { type: 'button', class: 'primary add', 'aria-label': 'Add an item', onclick: () => this.go({ name: 'edit', id: null }) }, '+', h('span', { class: 'add-word' }, ' Add')),
       ),
+      this.renderOrderPills(),
       importantOpen ? null : importantBar,
       results,
       importantOpen && session.list('').length > 0 ? importantBar : null,
       hasMouse() ? h('p', { class: 'hint' }, 'Tip: type a name and press Return to copy its password.') : null,
     );
+  }
+
+  /** Pills above the list: A–Z, By type, By category. This device remembers the choice. */
+  private renderOrderPills(): HTMLElement {
+    const current = savedListOrder();
+    const pill = (value: ListOrder, label: string) =>
+      h(
+        'button',
+        {
+          type: 'button',
+          class: 'pill',
+          'aria-pressed': String(value === current),
+          onclick: () => {
+            saveListOrder(value);
+            this.render();
+          },
+        },
+        label,
+      );
+    return h('div', { class: 'order-pills', role: 'group', 'aria-label': 'Order the list' }, pill('az', 'A–Z'), pill('kind', 'By type'), pill('category', 'By category'));
   }
 
   private renderView(id: string, embedded = false): HTMLElement {
@@ -993,7 +1033,7 @@ export class App {
           h(
             'p',
             { class: 'muted' },
-            entry.tier === 'important' ? h('span', { class: 'tag important' }, '★ Important') : null,
+            entry.tier === 'important' ? h('span', { class: 'tag important' }, icon('star'), ' Important') : null,
             entry.category ? h('span', { class: 'tag' }, entry.category) : null,
           ),
         ),

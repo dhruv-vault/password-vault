@@ -103,6 +103,7 @@ const ICONS: Record<string, Array<[string, Record<string, string>]>> = {
     ['path', { d: 'M13.5 3.5V8H18' }],
     ['path', { d: 'M9 12.5h6M9 15.5h6' }],
   ],
+  star: [['path', { d: 'M12.00 3.40 L14.29 9.44 L20.75 9.76 L15.71 13.81 L17.41 20.04 L12.00 16.50 L6.59 20.04 L8.29 13.81 L3.25 9.76 L9.71 9.44 Z' }]],
   gear: [
     ['path', { d: gearPath(), 'stroke-linejoin': 'round' }],
     ['circle', { cx: '12', cy: '12', r: '3.2' }],
