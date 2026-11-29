@@ -8,7 +8,7 @@
 // on the Mac and another added on the phone are both kept. Documents attached
 // to an entry are merged the same way.
 
-import type { Attachment, Entry, Note } from '../model';
+import type { Attachment, Def, Entry, Note } from '../model';
 
 function attachmentsKey(list: readonly Attachment[]): string {
   return JSON.stringify([...list].sort(byId).map((a) => [a.id, a.updatedAt, a.deleted ? 1 : 0, a.name, a.mime, a.size, a.key, a.addedAt]));
@@ -99,4 +99,37 @@ export function mergeEntries(local: readonly Entry[], remote: readonly Entry[]):
     localChanged: !sameSet(merged, localMap),
     remoteChanged: !sameSet(merged, remoteMap),
   };
+}
+
+// His own categories and item types: the same rule, one by one.
+
+function defKey(d: Def): string {
+  return JSON.stringify([d.id, d.updatedAt, d.deleted ? 1 : 0, d.type, d.name, d.login ? 1 : 0, d.starter ?? []]);
+}
+
+function pickNewerDef(a: Def, b: Def): Def {
+  if (a.updatedAt !== b.updatedAt) return a.updatedAt > b.updatedAt ? a : b;
+  if (!!a.deleted !== !!b.deleted) return a.deleted ? a : b;
+  return defKey(a) >= defKey(b) ? a : b;
+}
+
+export interface DefsMergeResult {
+  merged: Def[];
+  localChanged: boolean;
+  remoteChanged: boolean;
+}
+
+/** Every category and item type from both copies; where both have the same one, the newer change wins. */
+export function mergeDefs(local: readonly Def[], remote: readonly Def[]): DefsMergeResult {
+  const collect = (list: readonly Def[], into = new Map<string, Def>()) => {
+    for (const d of list) into.set(d.id, into.has(d.id) ? pickNewerDef(into.get(d.id)!, d) : d);
+    return into;
+  };
+  const localMap = collect(local);
+  const remoteMap = collect(remote);
+  const all = collect(remote, new Map(localMap));
+  const merged = [...all.values()].sort(byId);
+  const key = (m: Iterable<Def>) => [...m].sort(byId).map(defKey).join('\n');
+  const mk = key(merged);
+  return { merged, localChanged: mk !== key(localMap.values()), remoteChanged: mk !== key(remoteMap.values()) };
 }

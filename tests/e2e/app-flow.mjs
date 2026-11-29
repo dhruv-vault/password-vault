@@ -96,8 +96,8 @@ await page.waitForSelector('#pw');
 await page.fill('#pw', 'wrong-password-here'); await page.click('button[type=submit]');
 await page.waitForSelector('.error:not(:empty)');
 console.log('wrong:', await page.textContent('.error'), '| kept and selected:', await page.evaluate(() => { const i = document.querySelector('#pw'); return i.value.length > 0 && i.selectionEnd - i.selectionStart === i.value.length; }));
-await page.click('.pw-box .reveal');
-console.log('show button reveals:', await page.getAttribute('#pw', 'type'));
+// Master password boxes are never "password" boxes (so Safari / Chrome never offer to save them) and have no Show button.
+console.log('no password-type boxes:', await page.$$eval('input[type=password]', (n) => n.length) === 0, '| masked:', await page.evaluate(() => getComputedStyle(document.querySelector('#pw')).webkitTextSecurity), '| no Show button:', (await page.$$('.pw-box .reveal')).length === 0);
 await page.fill('#pw', M); t = Date.now(); await page.click('button[type=submit]');
 await page.waitForSelector('input[type=search]');
 console.log('unlock ms', Date.now() - t, 'list:', (await page.$$eval('.entry .name', (n) => n.map((x) => x.textContent))));

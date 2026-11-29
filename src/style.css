@@ -699,7 +699,7 @@ button.link.danger-link { color: var(--danger); }
 .bio-unlock .or { color: var(--muted); font-size: 0.85rem; text-align: center; margin: 12px 0 4px; }
 
 .questions input.needs-answer::placeholder { color: var(--danger); }
-input[type='password']::placeholder { font-family: var(--font); letter-spacing: normal; }
+input[type='password']::placeholder, input.masked::placeholder { font-family: var(--font); letter-spacing: normal; }
 
 /* ------------------------------------------------- item kinds, fields, documents */
 
@@ -738,3 +738,17 @@ input[type='password']::placeholder { font-family: var(--font); letter-spacing: 
 .drive-replace [hidden] { display: none; }
 .drive-replace .warning { text-align: left; margin-top: 8px; }
 .drive-replace .actions { justify-content: flex-start; }
+
+/* His own categories and item types (Settings) */
+[hidden] { display: none !important; }
+.def-list { list-style: none; padding: 0; margin: 8px 0 12px; border-radius: var(--radius, 12px); overflow: hidden; background: var(--group, transparent); }
+.def-list li { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line, rgba(127,127,127,.2)); flex-wrap: wrap; }
+.def-list li:last-child { border-bottom: 0; }
+.def-list li input { flex: 1 1 180px; min-width: 0; }
+.def-name { flex: 1 1 auto; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+.def-hint { display: block; font-weight: 400; font-size: .85em; color: var(--muted); margin-top: 2px; }
+.def-actions { display: flex; gap: 8px; flex: 0 0 auto; }
+.add-def { margin: 6px 0 4px; }
+.add-def input { flex: 1 1 auto; min-width: 0; }
+.make-kind { display: block; margin: 14px auto 0; }
+#f-newcat { margin-top: 8px; }
