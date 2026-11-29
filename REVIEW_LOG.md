@@ -2,8 +2,8 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: e849747 (PR #28 "Pick up new versions by itself while locked; line icons"), on top of main @ 72849ba
-Last reviewed branch: claude/project-thread-0afbor (PR #28, top of the builder's stack)
+Last reviewed commit: bf5e807 (main, after PR #28 merged)
+Last reviewed branch: main (no open builder PRs)
 
 ## Signals
 
@@ -25,10 +25,27 @@ _(none yet)_
 
 - 2026-11-28 (run 3): Important behaviour changed again (main unlock now opens Important; leaving the app only locks it after a minute away). Third sighting -> proposal #1. Also new and uncovered by any journey: recovery questions, change master password, Settings, looks (themes), dated notes, Face ID / Touch ID, side-by-side layout on wide screens, automatic update while locked.
 
+- 2026-11-29 (run 4): new and uncovered by any journey: item kinds (Card, Software license, API key, ID document, Secure note), your own boxes ("+ Add field"), locked documents on items, "Use the vault in Google Drive instead", changing one recovery question. Real gaps found in two of them (#32, #33). Proposal #1 still waiting; if it's approved I'll suggest a third journey for item kinds and documents.
+
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-11-29 (run 4)
+**Reviewed:** `main` @ bf5e807. PR #28 merged, which also brought: item kinds with your own boxes, locked documents, real Google Drive (client ID now in the build), "Use the vault in Google Drive instead", one-question recovery change, auto-update while locked, line icons. No open builder PRs. No answers in NEEDS_DHRUV or IMPROVEMENTS; no comments on #12, #13, #16, #29, #30.
+**Tested:** `npm ci`, `npm test` (171/171), `npm run build`, `vite preview`. Headless Chromium at 1280x800 and iPhone 13, fake data only: setup, recovery questions screen (skipped), emergency kit, kind picker, Card/membership and API key forms, Login (Important) on phone, Copy from list on a card item, add/delete a fake document (delete asks first), lock, "Use the vault in Google Drive instead" warning (cancelled). Google sign-in and real Drive sync not clicked through (needs his Google account); one-question recovery change reviewed from code only.
+**What works well:** the kind picker is plain and well described; documents are simple (Add, Open, Delete with a clear "can't be undone" question); the Drive-replace warning says plainly that anything only on this device is lost.
+**Findings:**
+1. NEW, data loss: on Card/licence/key items each detail has two look-alike white boxes; typing the number into the top one ("Number") saves it as the box's name, and Save quietly drops the empty box, so the number is gone. Small fix for the look -> PR #31; the silent drop itself -> issue #32 (S).
+2. NEW: "Use the vault in Google Drive instead" is a full-size button under Unlock on every device, forever, including ones already synced. Once-only, can't-undo action next to the everyday button -> issue #33 (S/M).
+3. Changed: #13 / NEEDS_DHRUV Q1. The "Get my vault from Google Drive" button now exists, but a kit printed at setup still tells him to use Drive before his vault is in Drive. Q1 reworded.
+4. Still open, not repeated: #12, #16. Lock button on the phone still about 35 px tall (run 3, item 5); next small fix if still there.
+5. PRs #29 and #30 were stranded when PR #28's branch merged; both still apply cleanly, so I pointed them at `main` instead.
+6. Harmless console line: the browser reports one blocked inline style at start-up (strict security policy doing its job); nothing visible breaks.
+**Actions:** PR #31 (targets main, assigned to Dhruv); issues #32, #33; PRs #29, #30 re-pointed at main; NEEDS_DHRUV Q1 updated. Review request failed again (PR author is his account), assigned instead.
+**Decisions:** Only one new small-fix PR this run, since three of mine are already waiting. Kept the look fix (allowed) separate from the save behaviour (flow change, issue only).
+**Proposals:** none new; #1 still open.
 
 ### 2026-11-28 (run 3)
 **Reviewed:** a lot changed since run 2. All builder PRs (#1-#8, #24-#27) are merged into `main` (now 72849ba): recovery questions, change master password, the plain Apple-style redesign built for speed, six looks, dated notes, screen sizes, Face ID / Touch ID. Top of the stack is now PR #28 (`claude/project-thread-0afbor` @ e849747): the app switches to a newly published version by itself while locked, and line icons for Lock and Settings. No answers in NEEDS_DHRUV or IMPROVEMENTS; no comments on #12, #13, #16.
