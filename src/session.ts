@@ -22,11 +22,21 @@ import {
 } from './crypto/vault-file';
 import {
   type Attachment,
+  type Def,
   type Entry,
   type EntryFields,
   type Note,
   MAX_ATTACHMENTS,
   MAX_ATTACHMENT_BYTES,
+  MAX_DEFS,
+  MAX_DEF_BOXES,
+  MAX_DEF_NAME,
+  MAX_FIELD_LABEL,
+  type FieldType,
+  CATEGORIES,
+  newDefId,
+  parseDefs,
+  useDefs,
   MAX_NOTES,
   MAX_NOTE_LENGTH,
   SECTION_VERSION,
@@ -62,6 +72,8 @@ function newId(): string {
 export class VaultSession {
   private keys: TierKeys;
   private entries: Partial<Record<Tier, Entry[]>> = {};
+  /** His own categories and item types, kept in the Everyday section (with removal markers). */
+  private defs: Def[] = [];
   private readonly now: () => number;
   private queue: Promise<unknown> = Promise.resolve();
   /**
@@ -96,6 +108,7 @@ export class VaultSession {
     await store.set(VAULT_KEY, serializeVault(file));
     const session = new VaultSession(file, keys, store, options);
     session.entries = { everyday: [], important: [] };
+    useDefs([]);
     return session;
   }
 
@@ -248,7 +261,12 @@ export class VaultSession {
   private async loadTier(tier: Tier): Promise<void> {
     const key = this.keys[tier];
     if (!key) return;
-    this.entries[tier] = parseSection(await readSection(this.file, tier, key), tier);
+    const data = await readSection(this.file, tier, key);
+    this.entries[tier] = parseSection(data, tier);
+    if (tier === 'everyday') {
+      this.defs = parseDefs((data as { defs?: unknown } | null)?.defs);
+      useDefs(this.defs);
+    }
   }
 
   // -------------------------------------------------------------------------
@@ -279,6 +297,8 @@ export class VaultSession {
   lock(): void {
     this.rescueKeys = null;
     for (const tier of TIERS) this.lockTier(tier);
+    this.defs = [];
+    useDefs([]);
   }
 
   // -------------------------------------------------------------------------
@@ -296,6 +316,18 @@ export class VaultSession {
       if (found) return found;
     }
     return undefined;
+  }
+
+  /** His categories and item types, including removal markers (for sync). */
+  rawDefs(): Def[] {
+    return this.defs;
+  }
+
+  /** His categories and item types that are in use (not removed), by name. */
+  listDefs(type: Def['type']): Def[] {
+    return this.defs
+      .filter((d) => d.type === type && !d.deleted)
+      .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
   }
 
   /** All entries for a tier including deletion markers (for sync). */
@@ -498,18 +530,147 @@ export class VaultSession {
     for (const a of existing.attachments) if (!a.deleted) await dropLockedFile(this.store, a.id);
   }
 
-  /** Replace a tier's entries wholesale. Sync only, and only inside exclusive(). */
-  async replaceTier(tier: Tier, entries: Entry[]): Promise<void> {
+  /**
+   * Replace a tier's entries (and, for Everyday, his categories and item types)
+   * wholesale. Sync only, and only inside exclusive().
+   */
+  async replaceTier(tier: Tier, entries: Entry[], defs?: Def[]): Promise<void> {
     this.requireTier(tier);
     this.entries[tier] = entries;
+    if (tier === 'everyday' && defs) {
+      this.defs = defs;
+      useDefs(defs);
+    }
     await this.persist([tier], false);
   }
 
   /** Opens a tier of another copy of this same vault (e.g. the Drive copy) with our key. */
   async readOtherCopy(other: VaultFile, tier: Tier): Promise<Entry[]> {
+    return (await this.readOtherSection(other, tier)).entries;
+  }
+
+  /** Like readOtherCopy, plus the other copy's categories and item types (Everyday only). */
+  async readOtherSection(other: VaultFile, tier: Tier): Promise<{ entries: Entry[]; defs: Def[] }> {
     const key = this.keys[tier];
     if (!key) throw new Error(`The ${tier} section is locked.`);
-    return parseSection(await readSection(other, tier, key), tier);
+    const data = await readSection(other, tier, key);
+    return { entries: parseSection(data, tier), defs: tier === 'everyday' ? parseDefs((data as { defs?: unknown } | null)?.defs) : [] };
+  }
+
+  // -------------------------------------------------------------------------
+  // His own categories and item types
+
+  /** Adds a category. Names are unique (capitals ignored), including the starting ones. */
+  addCategory(name: string): Promise<Def> {
+    return this.exclusive(async () => {
+      const clean = this.cleanDefName(name, 'category');
+      const def: Def = { id: newDefId('category'), type: 'category', name: clean, updatedAt: this.now() };
+      await this.saveDefs([...this.defs, def]);
+      return def;
+    });
+  }
+
+  /**
+   * Renames one of his categories. Items in open sections that use the old name
+   * move to the new one (a locked Important section keeps the old name on its items).
+   */
+  renameCategory(id: string, name: string): Promise<void> {
+    return this.exclusive(async () => {
+      const def = this.liveDef(id, 'category');
+      const clean = this.cleanDefName(name, 'category', id);
+      if (clean === def.name) return;
+      const t = Math.max(this.now(), def.updatedAt + 1);
+      const changed: Tier[] = [];
+      for (const tier of TIERS) {
+        const list = this.entries[tier];
+        if (!list || !this.keys[tier]) continue;
+        let touched = false;
+        this.entries[tier] = list.map((e) => {
+          if (e.deleted || e.category !== def.name) return e;
+          touched = true;
+          return { ...e, category: clean, updatedAt: Math.max(t, e.updatedAt + 1) };
+        });
+        if (touched && tier !== 'everyday') changed.push(tier);
+      }
+      await this.saveDefs(this.defs.map((d) => (d.id === id ? { ...d, name: clean, updatedAt: t } : d)), changed);
+    });
+  }
+
+  /** Removes one of his categories from the list. Items keep the name they have. */
+  removeCategory(id: string): Promise<void> {
+    return this.exclusive(async () => {
+      const def = this.liveDef(id, 'category');
+      const t = Math.max(this.now(), def.updatedAt + 1);
+      await this.saveDefs(this.defs.map((d) => (d.id === id ? { id, type: 'category', name: '', updatedAt: t, deleted: true } : d)));
+    });
+  }
+
+  /** Makes a new item type, with its own starting boxes. */
+  addKind(spec: { name: string; login: boolean; starter: Array<{ label: string; type: FieldType }> }): Promise<Def> {
+    return this.exclusive(async () => {
+      const def: Def = {
+        id: newDefId('kind'),
+        type: 'kind',
+        name: this.cleanDefName(spec.name, 'kind'),
+        login: spec.login,
+        starter: this.cleanBoxes(spec.starter),
+        updatedAt: this.now(),
+      };
+      await this.saveDefs([...this.defs, def]);
+      return def;
+    });
+  }
+
+  /** Changes one of his item types. Items already made keep their boxes; new ones start with these. */
+  updateKind(id: string, spec: { name: string; login: boolean; starter: Array<{ label: string; type: FieldType }> }): Promise<void> {
+    return this.exclusive(async () => {
+      const def = this.liveDef(id, 'kind');
+      const t = Math.max(this.now(), def.updatedAt + 1);
+      const next: Def = { ...def, name: this.cleanDefName(spec.name, 'kind', id), login: spec.login, starter: this.cleanBoxes(spec.starter), updatedAt: t };
+      await this.saveDefs(this.defs.map((d) => (d.id === id ? next : d)));
+    });
+  }
+
+  /** Removes one of his item types from the "+ Add" list. Items already made stay as they are. */
+  removeKind(id: string): Promise<void> {
+    return this.exclusive(async () => {
+      const def = this.liveDef(id, 'kind');
+      const t = Math.max(this.now(), def.updatedAt + 1);
+      await this.saveDefs(this.defs.map((d) => (d.id === id ? { ...d, updatedAt: t, deleted: true } : d)));
+    });
+  }
+
+  private liveDef(id: string, type: Def['type']): Def {
+    const def = this.defs.find((d) => d.id === id && d.type === type && !d.deleted);
+    if (!def) throw new Error(type === 'kind' ? 'That item type no longer exists.' : 'That category no longer exists.');
+    return def;
+  }
+
+  private cleanDefName(name: string, type: Def['type'], except?: string): string {
+    const clean = name.trim().replace(/\s+/g, ' ').slice(0, MAX_DEF_NAME);
+    if (!clean) throw new Error(type === 'kind' ? 'Please give the item type a name.' : 'Please give the category a name.');
+    const same = (x: string) => x.toLowerCase() === clean.toLowerCase();
+    const clash =
+      this.defs.find((d) => d.type === type && !d.deleted && d.id !== except && same(d.name))?.name ??
+      (type === 'category' ? (CATEGORIES as readonly string[]).find(same) : undefined);
+    if (clash) throw new Error(`There’s already ${type === 'kind' ? 'an item type' : 'a category'} called “${clash}”.`);
+    if (!except && this.defs.filter((d) => !d.deleted).length >= MAX_DEFS) throw new Error('That’s the most categories and item types the vault can hold.');
+    return clean;
+  }
+
+  private cleanBoxes(boxes: Array<{ label: string; type: FieldType }>): Array<{ label: string; type: FieldType }> {
+    const types: FieldType[] = ['text', 'hidden', 'link', 'date'];
+    return boxes
+      .map((b) => ({ label: b.label.trim().replace(/\s+/g, ' ').slice(0, MAX_FIELD_LABEL), type: types.includes(b.type) ? b.type : 'text' }))
+      .filter((b) => b.label)
+      .slice(0, MAX_DEF_BOXES);
+  }
+
+  private async saveDefs(defs: Def[], alsoTiers: Tier[] = []): Promise<void> {
+    this.requireTier('everyday');
+    this.defs = defs;
+    useDefs(defs);
+    await this.persist(['everyday', ...alsoTiers]);
   }
 
   /** True if the other file is a copy of this same vault (same random vault id). */
@@ -523,7 +684,7 @@ export class VaultSession {
       const key = this.keys[tier];
       const entries = this.entries[tier];
       if (!key || !entries) throw new Error(`The ${tier} section is locked.`);
-      file = await writeSection(file, tier, key, { v: SECTION_VERSION, entries });
+      file = await writeSection(file, tier, key, tier === 'everyday' ? { v: SECTION_VERSION, entries, defs: this.defs } : { v: SECTION_VERSION, entries });
     }
     await this.store.set(VAULT_KEY, serializeVault(file));
     this.file = file;

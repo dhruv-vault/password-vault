@@ -15,8 +15,13 @@ export interface Note {
 export const MAX_NOTE_LENGTH = 10_000;
 export const MAX_NOTES = 500;
 
-/** What kind of thing an item is. Each kind starts with its own boxes (see KINDS). */
-export type Kind = 'login' | 'card' | 'license' | 'apikey' | 'id' | 'note';
+/** The kinds that come with the app. Each starts with its own boxes (see KINDS). */
+export type BuiltInKind = 'login' | 'card' | 'license' | 'apikey' | 'id' | 'note';
+/**
+ * What kind of thing an item is: one of the built-in kinds, or an item type he
+ * made himself in Settings (id `c-…`, described by a Def kept in the vault).
+ */
+export type Kind = BuiltInKind | `c-${string}`;
 
 /** How a field's value is shown: plain, a tappable link, a date, or hidden like a password. */
 export type FieldType = 'text' | 'hidden' | 'link' | 'date';
@@ -57,6 +62,10 @@ export const MAX_FIELD_VALUE = 10_000;
 
 export interface KindInfo {
   id: Kind;
+  /** Made by him in Settings (not built in). */
+  custom?: boolean;
+  /** One of his item types that he has since removed (old items still show its name). */
+  removed?: boolean;
   name: string;
   /** One line on the picker. */
   hint: string;
@@ -118,8 +127,115 @@ export const KINDS: readonly KindInfo[] = [
   { id: 'note', name: 'Secure note', hint: 'Anything else, written as notes', login: false, starter: [] },
 ];
 
+// ---------------------------------------------------------------------------
+// His own categories and item types ("defs"). They live inside the locked
+// Everyday section, so they're private and sync to every device like entries:
+// matched by id, newest change wins, removals kept as a marker.
+
+export const MAX_DEFS = 200;
+export const MAX_DEF_NAME = 60;
+export const MAX_DEF_BOXES = 30;
+
+export interface Def {
+  id: string;
+  type: 'category' | 'kind';
+  name: string;
+  /** Item types only: has the website / username / password boxes. */
+  login?: boolean;
+  /** Item types only: the boxes a new item starts with. */
+  starter?: Array<{ label: string; type: FieldType }>;
+  updatedAt: number;
+  /** Removed. Item types keep their name so items already made still show it. */
+  deleted?: true;
+}
+
+const CUSTOM_KIND_ID = /^c-[A-Za-z0-9-]{6,80}$/;
+const DEF_ID = /^[A-Za-z0-9-]{6,90}$/;
+
+export function newDefId(type: Def['type']): string {
+  return type === 'kind' ? `c-${crypto.randomUUID()}` : `cat-${crypto.randomUUID()}`;
+}
+
+/** Reads his categories and item types defensively. */
+export function parseDefs(value: unknown): Def[] {
+  if (!Array.isArray(value)) return [];
+  const out: Def[] = [];
+  const seen = new Set<string>();
+  for (const raw of value.slice(0, MAX_DEFS * 3)) {
+    if (!raw || typeof raw !== 'object') continue;
+    const r = raw as Record<string, unknown>;
+    const type = r.type === 'kind' ? 'kind' : r.type === 'category' ? 'category' : null;
+    const id = str(r.id, 100);
+    if (!type || seen.has(id) || !(type === 'kind' ? CUSTOM_KIND_ID : DEF_ID).test(id)) continue;
+    seen.add(id);
+    const name = str(r.name, MAX_DEF_NAME).trim();
+    const def: Def = { id, type, name, updatedAt: num(r.updatedAt, 0) };
+    if (type === 'kind') {
+      def.login = r.login === true;
+      def.starter = Array.isArray(r.starter)
+        ? r.starter.slice(0, MAX_DEF_BOXES).flatMap((b) => {
+            if (!b || typeof b !== 'object') return [];
+            const box = b as Record<string, unknown>;
+            const label = str(box.label, MAX_FIELD_LABEL).trim();
+            return label ? [{ label, type: isFieldType(box.type) ? box.type : ('text' as FieldType) }] : [];
+          })
+        : [];
+    }
+    if (r.deleted === true) def.deleted = true;
+    if (!def.name && !def.deleted) continue;
+    out.push(def);
+  }
+  return out;
+}
+
+let customKinds: KindInfo[] = [];
+let customCategories: string[] = [];
+
+/** Tells the app which item types and categories he has made (called whenever they change). */
+export function useDefs(defs: readonly Def[]): void {
+  customKinds = defs
+    .filter((d) => d.type === 'kind')
+    .map((d) => ({
+      id: d.id as Kind,
+      custom: true,
+      name: d.name || 'Custom item',
+      hint: d.deleted ? '' : describeStarter(d),
+      login: d.login === true,
+      starter: d.starter ?? [],
+      removed: d.deleted === true,
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+  customCategories = defs
+    .filter((d) => d.type === 'category' && !d.deleted)
+    .map((d) => d.name)
+    .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+}
+
+function describeStarter(d: Def): string {
+  const boxes = (d.starter ?? []).map((b) => b.label);
+  if (d.login) boxes.unshift('Username and password');
+  return boxes.length ? boxes.slice(0, 4).join(', ') : 'Your own item type';
+}
+
+/** Every item type to pick from: built in first, then his own (not removed ones). */
+export function pickableKinds(): KindInfo[] {
+  return [...KINDS, ...customKinds.filter((k) => !k.removed)];
+}
+
+/** Every category to pick from: the starting ones, then his own. */
+export function allCategories(): string[] {
+  const out: string[] = [...CATEGORIES];
+  for (const c of customCategories) if (!out.some((x) => x.toLowerCase() === c.toLowerCase())) out.push(c);
+  return out;
+}
+
 export function kindInfo(kind: Kind): KindInfo {
-  return KINDS.find((k) => k.id === kind) ?? KINDS[0];
+  return (
+    KINDS.find((k) => k.id === kind) ??
+    customKinds.find((k) => k.id === kind) ??
+    // An item type made on another device that hasn't synced its description yet.
+    (CUSTOM_KIND_ID.test(kind) ? { id: kind, custom: true, name: 'Custom item', hint: '', login: false, starter: [] } : KINDS[0])
+  );
 }
 
 function newFieldId(): string {
@@ -226,7 +342,7 @@ function parseNotes(value: unknown, entryUpdatedAt: number): Note[] {
   return out;
 }
 
-const isKind = (v: unknown): v is Kind => typeof v === 'string' && KINDS.some((k) => k.id === v);
+const isKind = (v: unknown): v is Kind => typeof v === 'string' && (KINDS.some((k) => k.id === v) || CUSTOM_KIND_ID.test(v));
 const isFieldType = (v: unknown): v is FieldType => typeof v === 'string' && (FIELD_TYPES as readonly string[]).includes(v);
 
 /** Reads an item's extra boxes defensively. */
@@ -253,6 +369,8 @@ export const SECTION_VERSION = 1;
 export interface SectionContents {
   v: typeof SECTION_VERSION;
   entries: Entry[];
+  /** His own categories and item types (Everyday section only). Older files have none. */
+  defs?: Def[];
 }
 
 export function emptySection(): SectionContents {

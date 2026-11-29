@@ -22,7 +22,7 @@ import type { VaultStore } from '../storage/local-store';
 import { ATTACHMENT_STATE_KEY, loadAttachmentState } from '../storage/attachments';
 import { BIOMETRIC_KEY } from '../crypto/biometric';
 import { BACKUP_PREFIX, type DriveApi, type DriveFileMeta } from './drive';
-import { mergeEntries } from './merge';
+import { mergeDefs, mergeEntries } from './merge';
 
 export const SYNC_STATE_KEY = 'sync-state';
 export const BACKUPS_TO_KEEP = 12;
@@ -171,13 +171,15 @@ export async function syncOnce(
 
     for (const tier of TIERS) {
       if (session.isUnlocked(tier)) {
-        const remoteEntries = await session.readOtherCopy(remote, tier);
-        const { merged, localChanged, remoteChanged } = mergeEntries(session.rawEntries(tier)!, remoteEntries);
-        if (localChanged) {
-          await session.replaceTier(tier, merged);
+        const other = await session.readOtherSection(remote, tier);
+        const { merged, localChanged, remoteChanged } = mergeEntries(session.rawEntries(tier)!, other.entries);
+        // His categories and item types live in Everyday and merge the same way.
+        const defs = tier === 'everyday' ? mergeDefs(session.rawDefs(), other.defs) : null;
+        if (localChanged || defs?.localChanged) {
+          await session.replaceTier(tier, merged, defs?.merged);
           pulled = true;
         }
-        if (remoteChanged) needUpload = true;
+        if (remoteChanged || defs?.remoteChanged) needUpload = true;
         stillUnsent[tier] = false;
         behind[tier] = false;
       } else {

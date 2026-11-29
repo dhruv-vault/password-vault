@@ -92,6 +92,12 @@ const ICONS: Record<string, Array<[string, Record<string, string>]>> = {
     ['path', { d: 'M6 3.5h12a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 19V5A1.5 1.5 0 0 1 6 3.5Z' }],
     ['path', { d: 'M8 8.5h8M8 12h8M8 15.5h5' }],
   ],
+  'kind-custom': [
+    ['rect', { x: '4', y: '4', width: '7', height: '7', rx: '1.6' }],
+    ['rect', { x: '13', y: '4', width: '7', height: '7', rx: '1.6' }],
+    ['rect', { x: '4', y: '13', width: '7', height: '7', rx: '1.6' }],
+    ['path', { d: 'M16.5 13.5v6M13.5 16.5h6' }],
+  ],
   doc: [
     ['path', { d: 'M7 3.5h6.5L18 8v11.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 19.5v-14A2 2 0 0 1 7 3.5Z' }],
     ['path', { d: 'M13.5 3.5V8H18' }],

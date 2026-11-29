@@ -13,7 +13,8 @@ import {
   type Kind,
   type Note,
   CATEGORIES,
-  KINDS,
+  allCategories,
+  pickableKinds,
   MAX_ATTACHMENT_BYTES,
   MAX_NOTE_LENGTH,
   kindInfo,
@@ -51,9 +52,14 @@ type Screen =
   | { name: 'edit'; id: string | null; prefill?: string; kind?: Kind }
   | { name: 'kit'; afterSetup: boolean }
   | { name: 'settings' }
+  | { name: 'kindedit'; id: string | null }
   | { name: 'questions'; afterSetup: boolean }
   | { name: 'recover'; questions: string[] }
   | { name: 'newpw'; afterRecovery: boolean };
+
+/** The "+ New category…" choice in an item's category list. */
+const NEW_CATEGORY = '\u0000new';
+const CATEGORY_LIST = CATEGORIES.join(', ');
 
 export interface AppDeps {
   root: HTMLElement;
@@ -69,6 +75,24 @@ export interface AppDeps {
  * Attributes that ask browsers and password-manager extensions not to offer to
  * save what's typed (so nothing ends up in iCloud Keychain or Google's manager).
  */
+/**
+ * Master password and recovery answer boxes. They are plain text boxes drawn as
+ * dots, not "password" boxes, so Safari, Chrome and password managers don't
+ * recognise them: nothing is offered for saving to the Keychain or filled in,
+ * and the keyboard doesn't learn or suggest what's typed. There's no Show button
+ * (his rule: the master password is typed or opened with Face ID, never shown).
+ * Browsers that can't draw a text box as dots get an ordinary password box.
+ */
+const CAN_MASK = typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && CSS.supports('-webkit-text-security', 'disc');
+const SECRET = {
+  type: CAN_MASK ? 'text' : 'password',
+  class: 'masked secret',
+  autocapitalize: 'off',
+  autocorrect: 'off',
+  spellcheck: 'false',
+  translate: 'no',
+} as const;
+
 const NO_SAVE = { autocomplete: 'off', 'data-1p-ignore': 'true', 'data-lpignore': 'true', 'data-form-type': 'other' } as const;
 
 export function safeWebsiteUrl(website: string): string | null {
@@ -94,19 +118,6 @@ function avatar(name: string, big = false): HTMLElement {
   for (const ch of name) hash = (hash * 31 + ch.codePointAt(0)!) >>> 0;
   const letter = [...name.trim()][0]?.toUpperCase() ?? '?';
   return h('span', { class: `avatar hue-${hash % 8}${big ? ' big' : ''}`, 'aria-hidden': 'true' }, letter);
-}
-
-/** A "Show" button that reveals what's typed in a password box (fewer typos on a phone). */
-function revealToggle(input: HTMLInputElement): HTMLButtonElement {
-  const btn = h('button', { type: 'button', class: 'reveal', 'aria-label': 'Show password', 'aria-pressed': 'false' }, 'Show');
-  btn.addEventListener('click', () => {
-    const show = input.type === 'password';
-    input.type = show ? 'text' : 'password';
-    btn.textContent = show ? 'Hide' : 'Show';
-    btn.setAttribute('aria-pressed', String(show));
-    input.focus();
-  });
-  return btn;
 }
 
 /** True on a computer with a mouse (where jumping straight into the search box helps). */
@@ -255,7 +266,7 @@ export class App {
   /** Asks for the master password and opens the Important entries. Resolves true if opened. */
   private askToUnlockImportant(reason: string): Promise<boolean> {
     return new Promise((resolve) => {
-      const pw = h('input', { type: 'password', id: 'imp-pw', ...NO_SAVE });
+      const pw = h('input', { ...SECRET, id: 'imp-pw', ...NO_SAVE });
       const error = h('p', { class: 'error', role: 'alert' });
       const ok = h('button', { type: 'submit', class: 'primary' }, 'Unlock');
       const close = (result: boolean) => {
@@ -292,7 +303,7 @@ export class App {
           h('h2', { id: 'imp-title' }, '⭐ Important entries'),
           h('p', {}, reason),
           h('label', { for: 'imp-pw' }, 'Master password'),
-          h('div', { class: 'pw-box' }, pw, revealToggle(pw)),
+          h('div', { class: 'pw-box' }, pw),
           error,
           h(
             'div',
@@ -429,6 +440,8 @@ export class App {
         return this.renderKit(this.screen.afterSetup);
       case 'settings':
         return this.renderSettings();
+      case 'kindedit':
+        return this.renderKindEditor(this.screen.id);
       case 'questions':
         return this.renderQuestions(this.screen.afterSetup);
       case 'recover':
@@ -439,8 +452,8 @@ export class App {
   }
 
   private renderSetup(): HTMLElement {
-    const pw = h('input', { type: 'password', id: 'pw', ...NO_SAVE, 'data-autofocus': true });
-    const pw2 = h('input', { type: 'password', id: 'pw2', ...NO_SAVE });
+    const pw = h('input', { ...SECRET, id: 'pw', ...NO_SAVE, 'data-autofocus': true });
+    const pw2 = h('input', { ...SECRET, id: 'pw2', ...NO_SAVE });
     const understood = h('input', { type: 'checkbox', id: 'understood' });
     const error = h('p', { class: 'error', role: 'alert' });
     const button = h('button', { type: 'submit', class: 'primary' }, 'Create my vault');
@@ -491,9 +504,9 @@ export class App {
         'If you forget the master password, the only other way in is the recovery questions you’ll set up next. Without either, nobody (not even us) can open your vault. Write the password on paper and keep it somewhere safe at home.',
       ),
       h('label', { for: 'pw' }, 'Master password'),
-      h('div', { class: 'pw-box' }, pw, revealToggle(pw)),
+      h('div', { class: 'pw-box' }, pw),
       h('label', { for: 'pw2' }, 'Type it again'),
-      h('div', { class: 'pw-box' }, pw2, revealToggle(pw2)),
+      h('div', { class: 'pw-box' }, pw2),
       h('label', { class: 'check', for: 'understood' }, understood, ' I understand nobody can reset it for me.'),
       error,
       button,
@@ -572,7 +585,7 @@ export class App {
 
   private renderUnlock(message?: string): HTMLElement {
     const pw = h('input', {
-      type: 'password',
+      ...SECRET,
       id: 'pw',
       ...NO_SAVE,
       'data-autofocus': true,
@@ -656,7 +669,7 @@ export class App {
       h('p', { class: 'tagline' }, message ?? 'Your passwords, under lock and key.'),
       bio,
       h('label', { for: 'pw' }, 'Master password'),
-      h('div', { class: 'pw-box' }, pw, revealToggle(pw)),
+      h('div', { class: 'pw-box' }, pw),
       error,
       button,
       forgot,
@@ -1313,6 +1326,10 @@ export class App {
         this.renderThemePicker(),
         h('h3', {}, 'Face ID / Touch ID'),
         this.renderBiometricSetting(),
+        h('h3', {}, 'Categories'),
+        this.renderCategorySetting(),
+        h('h3', {}, 'Item types'),
+        this.renderKindSetting(),
         h('h3', {}, 'Master password'),
         h('p', { class: 'muted' }, 'Change it any time. Your other devices pick up the new one when they next sync.'),
         h('button', { type: 'button', onclick: () => this.go({ name: 'newpw', afterRecovery: false }) }, 'Change master password'),
@@ -1378,7 +1395,7 @@ export class App {
   private turnOnBiometric(): Promise<void> {
     return new Promise((resolve) => {
       const session = this.session!;
-      const pw = h('input', { type: 'password', id: 'bio-pw', ...NO_SAVE });
+      const pw = h('input', { ...SECRET, id: 'bio-pw', ...NO_SAVE });
       const error = h('p', { class: 'error', role: 'alert' });
       const step = h('div', {});
       const close = () => {
@@ -1392,7 +1409,7 @@ export class App {
         step.append(
           h('p', {}, 'First, your master password, to confirm it’s you.'),
           h('label', { for: 'bio-pw' }, 'Master password'),
-          h('div', { class: 'pw-box' }, pw, revealToggle(pw)),
+          h('div', { class: 'pw-box' }, pw),
           error,
           h('div', { class: 'actions' }, h('button', { type: 'button', onclick: close }, 'Cancel'), ok),
         );
@@ -1505,7 +1522,7 @@ export class App {
       q.value = existing?.[i] ?? SUGGESTED_QUESTIONS[i] ?? '';
       const a = h('input', {
         // Hidden as he types, with no Show button (his choice): answers are never shown on screen.
-        type: 'password',
+        ...SECRET,
         id: `a-${i}`,
         name: `recovery-answer-${i}`,
         ...NO_SAVE,
@@ -1528,7 +1545,7 @@ export class App {
       rows.push({ q, a });
       list.append(h('li', {}, q, a));
     }
-    const pw = h('input', { type: 'password', id: 'q-pw', ...NO_SAVE });
+    const pw = h('input', { ...SECRET, id: 'q-pw', ...NO_SAVE });
     const error = h('p', { class: 'error', role: 'alert' });
     const progress = h('p', { class: 'muted', role: 'status' });
     const save = h('button', { type: 'submit', class: 'primary' }, 'Save recovery questions');
@@ -1620,7 +1637,7 @@ export class App {
     questions.forEach((q, i) => {
       const a = h('input', {
         // Hidden as he types, with no Show button (his choice): answers are never shown on screen.
-        type: 'password',
+        ...SECRET,
         id: `r-${i}`,
         name: `recovery-check-${i}`,
         ...NO_SAVE,
@@ -1682,9 +1699,9 @@ export class App {
   private renderNewPassword(afterRecovery: boolean): HTMLElement {
     const session = this.session!;
     const rescue = afterRecovery && session.openedWithAnswers;
-    const current = h('input', { type: 'password', id: 'cur-pw', ...NO_SAVE, ...(rescue ? {} : { 'data-autofocus': true }) });
-    const pw = h('input', { type: 'password', id: 'new-pw', ...NO_SAVE, ...(rescue ? { 'data-autofocus': true } : {}) });
-    const pw2 = h('input', { type: 'password', id: 'new-pw2', ...NO_SAVE });
+    const current = h('input', { ...SECRET, id: 'cur-pw', ...NO_SAVE, ...(rescue ? {} : { 'data-autofocus': true }) });
+    const pw = h('input', { ...SECRET, id: 'new-pw', ...NO_SAVE, ...(rescue ? { 'data-autofocus': true } : {}) });
+    const pw2 = h('input', { ...SECRET, id: 'new-pw2', ...NO_SAVE });
     const error = h('p', { class: 'error', role: 'alert' });
     const save = h('button', { type: 'submit', class: 'primary' }, 'Save new master password');
     const wipe = () => {
@@ -1805,15 +1822,20 @@ export class App {
         h(
           'div',
           { class: 'kind-grid' },
-          ...KINDS.map((k) =>
+          ...pickableKinds().map((k) =>
             h(
               'button',
-              { type: 'button', class: `kind kind-${k.id}`, onclick: () => this.go({ name: 'edit', id: null, prefill, kind: k.id }) },
-              h('span', { class: 'kind-icon', 'aria-hidden': 'true' }, icon(`kind-${k.id}`)),
+              { type: 'button', class: `kind kind-${k.custom ? 'custom' : k.id}`, onclick: () => this.go({ name: 'edit', id: null, prefill, kind: k.id }) },
+              h('span', { class: 'kind-icon', 'aria-hidden': 'true' }, icon(k.custom ? 'kind-custom' : `kind-${k.id}`)),
               h('span', { class: 'kind-name' }, k.name),
               h('span', { class: 'kind-hint' }, k.hint),
             ),
           ),
+        ),
+        h(
+          'button',
+          { type: 'button', class: 'ghost make-kind', onclick: () => this.go({ name: 'kindedit', id: null }) },
+          '+ Make your own item type',
         ),
       ),
     );
@@ -1852,10 +1874,17 @@ export class App {
     });
     const category = h('select', {});
     const currentCat = existing?.category ?? '';
-    const cats: string[] = [...CATEGORIES];
+    const cats: string[] = allCategories();
     if (currentCat && !cats.includes(currentCat)) cats.push(currentCat);
     category.append(h('option', { value: '' }, '—'));
     for (const c of cats) category.append(h('option', { value: c, selected: c === currentCat }, c));
+    // "New category…" opens a box right here, so he doesn't have to leave the form.
+    category.append(h('option', { value: NEW_CATEGORY }, '+ New category…'));
+    const newCat = h('input', { type: 'text', id: 'f-newcat', placeholder: 'Name of the new category', maxlength: 60, hidden: true, ...NO_SAVE, 'aria-label': 'New category name' });
+    category.addEventListener('change', () => {
+      newCat.hidden = category.value !== NEW_CATEGORY;
+      if (!newCat.hidden) newCat.focus();
+    });
     const tier = h('select', {});
     tier.append(
       h('option', { value: 'everyday', selected: (existing?.tier ?? 'everyday') === 'everyday' }, 'Everyday (shopping, streaming, forums)'),
@@ -1865,6 +1894,26 @@ export class App {
     const save = h('button', { type: 'button', class: 'primary' }, 'Save');
     save.addEventListener('click', async () => {
       error.textContent = '';
+      let chosenCategory = category.value;
+      if (chosenCategory === NEW_CATEGORY) {
+        const typed = newCat.value.trim().replace(/\s+/g, ' ');
+        if (!typed) {
+          error.textContent = 'Type a name for the new category, or pick one from the list.';
+          newCat.focus();
+          return;
+        }
+        // Use an existing one if the name is already there (capitals ignored).
+        const match = allCategories().find((c) => c.toLowerCase() === typed.toLowerCase());
+        if (match) chosenCategory = match;
+        else {
+          try {
+            chosenCategory = (await this.session!.addCategory(typed)).name;
+          } catch (err) {
+            error.textContent = friendlyError(err);
+            return;
+          }
+        }
+      }
       const fields: EntryFields = {
         kind,
         fields: fieldEditor.read(),
@@ -1872,7 +1921,7 @@ export class App {
         website: website.value,
         username: username.value,
         password: password.value,
-        category: category.value,
+        category: chosenCategory,
         tier: tier.value === 'important' ? 'important' : 'everyday',
       };
       save.disabled = true;
@@ -1896,7 +1945,8 @@ export class App {
       }
     });
     const cancel = () => this.go(existing ? { name: 'view', id: existing.id } : { name: 'list' });
-    if (!info.login) name.placeholder = kind === 'card' ? 'e.g. TSA PreCheck' : kind === 'license' ? 'e.g. Photo editor' : kind === 'apikey' ? 'e.g. Weather service' : kind === 'id' ? 'e.g. Passport' : 'e.g. Safe combination';
+    if (info.custom) name.placeholder = `Name of this ${info.name.toLowerCase()}`;
+    else if (!info.login) name.placeholder = kind === 'card' ? 'e.g. TSA PreCheck' : kind === 'license' ? 'e.g. Photo editor' : kind === 'apikey' ? 'e.g. Weather service' : kind === 'id' ? 'e.g. Passport' : 'e.g. Safe combination';
     return h(
       'section',
       { class: 'page' },
@@ -1918,7 +1968,7 @@ export class App {
         showLogin ? field('username', 'Username or email', username) : null,
         showLogin ? h('div', { class: 'field' }, h('label', { for: 'f-password' }, 'Password'), h('div', { class: 'inline' }, password, showPw)) : null,
         fieldEditor.element,
-        field('category', 'Category', category),
+        h('div', { class: 'field' }, h('label', { for: 'f-category' }, 'Category'), Object.assign(category, { id: 'f-category', name: 'category' }), newCat),
         field('tier', 'Level', tier),
         error,
         h(
@@ -1934,6 +1984,227 @@ export class App {
           ),
           save,
         ),
+      ),
+    );
+  }
+
+  /** Settings: the starting categories, plus his own ones to add, rename and remove. */
+  private renderCategorySetting(): HTMLElement {
+    const session = this.session!;
+    const box = h('div', { class: 'defs' });
+    const error = h('p', { class: 'error', role: 'alert' });
+    const fill = () => {
+      clear(box);
+      const own = session.listDefs('category');
+      const list = h('ul', { class: 'def-list' });
+      for (const d of own) {
+        const nameEl = h('span', { class: 'def-name' }, d.name);
+        const rename = h('button', { type: 'button', class: 'small' }, 'Rename');
+        const remove = h('button', { type: 'button', class: 'small danger' }, 'Remove');
+        const row = h('li', {}, nameEl, h('span', { class: 'def-actions' }, rename, remove));
+        rename.addEventListener('click', () => {
+          const input = h('input', { type: 'text', value: d.name, maxlength: 60, ...NO_SAVE, 'aria-label': `New name for ${d.name}` });
+          const ok = h('button', { type: 'button', class: 'small primary' }, 'Save');
+          const cancel = h('button', { type: 'button', class: 'small' }, 'Cancel');
+          const done = async () => {
+            error.textContent = '';
+            try {
+              await session.renameCategory(d.id, input.value);
+              this.toast('Category renamed.');
+              fill();
+            } catch (err) {
+              error.textContent = friendlyError(err);
+            }
+          };
+          ok.addEventListener('click', () => void done());
+          input.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') void done();
+            if (e.key === 'Escape') fill();
+          });
+          cancel.addEventListener('click', fill);
+          clear(row);
+          row.append(input, h('span', { class: 'def-actions' }, ok, cancel));
+          input.focus();
+          input.select();
+        });
+        remove.addEventListener('click', () =>
+          this.confirmRemoveDef(`Remove the category “${d.name}”?`, 'Items in it keep the name, and you can still pick it for them. It just leaves the list.', async () => {
+            await session.removeCategory(d.id);
+            this.toast('Category removed.');
+            fill();
+          }),
+        );
+        list.append(row);
+      }
+      const input = h('input', { type: 'text', id: 'new-category', placeholder: 'New category, e.g. Travel', maxlength: 60, ...NO_SAVE, 'aria-label': 'New category' });
+      const add = h('button', { type: 'button' }, 'Add');
+      const doAdd = async () => {
+        error.textContent = '';
+        try {
+          await session.addCategory(input.value);
+          this.toast('Category added.');
+          fill();
+          box.querySelector<HTMLInputElement>('#new-category')?.focus();
+        } catch (err) {
+          error.textContent = friendlyError(err);
+        }
+      };
+      add.addEventListener('click', () => void doAdd());
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') void doAdd();
+      });
+      box.append(
+        h('p', { class: 'muted' }, `Starting ones: ${CATEGORY_LIST}. Add your own below. They sync to all your devices.`),
+        ...(own.length ? [list] : []),
+        h('div', { class: 'inline add-def' }, input, add),
+        error,
+      );
+    };
+    fill();
+    return box;
+  }
+
+  /** Settings: his own item types, with a button to make a new one. */
+  private renderKindSetting(): HTMLElement {
+    const session = this.session!;
+    const own = session.listDefs('kind');
+    const list = h('ul', { class: 'def-list' });
+    for (const d of own) {
+      const info = kindInfo(d.id as Kind);
+      list.append(
+        h(
+          'li',
+          {},
+          h('span', { class: 'def-name' }, d.name, h('span', { class: 'def-hint' }, info.hint)),
+          h('span', { class: 'def-actions' }, h('button', { type: 'button', class: 'small', onclick: () => this.go({ name: 'kindedit', id: d.id }) }, 'Edit')),
+        ),
+      );
+    }
+    return h(
+      'div',
+      { class: 'defs' },
+      h('p', { class: 'muted' }, 'Besides Login, Card, License and the others, make your own kinds of item, each with its own boxes, like “Boat registration” or “Gym membership”.'),
+      own.length ? list : null,
+      h('button', { type: 'button', onclick: () => this.go({ name: 'kindedit', id: null }) }, '+ New item type'),
+    );
+  }
+
+  private confirmRemoveDef(title: string, detail: string, run: () => Promise<void>): void {
+    const dialog = h(
+      'div',
+      { class: 'overlay', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'confirm-title' },
+      h(
+        'div',
+        { class: 'card' },
+        h('h2', { id: 'confirm-title' }, title),
+        h('p', { class: 'muted' }, detail),
+        h(
+          'div',
+          { class: 'actions' },
+          h('button', { type: 'button', 'data-autofocus': true, onclick: () => dialog.remove() }, 'Keep it'),
+          h(
+            'button',
+            {
+              type: 'button',
+              class: 'danger',
+              onclick: async () => {
+                dialog.remove();
+                try {
+                  await run();
+                } catch (err) {
+                  this.toast(friendlyError(err));
+                }
+              },
+            },
+            'Remove',
+          ),
+        ),
+      ),
+    );
+    this.deps.root.append(dialog);
+    dialog.querySelector<HTMLElement>('[data-autofocus]')?.focus();
+  }
+
+  /** Making or changing one of his own item types: a name, login boxes or not, and its starting boxes. */
+  private renderKindEditor(id: string | null): HTMLElement {
+    const session = this.session!;
+    const def = id ? session.listDefs('kind').find((d) => d.id === id) : undefined;
+    if (id && !def) return this.renderSettings();
+    const back = () => this.go({ name: 'settings' });
+    const name = h('input', { type: 'text', id: 'k-name', value: def?.name ?? '', maxlength: 60, placeholder: 'e.g. Boat registration', 'data-autofocus': true, ...NO_SAVE });
+    const login = h('input', { type: 'checkbox', id: 'k-login', checked: def?.login === true });
+    const typeNames: Record<FieldType, string> = { text: 'Text', hidden: 'Hidden', link: 'Link', date: 'Date' };
+    const rows: Array<{ label: HTMLInputElement; type: HTMLSelectElement }> = [];
+    const list = h('div', { class: 'field-rows' });
+    const addRow = (label = '', type: FieldType = 'text', focus = false) => {
+      const l = h('input', { type: 'text', value: label, placeholder: 'Box name, e.g. Hull number', maxlength: 100, ...NO_SAVE, class: 'field-label', 'aria-label': 'Box name' });
+      const t = h('select', { class: 'field-type', 'aria-label': 'Kind of box' });
+      for (const k of Object.keys(typeNames) as FieldType[]) t.append(h('option', { value: k, selected: k === type }, typeNames[k]));
+      const entry = { label: l, type: t };
+      const remove = h('button', { type: 'button', class: 'ghost remove-field', 'aria-label': 'Remove this box', title: 'Remove this box' }, '×');
+      const rowEl = h('div', { class: 'field-row' }, h('div', { class: 'field-row-top' }, l, t, remove));
+      remove.addEventListener('click', () => {
+        rows.splice(rows.indexOf(entry), 1);
+        rowEl.remove();
+      });
+      rows.push(entry);
+      list.append(rowEl);
+      if (focus) l.focus();
+    };
+    for (const b of def?.starter ?? []) addRow(b.label, b.type);
+    if (!def) {
+      addRow();
+      addRow();
+    }
+    const more = h('button', { type: 'button', class: 'small add-field' }, '+ Add box');
+    more.addEventListener('click', () => addRow('', 'text', true));
+    const error = h('p', { class: 'error', role: 'alert' });
+    const save = h('button', { type: 'button', class: 'primary' }, 'Save');
+    save.addEventListener('click', async () => {
+      error.textContent = '';
+      const spec = { name: name.value, login: login.checked, starter: rows.map((r) => ({ label: r.label.value, type: r.type.value as FieldType })) };
+      save.disabled = true;
+      try {
+        if (def) await session.updateKind(def.id, spec);
+        else await session.addKind(spec);
+        this.toast(def ? 'Item type saved.' : 'Item type made. Find it under “+ Add”.');
+        back();
+      } catch (err) {
+        error.textContent = friendlyError(err);
+        save.disabled = false;
+      }
+    });
+    const remove = def
+      ? h(
+          'button',
+          {
+            type: 'button',
+            class: 'danger',
+            onclick: () =>
+              this.confirmRemoveDef(`Remove the item type “${def.name}”?`, 'It leaves the “+ Add” list. Items you already made with it stay exactly as they are.', async () => {
+                await session.removeKind(def.id);
+                this.toast('Item type removed.');
+                back();
+              }),
+          },
+          'Remove',
+        )
+      : null;
+    return h(
+      'section',
+      { class: 'page' },
+      this.header({ label: 'Settings', onclick: back }),
+      h(
+        'div',
+        { class: 'card' },
+        h('h2', {}, def ? 'Edit item type' : 'New item type'),
+        h('div', { class: 'field' }, h('label', { for: 'k-name' }, 'Name'), name),
+        h('label', { class: 'check', for: 'k-login' }, login, ' Has website, username and password boxes'),
+        h('div', { class: 'field-editor' }, h('div', { class: 'field-editor-head' }, h('span', { class: 'label' }, 'Boxes it starts with')), list, more),
+        h('p', { class: 'muted' }, 'Hidden boxes are masked like passwords and never searched. Every item can still get more boxes of its own.'),
+        def ? h('p', { class: 'muted' }, 'Changes apply to new items. Items you already made keep their boxes.') : null,
+        error,
+        h('div', { class: 'actions' }, remove, h('button', { type: 'button', onclick: back }, 'Cancel'), save),
       ),
     );
   }
