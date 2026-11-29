@@ -154,6 +154,13 @@ export function formatDay(value: string): string {
   return Number.isNaN(d.getTime()) ? value : d.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
 }
 
+/** Shown when a Google Drive button is tapped with no internet. */
+export const NO_INTERNET = 'No internet right now. Connect to Wi-Fi or mobile data, then try again.';
+
+function isOffline(): boolean {
+  return typeof navigator !== 'undefined' && navigator.onLine === false;
+}
+
 export function friendlyError(err: unknown): string {
   if (err instanceof WrongPasswordError) return 'That master password didn’t work. Please try again.';
   if (err instanceof WrongAnswersError) return err.message;
@@ -218,7 +225,11 @@ export class App {
     // Closing the tab or app: forget everything.
     window.addEventListener('pagehide', () => this.lock());
 
-    window.addEventListener('online', () => this.sync.schedule(0));
+    window.addEventListener('online', () => {
+      this.renderSyncStatus();
+      this.sync.schedule(0);
+    });
+    window.addEventListener('offline', () => this.renderSyncStatus());
     // Turning a tablet, opening a foldable or resizing a window can switch between
     // one column and two; redraw when that happens (never mid-typing on a form).
     this.wideQuery?.addEventListener('change', () => {
@@ -564,7 +575,7 @@ export class App {
     btn.addEventListener('click', async () => {
       note.textContent = '';
       if (!this.sync.authReady) {
-        note.textContent = 'Still connecting to Google. Try again in a moment.';
+        note.textContent = isOffline() ? NO_INTERNET : 'Still connecting to Google. Try again in a moment.';
         void this.sync.prepare();
         return;
       }
@@ -593,7 +604,8 @@ export class App {
       case 'off':
         return '';
       case 'needs-sign-in':
-        return 'Google Drive: not connected.';
+        // With no internet he can't connect anyway; say so, so it doesn't look like Drive was unhooked.
+        return isOffline() ? 'Offline. Changes are saved here and will sync later.' : 'Google Drive: not connected.';
       case 'syncing':
         return 'Syncing with Google Drive…';
       case 'ok':
@@ -612,7 +624,7 @@ export class App {
     const s = this.sync.status;
     el.className = `sync ${s.kind}`;
     el.append(this.syncStatusText(s));
-    if (s.kind === 'needs-sign-in' || s.kind === 'error') {
+    if ((s.kind === 'needs-sign-in' || s.kind === 'error') && !isOffline()) {
       const btn = h('button', { type: 'button', class: 'small' }, s.kind === 'error' ? 'Try again' : 'Connect Google Drive');
       btn.addEventListener('click', () => {
         if (!this.sync.authReady) {
@@ -748,7 +760,7 @@ export class App {
     yes.addEventListener('click', async () => {
       note.textContent = '';
       if (!this.sync.authReady) {
-        note.textContent = 'Still connecting to Google. Try again in a moment.';
+        note.textContent = isOffline() ? NO_INTERNET : 'Still connecting to Google. Try again in a moment.';
         void this.sync.prepare();
         return;
       }
