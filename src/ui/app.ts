@@ -36,7 +36,7 @@ import type { VaultStore } from '../storage/local-store';
 import { GOOGLE_CLIENT_ID } from '../config';
 import { SyncController, type SyncStatus } from '../sync/controller';
 import { clear, h, icon } from './dom';
-import { BIOMETRIC_KEY, BiometricOutdatedError, newPrfSalt, openEverydayKey, parseBiometricRecord, sealEverydayKey } from '../crypto/biometric';
+import { BIOMETRIC_KEY, BiometricOutdatedError, newPrfSalt, openEverydayKey, openImportantKey, opensImportant, parseBiometricRecord, sealEverydayKey } from '../crypto/biometric';
 import { base64ToBytes } from '../crypto/encoding';
 import { BiometricCancelledError, BiometricUnsupportedError, biometricPrf, biometricsAvailable, createBiometricPasskey } from '../biometric-device';
 import { THEMES, type Theme, applyTheme, savedTheme } from './themes';
@@ -268,6 +268,7 @@ export class App {
       const pw = h('input', { ...SECRET, id: 'imp-pw', ...NO_SAVE });
       const error = h('p', { class: 'error', role: 'alert' });
       const ok = h('button', { type: 'submit', class: 'primary' }, 'Unlock');
+      const bio = h('div', { class: 'bio-unlock' });
       const close = (result: boolean) => {
         pw.value = '';
         dialog.remove();
@@ -301,6 +302,7 @@ export class App {
           },
           h('h2', { id: 'imp-title' }, '⭐ Important entries'),
           h('p', {}, reason),
+          bio,
           h('label', { for: 'imp-pw' }, 'Master password'),
           h('div', { class: 'pw-box' }, pw),
           error,
@@ -314,6 +316,33 @@ export class App {
       );
       this.deps.root.append(dialog);
       pw.focus();
+      // A fresh Face ID / Touch ID can open Important too, where he switched that on for this device.
+      void this.biometricRecord().then(async (record) => {
+        if (!record || !opensImportant(record) || !(await biometricsAvailable()) || !dialog.isConnected) return;
+        const btn = h('button', { type: 'button', class: 'primary bio-btn' }, 'Use Face ID / Touch ID');
+        btn.addEventListener('click', async () => {
+          if (!this.session) return;
+          error.textContent = '';
+          btn.disabled = true;
+          try {
+            const prf = await biometricPrf(base64ToBytes(record.credentialId), base64ToBytes(record.prfSalt));
+            const key = await openImportantKey(prf, record, this.session.vaultFile);
+            await this.session.unlockTierWithKey('important', key);
+            this.startImportantTimer();
+            this.sync.schedule(0);
+            close(true);
+          } catch (err) {
+            if (err instanceof BiometricOutdatedError) {
+              await this.deps.store.delete(BIOMETRIC_KEY);
+              bio.remove();
+            }
+            error.textContent =
+              err instanceof BiometricCancelledError ? 'Face ID / Touch ID didn’t finish. Try again, or type your master password.' : friendlyError(err);
+            btn.disabled = false;
+          }
+        });
+        bio.append(btn, h('p', { class: 'or' }, 'or type your master password'));
+      });
     });
   }
 
@@ -1404,7 +1433,13 @@ export class App {
       clear(box);
       if (record) {
         box.append(
-          h('p', { class: 'muted' }, '✓ On for this device. A glance opens your everyday passwords. Bank, email and other Important entries still need your master password.'),
+          h(
+            'p',
+            { class: 'muted' },
+            opensImportant(record)
+              ? '✓ On for this device. A glance or touch opens your passwords. Bank, email and other Important entries ask for a fresh glance or touch each time.'
+              : '✓ On for this device, for everyday passwords. To open Important entries with it too, switch it off and on again.',
+          ),
           h(
             'button',
             {
@@ -1422,7 +1457,7 @@ export class App {
         box.append(h('p', { class: 'muted' }, 'This device or browser can’t use Face ID or Touch ID for the vault. Your master password works as usual.'));
       } else {
         box.append(
-          h('p', { class: 'muted' }, 'Open your everyday passwords with a glance or a touch instead of typing. Bank, email and other Important entries will still ask for your master password.'),
+          h('p', { class: 'muted' }, 'Open your passwords with a glance or a touch instead of typing. Bank, email and other Important entries ask for a fresh glance or touch each time. Your master password always works too.'),
           h('button', { type: 'button', class: 'primary', onclick: () => void this.turnOnBiometric().then(fill) }, 'Switch on'),
         );
       }
@@ -1463,9 +1498,9 @@ export class App {
           ok.textContent = 'Checking…';
           error.textContent = '';
           try {
-            const { key, file } = await session.everydayKeyForBiometric(pw.value);
+            const { key, importantKey, file } = await session.everydayKeyForBiometric(pw.value);
             pw.value = '';
-            askFace(key, file);
+            askFace(key, importantKey, file);
           } catch (err) {
             error.textContent = friendlyError(err);
             ok.disabled = false;
@@ -1475,7 +1510,7 @@ export class App {
         };
         pw.focus();
       };
-      const askFace = (key: CryptoKey, file: { vaultId: Uint8Array<ArrayBuffer>; lockVersion: number }) => {
+      const askFace = (key: CryptoKey, importantKey: CryptoKey, file: { vaultId: Uint8Array<ArrayBuffer>; lockVersion: number }) => {
         clear(step);
         error.textContent = '';
         const salt = newPrfSalt();
@@ -1505,7 +1540,7 @@ export class App {
               go.disabled = false;
               return;
             }
-            const record = await sealEverydayKey(prf, key, file, credentialId, salt);
+            const record = await sealEverydayKey(prf, key, file, credentialId, salt, importantKey);
             await this.deps.store.set(BIOMETRIC_KEY, JSON.stringify(record));
             this.toast('Face ID / Touch ID is on for this device.');
             close();
