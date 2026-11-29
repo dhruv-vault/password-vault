@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 18c78d8 (main, unchanged since PR #37 merged; run 6 was a deeper pass)
+Last reviewed commit: 18c78d8 (main, unchanged since PR #37 merged; runs 6 and 7 were deeper passes)
 Last reviewed branch: main (no open builder PRs)
 
 ## Signals
@@ -29,10 +29,25 @@ _(none yet)_
 
 - 2026-11-29 (run 5): new and uncovered by any journey: his own categories (add / rename / remove), his own item types, auto-lock time setting per device, list order pills (A–Z / By type / By category), Face ID for Important. Real gap found in categories (#38). Proposal #1 still waiting; if approved, a third journey for Settings (categories, item types, auto-lock time) is next.
 
+- 2026-11-29 (run 7): offline use and the sync status line have no journey (journey 08 in the brief's top jobs, "later phases"). Found a real gap (finding 1, run 7). One sighting so far.
+
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-11-29 (run 7)
+**Reviewed:** nothing new: `main` still @ 18c78d8, no open builder PRs, no answers in NEEDS_DHRUV or IMPROVEMENTS, no comments on my PRs #29, #30, #31, #39, #41 or issues. Per the rules, a deeper pass on the least-covered top job: **job 8, using it offline / installed** (never walked by me before).
+**Tested:** `npm ci`, `npm test` (194/194), `npm run build`, `vite preview`. Headless Chromium at iPhone 13 size and 1280x800, fake data only (`Demo Bank`, `Streamflix`, `jane.doe@example.com`): set up online, add an item, cut the internet, close and reopen the app (like opening the installed app on a plane), unlock, copy, add an item, tap the Drive button, internet back on. Also a fresh device with no internet tapping "Get my vault from Google Drive". Real Google sign-in not reachable from here, so the "back online" moment is checked from code only.
+**What works well:** the app opens, unlocks, copies (clipboard wipe message shown) and saves with no internet at both sizes; nothing looks broken.
+**Findings:**
+1. NEW: with no internet, the line under the header says "Google Drive: not connected." with a "Connect Google Drive" button that does nothing when tapped. Because the Google pass is never saved, this is what he sees every time he opens it offline, even on a device that syncs fine, so it reads like Drive got unhooked. The app already has the right words ("Offline. Changes are saved here and will sync later.") but never reaches them. Small wording fix -> PR (see Actions).
+2. NEW: on a new device with no internet, "Get my vault from Google Drive" (and the "Replace" confirm) says "Still connecting to Google. Try again in a moment." It will never connect. Same PR: now says "No internet right now. Connect to Wi-Fi or mobile data, then try again."
+3. Watching: when the internet comes back he still has to tap "Connect Google Drive" once to send offline changes up (browsers only allow the Google window during a tap). Not a bug, and changes are kept on the device meanwhile; worth checking on his phone.
+4. Still open, not repeated: #12, #13 (+ Q1), #16, #32, #33, #38, #40. "Saved." again didn't show after an offline save (PR #29 fixes it).
+**Actions:** small-fix PR on this session's branch, stacked on PR #41 (same reason as run 6); before/after pictures in the project's review folder (`2026-11-29-offline-status-before-after.png`, `2026-11-29-offline-new-device-before-after.png`).
+**Decisions:** The change is wording on the screen only (`src/ui/app.ts`); sync code (off-limits) is untouched. I hid the Connect button only while there's no internet, since it can't work then. My open PRs are now a chain (#39 -> #41 -> this one), so they should be merged in that order.
+**Proposals:** none new; #1 still open.
 
 ### 2026-11-29 (run 6)
 **Reviewed:** nothing new: `main` still @ 18c78d8, no open builder PRs, no answers in NEEDS_DHRUV or IMPROVEMENTS, no comments on my PRs #29, #30, #31, #39. Per the rules, a deeper pass on the least-covered top job: **job 6, deleting safely** (only touched briefly in runs 1 and 3).
