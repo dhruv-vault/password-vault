@@ -148,9 +148,22 @@ export class VaultSession {
    * For switching on Face ID / Touch ID: checks the master password and hands back
    * a copy of the Everyday key that can be sealed once, plus the vault's lock details.
    */
-  async everydayKeyForBiometric(password: string): Promise<{ key: CryptoKey; file: Pick<VaultFile, 'vaultId' | 'lockVersion'> }> {
+  async everydayKeyForBiometric(
+    password: string,
+  ): Promise<{ key: CryptoKey; importantKey: CryptoKey; file: Pick<VaultFile, 'vaultId' | 'lockVersion'> }> {
     const keys = await unwrapForRelock(this.file, password);
-    return { key: keys.everyday, file: { vaultId: this.file.vaultId, lockVersion: this.file.lockVersion } };
+    return { key: keys.everyday, importantKey: keys.important, file: { vaultId: this.file.vaultId, lockVersion: this.file.lockVersion } };
+  }
+
+  /** Unlocks Important with its key, opened by a fresh Face ID / Touch ID. */
+  async unlockTierWithKey(tier: Tier, key: CryptoKey): Promise<void> {
+    this.keys[tier] = key;
+    try {
+      await this.loadTier(tier);
+    } catch (err) {
+      delete this.keys[tier];
+      throw err;
+    }
   }
 
   /** The recovery questions saved with this device's vault, or null if none are set up. */

@@ -3,6 +3,8 @@ import {
   BiometricOutdatedError,
   newPrfSalt,
   openEverydayKey,
+  openImportantKey,
+  opensImportant,
   parseBiometricRecord,
   sealEverydayKey,
 } from '../src/crypto/biometric';
@@ -119,5 +121,61 @@ describe('opening with Face ID / Touch ID', () => {
     await s.setNewMasterPassword(MASTER, 'Barn-Pickup-Maple-Fence-42');
     const saved = (await VaultSession.savedFile(store, FAST.limits))!;
     await expect(openEverydayKey(prf, record, saved)).rejects.toBeInstanceOf(BiometricOutdatedError);
+  });
+});
+
+describe('Face ID / Touch ID for Important entries (his choice, 2026-11-29)', () => {
+  it('seals Important separately and opens it with the same passkey output', async () => {
+    const prf = fakePrf();
+    const every = await everydayKey();
+    const imp = await everydayKey();
+    const record = await sealEverydayKey(prf, every, file, cred, newPrfSalt(), imp);
+    expect(opensImportant(record)).toBe(true);
+    const opened = await openImportantKey(prf, record, file);
+    expect(await sameKey(imp, opened)).toBe(true);
+    expect(await sameKey(every, opened).catch(() => false)).toBe(false);
+    expect(opened.extractable).toBe(false);
+    expect(parseBiometricRecord(JSON.stringify(record))).toEqual(record);
+  });
+
+  it('keeps the two seals apart: swapping them, another passkey or a newer lock fails', async () => {
+    const prf = fakePrf();
+    const record = await sealEverydayKey(prf, await everydayKey(), file, cred, newPrfSalt(), await everydayKey());
+    await expect(openImportantKey(prf, { ...record, impIv: record.iv, impData: record.data }, file)).rejects.toBeInstanceOf(TamperedVaultError);
+    await expect(openEverydayKey(prf, { ...record, iv: record.impIv!, data: record.impData! }, file)).rejects.toBeInstanceOf(TamperedVaultError);
+    await expect(openImportantKey(fakePrf(), record, file)).rejects.toBeInstanceOf(TamperedVaultError);
+    await expect(openImportantKey(prf, record, { ...file, lockVersion: 4 })).rejects.toBeInstanceOf(BiometricOutdatedError);
+  });
+
+  it('older records (Everyday only) still open Everyday and say Important isn\'t set up', async () => {
+    const prf = fakePrf();
+    const record = await sealEverydayKey(prf, await everydayKey(), file, cred, newPrfSalt());
+    expect(opensImportant(record)).toBe(false);
+    await openEverydayKey(prf, record, file);
+    await expect(openImportantKey(prf, record, file)).rejects.toThrow();
+  });
+
+  it('a half-saved Important seal counts as "not set up"', async () => {
+    const record = await sealEverydayKey(fakePrf(), await everydayKey(), file, cred, newPrfSalt(), await everydayKey());
+    expect(parseBiometricRecord(JSON.stringify({ ...record, impData: undefined }))).toBeNull();
+    expect(parseBiometricRecord(JSON.stringify({ ...record, impIv: '%%' }))).toBeNull();
+  });
+
+  it('opens a real vault\'s Important entries; a wrong key leaves them locked', async () => {
+    const store = new MemoryStore();
+    const s = await VaultSession.create(MASTER, store, FAST);
+    await s.add(fields());
+    await s.add(fields({ name: 'Prairie Bank', tier: 'important', password: 'Fake-Bank-Pass-999' }));
+    const { key, importantKey, file: lock } = await s.everydayKeyForBiometric(MASTER);
+    const prf = fakePrf();
+    const record = await sealEverydayKey(prf, key, lock, cred, newPrfSalt(), importantKey);
+
+    const saved = (await VaultSession.savedFile(store, FAST.limits))!;
+    const opened = await VaultSession.openWithEverydayKey(await openEverydayKey(prf, record, saved), saved, store, FAST);
+    expect(opened.isUnlocked('important')).toBe(false);
+    await expect(opened.unlockTierWithKey('important', await everydayKey())).rejects.toBeInstanceOf(TamperedVaultError);
+    expect(opened.isUnlocked('important')).toBe(false);
+    await opened.unlockTierWithKey('important', await openImportantKey(prf, record, saved));
+    expect(opened.list().map((e) => e.name)).toEqual(['Prairie Bank', 'Streamflix']);
   });
 });

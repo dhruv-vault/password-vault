@@ -24,12 +24,13 @@ const URL = process.argv[2] || 'http://localhost:4173/';
   await page.waitForSelector('input[type=search]');
   const add = async (name, pw, important) => {
     await page.click('text=+ Add'); await page.click('.kind-login'); await page.fill('#f-name', name); await page.fill('#f-password', pw);
-    if (important) await page.click('text=Important').catch(() => page.selectOption('#f-tier', 'important'));
+    if (important) await page.selectOption('#f-tier', 'important');
     await page.click('button:has-text("Save")');
     await page.waitForSelector(`h2:has-text("${name}")`);
     await page.click('.bar .back');
   };
   await add('Streamflix', 'Fake-Stream-Pass-111', false);
+  await add('Prairie Bank', 'Fake-Bank-Pass-999', true);
   await page.click('.bar .icon');
   await page.waitForSelector('.bio-setting button');
   console.log('settings says:', await page.textContent('.bio-setting'));
@@ -56,6 +57,12 @@ const URL = process.argv[2] || 'http://localhost:4173/';
   await page.waitForSelector('input[type=search]');
   console.log('unlocked by face; list:', await page.textContent('.entries'));
   console.log('important bar:', await page.textContent('body').then((t) => /Important/.test(t)));
+  // Important opens with a fresh touch too (his choice, 2026-11-29).
+  await page.click('button.important-bar');
+  await page.waitForSelector('.overlay .bio-btn');
+  await page.click('.overlay .bio-btn');
+  await page.waitForSelector('.important-bar.open');
+  console.log('Important opened by a fresh touch; list:', await page.textContent('.entries'));
   // Wrong-device style failure: remove credentials, try again
   await page.click('.bar .lock');
   await cdp.send('WebAuthn.clearCredentials', { authenticatorId });

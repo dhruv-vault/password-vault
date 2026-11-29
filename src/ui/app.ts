@@ -29,16 +29,14 @@ import { VaultSession } from '../session';
 import {
   APP_NAME,
   CLIPBOARD_CLEAR_MS,
-  EVERYDAY_LOCK_MS,
-  IMPORTANT_LOCK_MS,
-  IMPORTANT_MAX_OPEN_MS,
   MIN_MASTER_LENGTH,
 } from '../settings';
+import { EVERYDAY_CHOICES, IMPORTANT_CHOICES, choiceLabel, importantHardLimitMs, saveLockTimes, savedLockTimes, type LockChoice } from '../lock-times';
 import type { VaultStore } from '../storage/local-store';
 import { GOOGLE_CLIENT_ID } from '../config';
 import { SyncController, type SyncStatus } from '../sync/controller';
 import { clear, h, icon } from './dom';
-import { BIOMETRIC_KEY, BiometricOutdatedError, newPrfSalt, openEverydayKey, parseBiometricRecord, sealEverydayKey } from '../crypto/biometric';
+import { BIOMETRIC_KEY, BiometricOutdatedError, newPrfSalt, openEverydayKey, openImportantKey, opensImportant, parseBiometricRecord, sealEverydayKey } from '../crypto/biometric';
 import { base64ToBytes } from '../crypto/encoding';
 import { BiometricCancelledError, BiometricUnsupportedError, biometricPrf, biometricsAvailable, createBiometricPasskey } from '../biometric-device';
 import { THEMES, type Theme, applyTheme, savedTheme } from './themes';
@@ -270,6 +268,7 @@ export class App {
       const pw = h('input', { ...SECRET, id: 'imp-pw', ...NO_SAVE });
       const error = h('p', { class: 'error', role: 'alert' });
       const ok = h('button', { type: 'submit', class: 'primary' }, 'Unlock');
+      const bio = h('div', { class: 'bio-unlock' });
       const close = (result: boolean) => {
         pw.value = '';
         dialog.remove();
@@ -303,6 +302,7 @@ export class App {
           },
           h('h2', { id: 'imp-title' }, '⭐ Important entries'),
           h('p', {}, reason),
+          bio,
           h('label', { for: 'imp-pw' }, 'Master password'),
           h('div', { class: 'pw-box' }, pw),
           error,
@@ -316,6 +316,33 @@ export class App {
       );
       this.deps.root.append(dialog);
       pw.focus();
+      // A fresh Face ID / Touch ID can open Important too, where he switched that on for this device.
+      void this.biometricRecord().then(async (record) => {
+        if (!record || !opensImportant(record) || !(await biometricsAvailable()) || !dialog.isConnected) return;
+        const btn = h('button', { type: 'button', class: 'primary bio-btn' }, 'Use Face ID / Touch ID');
+        btn.addEventListener('click', async () => {
+          if (!this.session) return;
+          error.textContent = '';
+          btn.disabled = true;
+          try {
+            const prf = await biometricPrf(base64ToBytes(record.credentialId), base64ToBytes(record.prfSalt));
+            const key = await openImportantKey(prf, record, this.session.vaultFile);
+            await this.session.unlockTierWithKey('important', key);
+            this.startImportantTimer();
+            this.sync.schedule(0);
+            close(true);
+          } catch (err) {
+            if (err instanceof BiometricOutdatedError) {
+              await this.deps.store.delete(BIOMETRIC_KEY);
+              bio.remove();
+            }
+            error.textContent =
+              err instanceof BiometricCancelledError ? 'Face ID / Touch ID didn’t finish. Try again, or type your master password.' : friendlyError(err);
+            btn.disabled = false;
+          }
+        });
+        bio.append(btn, h('p', { class: 'or' }, 'or type your master password'));
+      });
     });
   }
 
@@ -329,22 +356,39 @@ export class App {
    */
   private checkImportantOnReturn(): void {
     if (!this.session?.isUnlocked('important')) return;
-    if (Date.now() - this.importantOpenedAt >= IMPORTANT_MAX_OPEN_MS) this.lockImportant(true);
+    if (Date.now() - this.importantOpenedAt >= importantHardLimitMs(savedLockTimes().importantMs)) this.lockImportant(true);
     else this.importantLock?.check();
   }
 
   private startImportantTimer(): void {
+    this.importantOpenedAt = Date.now();
+    this.armImportantTimers();
+  }
+
+  /** (Re)starts Important's idle timer and hard limit from this device's chosen time, keeping when it was opened. */
+  private armImportantTimers(): void {
     this.importantLock?.stop();
     if (this.importantMax) clearTimeout(this.importantMax);
+    const { importantMs } = savedLockTimes();
     // Hard limit: Important locks again a few minutes after unlocking, however busy he is.
-    this.importantOpenedAt = Date.now();
-    this.importantMax = setTimeout(() => this.lockImportant(true), IMPORTANT_MAX_OPEN_MS);
+    const left = importantHardLimitMs(importantMs) - (Date.now() - this.importantOpenedAt);
+    this.importantMax = setTimeout(() => this.lockImportant(true), Math.max(0, left));
     this.importantLock = new AutoLock({
-      timeoutMs: IMPORTANT_LOCK_MS,
+      timeoutMs: importantMs,
       checkEveryMs: 2_000,
       onLock: () => this.lockImportant(true),
     });
     this.importantLock.start();
+  }
+
+  /** Starts the everyday auto-lock with this device's chosen time. */
+  private armEverydayLock(): void {
+    this.autolock?.stop();
+    this.autolock = new AutoLock({
+      timeoutMs: savedLockTimes().everydayMs,
+      onLock: () => this.lock('Locked because nobody was using it.'),
+    });
+    this.autolock.start();
   }
 
   lock(message?: string): void {
@@ -374,11 +418,7 @@ export class App {
 
   private startSession(session: VaultSession, first: Screen = { name: 'list' }): void {
     this.session = session;
-    this.autolock = new AutoLock({
-      timeoutMs: EVERYDAY_LOCK_MS,
-      onLock: () => this.lock('Locked after a few minutes of no use.'),
-    });
-    this.autolock.start();
+    this.armEverydayLock();
     this.go(first);
     this.sync.attach(session);
   }
@@ -872,7 +912,7 @@ export class App {
       ? h(
           'div',
           { class: 'important-bar open' },
-          h('span', {}, '★ Important is open. It locks after a minute of no use.'),
+          h('span', {}, `★ Important is open. It locks after ${choiceLabel(IMPORTANT_CHOICES, savedLockTimes().importantMs)} of no use.`),
           h('button', { type: 'button', class: 'link', onclick: () => this.lockImportant(true) }, 'Lock now'),
         )
       : h(
@@ -1325,6 +1365,8 @@ export class App {
         h('h3', {}, 'Look'),
         h('p', { class: 'muted' }, 'Each look has its own colours and lettering. This device remembers your choice.'),
         this.renderThemePicker(),
+        h('h3', {}, 'Auto-lock on this device'),
+        this.renderLockTimeSetting(),
         h('h3', {}, 'Face ID / Touch ID'),
         this.renderBiometricSetting(),
         h('h3', {}, 'Categories'),
@@ -1350,6 +1392,35 @@ export class App {
     );
   }
 
+  /** Settings: how long this device waits before locking by itself. Each device keeps its own times. */
+  private renderLockTimeSetting(): HTMLElement {
+    const times = savedLockTimes();
+    const select = (id: string, choices: readonly LockChoice[], value: number, onchange: (ms: number) => void) => {
+      const el = h('select', { id }, ...choices.map((c) => h('option', { value: String(c.ms), selected: c.ms === value }, c.label)));
+      el.addEventListener('change', () => onchange(Number(el.value)));
+      return el;
+    };
+    const everyday = select('lock-everyday', EVERYDAY_CHOICES, times.everydayMs, (ms) => {
+      saveLockTimes({ ...savedLockTimes(), everydayMs: ms });
+      this.armEverydayLock();
+      this.toast(`This device now locks after ${everyday.selectedOptions[0]?.textContent ?? ''} of no use.`);
+    });
+    const important = select('lock-important', IMPORTANT_CHOICES, times.importantMs, (ms) => {
+      saveLockTimes({ ...savedLockTimes(), importantMs: ms });
+      if (this.session?.isUnlocked('important')) this.armImportantTimers();
+      this.toast(`Important entries now lock after ${important.selectedOptions[0]?.textContent ?? ''} of no use.`);
+    });
+    return h(
+      'div',
+      { class: 'lock-setting' },
+      h('p', { class: 'muted' }, 'How long this device waits, with nobody using it, before it locks by itself. Each of your devices keeps its own times. Closing the app always locks it.'),
+      h('label', { for: 'lock-everyday' }, 'Everyday passwords'),
+      everyday,
+      h('label', { for: 'lock-important' }, 'Important entries (bank, email…)'),
+      important,
+    );
+  }
+
   private async biometricRecord() {
     return parseBiometricRecord(await this.deps.store.get(BIOMETRIC_KEY));
   }
@@ -1362,7 +1433,13 @@ export class App {
       clear(box);
       if (record) {
         box.append(
-          h('p', { class: 'muted' }, '✓ On for this device. A glance opens your everyday passwords. Bank, email and other Important entries still need your master password.'),
+          h(
+            'p',
+            { class: 'muted' },
+            opensImportant(record)
+              ? '✓ On for this device. A glance or touch opens your passwords. Bank, email and other Important entries ask for a fresh glance or touch each time.'
+              : '✓ On for this device, for everyday passwords. To open Important entries with it too, switch it off and on again.',
+          ),
           h(
             'button',
             {
@@ -1380,7 +1457,7 @@ export class App {
         box.append(h('p', { class: 'muted' }, 'This device or browser can’t use Face ID or Touch ID for the vault. Your master password works as usual.'));
       } else {
         box.append(
-          h('p', { class: 'muted' }, 'Open your everyday passwords with a glance or a touch instead of typing. Bank, email and other Important entries will still ask for your master password.'),
+          h('p', { class: 'muted' }, 'Open your passwords with a glance or a touch instead of typing. Bank, email and other Important entries ask for a fresh glance or touch each time. Your master password always works too.'),
           h('button', { type: 'button', class: 'primary', onclick: () => void this.turnOnBiometric().then(fill) }, 'Switch on'),
         );
       }
@@ -1421,9 +1498,9 @@ export class App {
           ok.textContent = 'Checking…';
           error.textContent = '';
           try {
-            const { key, file } = await session.everydayKeyForBiometric(pw.value);
+            const { key, importantKey, file } = await session.everydayKeyForBiometric(pw.value);
             pw.value = '';
-            askFace(key, file);
+            askFace(key, importantKey, file);
           } catch (err) {
             error.textContent = friendlyError(err);
             ok.disabled = false;
@@ -1433,7 +1510,7 @@ export class App {
         };
         pw.focus();
       };
-      const askFace = (key: CryptoKey, file: { vaultId: Uint8Array<ArrayBuffer>; lockVersion: number }) => {
+      const askFace = (key: CryptoKey, importantKey: CryptoKey, file: { vaultId: Uint8Array<ArrayBuffer>; lockVersion: number }) => {
         clear(step);
         error.textContent = '';
         const salt = newPrfSalt();
@@ -1463,7 +1540,7 @@ export class App {
               go.disabled = false;
               return;
             }
-            const record = await sealEverydayKey(prf, key, file, credentialId, salt);
+            const record = await sealEverydayKey(prf, key, file, credentialId, salt, importantKey);
             await this.deps.store.set(BIOMETRIC_KEY, JSON.stringify(record));
             this.toast('Face ID / Touch ID is on for this device.');
             close();
