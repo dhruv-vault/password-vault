@@ -372,6 +372,9 @@ form > button.primary { width: 100%; margin-top: 14px; min-height: 52px; }
 .bar .icon { font-size: 1.45rem; padding: 4px 10px; min-width: 44px; min-height: 44px; font-weight: 400; display: inline-flex; align-items: center; justify-content: center; }
 .bar .lock { margin-left: 4px; padding: 4px 13px 4px 11px; min-height: 36px; border-radius: 999px; font-weight: 600; font-size: 0.95rem; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; }
 .ico { display: block; flex: none; }
+/* The pill stays 36 px to look neat, but the place you can tap reaches 44 px, as Apple suggests. */
+.bar .lock { position: relative; }
+.bar .lock::after { content: ""; position: absolute; left: 0; right: 0; top: -4px; bottom: -4px; }
 .bar .lock .ico { font-size: 1.15rem; }
 .spacer { flex: 1; }
 .toolbar { display: flex; gap: 8px; margin: 4px 0 14px; }
