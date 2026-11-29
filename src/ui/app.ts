@@ -29,11 +29,9 @@ import { VaultSession } from '../session';
 import {
   APP_NAME,
   CLIPBOARD_CLEAR_MS,
-  EVERYDAY_LOCK_MS,
-  IMPORTANT_LOCK_MS,
-  IMPORTANT_MAX_OPEN_MS,
   MIN_MASTER_LENGTH,
 } from '../settings';
+import { EVERYDAY_CHOICES, IMPORTANT_CHOICES, choiceLabel, importantHardLimitMs, saveLockTimes, savedLockTimes, type LockChoice } from '../lock-times';
 import type { VaultStore } from '../storage/local-store';
 import { GOOGLE_CLIENT_ID } from '../config';
 import { SyncController, type SyncStatus } from '../sync/controller';
@@ -329,22 +327,39 @@ export class App {
    */
   private checkImportantOnReturn(): void {
     if (!this.session?.isUnlocked('important')) return;
-    if (Date.now() - this.importantOpenedAt >= IMPORTANT_MAX_OPEN_MS) this.lockImportant(true);
+    if (Date.now() - this.importantOpenedAt >= importantHardLimitMs(savedLockTimes().importantMs)) this.lockImportant(true);
     else this.importantLock?.check();
   }
 
   private startImportantTimer(): void {
+    this.importantOpenedAt = Date.now();
+    this.armImportantTimers();
+  }
+
+  /** (Re)starts Important's idle timer and hard limit from this device's chosen time, keeping when it was opened. */
+  private armImportantTimers(): void {
     this.importantLock?.stop();
     if (this.importantMax) clearTimeout(this.importantMax);
+    const { importantMs } = savedLockTimes();
     // Hard limit: Important locks again a few minutes after unlocking, however busy he is.
-    this.importantOpenedAt = Date.now();
-    this.importantMax = setTimeout(() => this.lockImportant(true), IMPORTANT_MAX_OPEN_MS);
+    const left = importantHardLimitMs(importantMs) - (Date.now() - this.importantOpenedAt);
+    this.importantMax = setTimeout(() => this.lockImportant(true), Math.max(0, left));
     this.importantLock = new AutoLock({
-      timeoutMs: IMPORTANT_LOCK_MS,
+      timeoutMs: importantMs,
       checkEveryMs: 2_000,
       onLock: () => this.lockImportant(true),
     });
     this.importantLock.start();
+  }
+
+  /** Starts the everyday auto-lock with this device's chosen time. */
+  private armEverydayLock(): void {
+    this.autolock?.stop();
+    this.autolock = new AutoLock({
+      timeoutMs: savedLockTimes().everydayMs,
+      onLock: () => this.lock('Locked because nobody was using it.'),
+    });
+    this.autolock.start();
   }
 
   lock(message?: string): void {
@@ -374,11 +389,7 @@ export class App {
 
   private startSession(session: VaultSession, first: Screen = { name: 'list' }): void {
     this.session = session;
-    this.autolock = new AutoLock({
-      timeoutMs: EVERYDAY_LOCK_MS,
-      onLock: () => this.lock('Locked after a few minutes of no use.'),
-    });
-    this.autolock.start();
+    this.armEverydayLock();
     this.go(first);
     this.sync.attach(session);
   }
@@ -872,7 +883,7 @@ export class App {
       ? h(
           'div',
           { class: 'important-bar open' },
-          h('span', {}, '★ Important is open. It locks after a minute of no use.'),
+          h('span', {}, `★ Important is open. It locks after ${choiceLabel(IMPORTANT_CHOICES, savedLockTimes().importantMs)} of no use.`),
           h('button', { type: 'button', class: 'link', onclick: () => this.lockImportant(true) }, 'Lock now'),
         )
       : h(
@@ -1325,6 +1336,8 @@ export class App {
         h('h3', {}, 'Look'),
         h('p', { class: 'muted' }, 'Each look has its own colours and lettering. This device remembers your choice.'),
         this.renderThemePicker(),
+        h('h3', {}, 'Auto-lock on this device'),
+        this.renderLockTimeSetting(),
         h('h3', {}, 'Face ID / Touch ID'),
         this.renderBiometricSetting(),
         h('h3', {}, 'Categories'),
@@ -1347,6 +1360,35 @@ export class App {
         h('p', { class: 'muted' }, 'A page to print and keep at home, with instructions for getting back in.'),
         h('button', { type: 'button', onclick: () => this.go({ name: 'kit', afterSetup: false }) }, 'Open emergency kit'),
       ),
+    );
+  }
+
+  /** Settings: how long this device waits before locking by itself. Each device keeps its own times. */
+  private renderLockTimeSetting(): HTMLElement {
+    const times = savedLockTimes();
+    const select = (id: string, choices: readonly LockChoice[], value: number, onchange: (ms: number) => void) => {
+      const el = h('select', { id }, ...choices.map((c) => h('option', { value: String(c.ms), selected: c.ms === value }, c.label)));
+      el.addEventListener('change', () => onchange(Number(el.value)));
+      return el;
+    };
+    const everyday = select('lock-everyday', EVERYDAY_CHOICES, times.everydayMs, (ms) => {
+      saveLockTimes({ ...savedLockTimes(), everydayMs: ms });
+      this.armEverydayLock();
+      this.toast(`This device now locks after ${everyday.selectedOptions[0]?.textContent ?? ''} of no use.`);
+    });
+    const important = select('lock-important', IMPORTANT_CHOICES, times.importantMs, (ms) => {
+      saveLockTimes({ ...savedLockTimes(), importantMs: ms });
+      if (this.session?.isUnlocked('important')) this.armImportantTimers();
+      this.toast(`Important entries now lock after ${important.selectedOptions[0]?.textContent ?? ''} of no use.`);
+    });
+    return h(
+      'div',
+      { class: 'lock-setting' },
+      h('p', { class: 'muted' }, 'How long this device waits, with nobody using it, before it locks by itself. Each of your devices keeps its own times. Closing the app always locks it.'),
+      h('label', { for: 'lock-everyday' }, 'Everyday passwords'),
+      everyday,
+      h('label', { for: 'lock-important' }, 'Important entries (bank, email…)'),
+      important,
     );
   }
 
