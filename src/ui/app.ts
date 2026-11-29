@@ -1912,6 +1912,9 @@ export class App {
                 try {
                   await this.session!.remove(entry.id);
                   this.toast('Deleted.');
+                  // Clear the search, so the list doesn't answer "Nothing called …, + Add …"
+                  // right after he deleted it on purpose.
+                  this.query = '';
                   this.go({ name: 'list' });
                 } catch (err) {
                   this.toast(friendlyError(err));

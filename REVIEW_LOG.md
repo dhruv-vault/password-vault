@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 18c78d8 (main, after PR #37 merged)
+Last reviewed commit: 18c78d8 (main, unchanged since PR #37 merged; run 6 was a deeper pass)
 Last reviewed branch: main (no open builder PRs)
 
 ## Signals
@@ -33,6 +33,19 @@ _(none yet)_
 _(none yet)_
 
 ## Runs
+
+### 2026-11-29 (run 6)
+**Reviewed:** nothing new: `main` still @ 18c78d8, no open builder PRs, no answers in NEEDS_DHRUV or IMPROVEMENTS, no comments on my PRs #29, #30, #31, #39. Per the rules, a deeper pass on the least-covered top job: **job 6, deleting safely** (only touched briefly in runs 1 and 3).
+**Tested:** `npm ci`, `npm test` (194/194), `npm run build`, `vite preview`. Headless Chromium at iPhone 13 size and 1280x800, fake data only (`Streamflix`, `jane.doe@example.com`, `Fake-Pass-123!`): item with a note and a small document, Delete, Return key on the "Are you sure?" box, Delete for real, what the list shows afterwards, whether the locked document left the device, any way back.
+**What works well:** "Are you sure?" names the item and says it can't be undone; "Keep it" is the default, so a stray Return keeps it (checked); Edit and Delete are full-size, 44 px, well apart; the locked document is removed from the device along with the item, so nothing is left behind.
+**Findings:**
+1. NEW: after deleting from a search (the usual way he'd find it), he lands back on the list with the old search still typed, so the screen says "Nothing called “Streamflix”. + Add “Streamflix”". With "Deleted." also not showing (PR #29), the moment right after a delete reads like "your password is missing, want to add it?". Small fix -> PR (clears the search after a delete).
+2. NEW: there's no way back from a delete at all: no "Recently deleted", no Undo, and the monthly Drive backups can't be opened from the app. -> issue #40 (options A/B/C, S-M).
+3. Minor, noted in #40: the "Are you sure?" box doesn't say the item's notes and documents go too.
+4. Still open, not repeated: #12, #13 (+ Q1), #16, #32, #33, #38; my PRs #29, #30, #31, #39 waiting.
+**Actions:** issue #40; small-fix PR (stacked on PR #39, see Decisions); before/after screenshots in the project's review folder.
+**Decisions:** This session may only push to its own branch (`claude/project-thread-9imvpd`), so the fix and this log went up together as one PR. I built it on top of PR #39's branch so the log carries on from run 5 without a clash; it targets that branch and moves to `main` once #39 is merged. Undo / recently deleted is a flow change touching vault and sync code (off-limits), so issue only.
+**Proposals:** none new; #1 still open.
 
 ### 2026-11-29 (run 5)
 **Reviewed:** `main` @ 18c78d8. Merged since run 4: PRs #34-#37 (his own categories and item types; master password boxes no longer offered to the Keychain; auto-lock time per device; Face ID can open Important with a fresh touch; line-icon star, category on every row, order pills). No open builder PRs. No answers in NEEDS_DHRUV or IMPROVEMENTS; my PRs #29, #30, #31 still waiting.
