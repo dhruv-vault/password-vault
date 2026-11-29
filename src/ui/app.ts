@@ -1943,20 +1943,25 @@ export class App {
     const rows: Array<{ field: Field; label: HTMLInputElement; type: HTMLSelectElement; value: HTMLInputElement }> = [];
     const list = h('div', { class: 'field-rows' });
     const typeNames: Record<FieldType, string> = { text: 'Text', hidden: 'Hidden', link: 'Link', date: 'Date' };
-    const styleValue = (input: HTMLInputElement, type: FieldType) => {
+    const styleValue = (input: HTMLInputElement, type: FieldType, name: string) => {
       input.type = type === 'date' ? 'date' : 'text';
       input.classList.toggle('masked', type === 'hidden');
       input.inputMode = type === 'link' ? 'url' : 'text';
-      input.placeholder = type === 'link' ? 'example.com/…' : type === 'hidden' ? 'Hidden like a password' : '';
+      // Say plainly that this lower box is where the value goes, so it isn't typed into the name box above.
+      const what = name.trim() ? `the ${name.trim().toLowerCase()}` : 'it';
+      input.placeholder = type === 'link' ? 'example.com/…' : type === 'hidden' ? `Type ${what} here (kept hidden)` : `Type ${what} here`;
     };
     const addRow = (f: Field, focus = false) => {
       const label = h('input', { type: 'text', value: f.label, placeholder: 'Name, e.g. Application link', 'aria-label': 'Box name', ...NO_SAVE, class: 'field-label' });
       const type = h('select', { 'aria-label': 'Kind of box', class: 'field-type' });
       for (const t of Object.keys(typeNames) as FieldType[]) type.append(h('option', { value: t, selected: t === f.type }, typeNames[t]));
       const value = h('input', { type: 'text', value: f.value, 'aria-label': f.label || 'Value', ...NO_SAVE, autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', class: 'field-value' });
-      styleValue(value, f.type);
-      type.addEventListener('change', () => styleValue(value, type.value as FieldType));
-      label.addEventListener('input', () => value.setAttribute('aria-label', label.value || 'Value'));
+      styleValue(value, f.type, f.label);
+      type.addEventListener('change', () => styleValue(value, type.value as FieldType, label.value));
+      label.addEventListener('input', () => {
+        value.setAttribute('aria-label', label.value || 'Value');
+        styleValue(value, type.value as FieldType, label.value);
+      });
       const entry = { field: f, label, type, value };
       const remove = h('button', { type: 'button', class: 'ghost remove-field', 'aria-label': 'Remove this box', title: 'Remove this box' }, '×');
       const rowEl = h('div', { class: 'field-row' }, h('div', { class: 'field-row-top' }, label, type, remove), value);
