@@ -309,10 +309,8 @@ input[type='search'] {
 }
 input[type='search']::-webkit-search-cancel-button { -webkit-appearance: none; }
 
-/* A password box with a Show/Hide button inside it on the right. */
+/* A master password box (no Show button: the master password is never shown). */
 .pw-box { position: relative; }
-.pw-box input { padding-right: 76px; }
-.pw-box .reveal { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); min-height: 42px; padding: 4px 12px; background: transparent; color: var(--accent); font-weight: 500; font-size: 0.95rem; }
 
 /* ---------------------------------------------------------------- buttons */
 

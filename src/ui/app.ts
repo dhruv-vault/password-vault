@@ -86,7 +86,8 @@ export interface AppDeps {
 const CAN_MASK = typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && CSS.supports('-webkit-text-security', 'disc');
 const SECRET = {
   type: CAN_MASK ? 'text' : 'password',
-  class: 'masked secret',
+  // Not 'secret': that class is the tap-to-show password button and strips a box's padding and height.
+  class: 'masked',
   autocapitalize: 'off',
   autocorrect: 'off',
   spellcheck: 'false',
