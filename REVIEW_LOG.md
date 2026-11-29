@@ -45,7 +45,7 @@ _(none yet)_
 2. NEW: on a new device with no internet, "Get my vault from Google Drive" (and the "Replace" confirm) says "Still connecting to Google. Try again in a moment." It will never connect. Same PR: now says "No internet right now. Connect to Wi-Fi or mobile data, then try again."
 3. Watching: when the internet comes back he still has to tap "Connect Google Drive" once to send offline changes up (browsers only allow the Google window during a tap). Not a bug, and changes are kept on the device meanwhile; worth checking on his phone.
 4. Still open, not repeated: #12, #13 (+ Q1), #16, #32, #33, #38, #40. "Saved." again didn't show after an offline save (PR #29 fixes it).
-**Actions:** small-fix PR on this session's branch, stacked on PR #41 (same reason as run 6); before/after pictures in the project's review folder (`2026-11-29-offline-status-before-after.png`, `2026-11-29-offline-new-device-before-after.png`).
+**Actions:** small-fix PR #42 (assigned to Dhruv), stacked on PR #41 (same reason as run 6); before/after pictures in the project's review folder (`2026-11-29-offline-status-before-after.png`, `2026-11-29-offline-new-device-before-after.png`).
 **Decisions:** The change is wording on the screen only (`src/ui/app.ts`); sync code (off-limits) is untouched. I hid the Connect button only while there's no internet, since it can't work then. My open PRs are now a chain (#39 -> #41 -> this one), so they should be merged in that order.
 **Proposals:** none new; #1 still open.
 
