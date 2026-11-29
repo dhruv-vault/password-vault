@@ -24,6 +24,8 @@ describe('no box the browser would offer to save', () => {
     const app = sources.find(([f]) => f.endsWith('/app.ts'))![1];
     expect(app).toMatch(/type: CAN_MASK \? 'text' : 'password'/);
     expect(app).not.toMatch(/revealToggle/);
+    // The .secret class (the tap-to-show button) strips padding and height, so secret boxes must not carry it.
+    expect(app).toMatch(/class: 'masked',/);
     // The dots themselves (input.masked in style.css) are checked in the browser click-through (tests/e2e/app-flow.mjs).
   });
 });
