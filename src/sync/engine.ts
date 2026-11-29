@@ -19,6 +19,8 @@ import { KDF_LIMITS } from '../crypto/kdf';
 import type { KdfLimits } from '../crypto/vault-file';
 import type { VaultSession } from '../session';
 import type { VaultStore } from '../storage/local-store';
+import { ATTACHMENT_STATE_KEY, loadAttachmentState } from '../storage/attachments';
+import { BIOMETRIC_KEY } from '../crypto/biometric';
 import { BACKUP_PREFIX, type DriveApi, type DriveFileMeta } from './drive';
 import { mergeEntries } from './merge';
 
@@ -78,7 +80,7 @@ export async function markUnsent(store: VaultStore, tiers: Tier[]): Promise<void
 export class DifferentVaultError extends Error {
   constructor() {
     super(
-      'The vault in your Google Drive is a different one from the vault on this device, so they can’t be combined. Nothing was changed.',
+      'The vault in your Google Drive is a different one from the vault on this device, so they can’t be combined. Nothing was changed. To use the Drive one here, lock the app and tap “Use the vault in Google Drive instead”.',
     );
     this.name = 'DifferentVaultError';
   }
@@ -229,6 +231,37 @@ export async function downloadVaultToDevice(
   if (!meta) return false;
   const text = await drive.download(meta.id);
   parseVault(text, limits); // refuse anything that isn't a valid vault
+  await store.set(vaultKey, text);
+  await saveSyncState(store, {
+    fileId: meta.id,
+    lastRevision: meta.headRevisionId,
+    unsent: { everyday: false, important: false },
+    behind: { everyday: false, important: false },
+    lastSyncedAt: Date.now(),
+  });
+  return true;
+}
+
+/**
+ * A device that started its own vault before Drive was connected: swap it for
+ * the one in Drive. Drive's copy is downloaded and checked first; only then is
+ * this device's vault, its locked documents, its Face ID record and its sync
+ * state removed. Returns false (changing nothing) if Drive has no vault.
+ */
+export async function replaceWithDriveVault(
+  drive: DriveApi,
+  store: VaultStore,
+  vaultKey: string,
+  limits: KdfLimits = KDF_LIMITS,
+): Promise<boolean> {
+  const meta = await drive.findVault();
+  if (!meta) return false;
+  const text = await drive.download(meta.id);
+  parseVault(text, limits); // refuse anything that isn't a valid vault, before touching ours
+  const docs = await loadAttachmentState(store);
+  for (const id of docs.local) await store.delete(`att:${id}`);
+  await store.delete(ATTACHMENT_STATE_KEY);
+  await store.delete(BIOMETRIC_KEY);
   await store.set(vaultKey, text);
   await saveSyncState(store, {
     fileId: meta.id,

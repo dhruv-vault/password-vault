@@ -29,7 +29,7 @@ await page.waitForSelector('input[type=search]');
 console.log('important bar on empty vault (should be none):', await page.$('.important-bar'));
 console.log('empty:', await page.textContent('.entries'));
 for (const [name, user, pw, tier] of [['Streamflix','pat@example.com','Fake-Stream-Pass-111','everyday'],['Prairie Bank','pat.k','Fake-Bank-Pass-999','important']]) {
-  await page.click('.toolbar .add');
+  await page.click('.toolbar .add'); await page.click('.kind-login');
   await page.fill('#f-name', name); await page.fill('#f-website', name.toLowerCase().replace(' ','')+'.example');
   await page.fill('#f-username', user); await page.fill('#f-password', pw);
   await page.selectOption('#f-tier', tier);
@@ -102,7 +102,7 @@ await page.fill('#pw', M); t = Date.now(); await page.click('button[type=submit]
 await page.waitForSelector('input[type=search]');
 console.log('unlock ms', Date.now() - t, 'list:', (await page.$$eval('.entry .name', (n) => n.map((x) => x.textContent))));
 // Unlocking opens Important too (he just typed the password); it then locks on its own short timer.
-await page.click('.toolbar .add'); await page.fill('#f-name', 'Prairie Bank'); await page.fill('#f-password', 'Fake-Bank-2');
+await page.click('.toolbar .add'); await page.click('.kind-login'); await page.fill('#f-name', 'Prairie Bank'); await page.fill('#f-password', 'Fake-Bank-2');
 await page.selectOption('#f-tier', 'important'); await page.click('button:has-text("Save")');
 await page.waitForSelector('h2:has-text("Prairie Bank")'); await page.click('.bar .back');
 console.log('important open after unlock:', await page.textContent('.important-bar'));

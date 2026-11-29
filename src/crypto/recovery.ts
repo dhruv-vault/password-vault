@@ -18,8 +18,12 @@
 // strong as the hardest-to-guess 8 answers, and answers about someone's life
 // can often be guessed or looked up. The questions themselves are stored in the
 // plain part of the file so they can be shown before unlocking.
+//
+// The answers are also kept sealed with the Important key (his choice, so that
+// changing one question doesn't mean retyping all ten). That adds nothing for
+// someone without the key: anyone who can open Important already sees everything.
 
-import { type Sealed, generateWrappingKey, randomBytes, unwrapTierKey, unwrapWrappingKey, wrapTierKey } from './aead';
+import { type Sealed, generateWrappingKey, open, randomBytes, seal, unwrapTierKey, unwrapWrappingKey, wrapTierKey } from './aead';
 import { utf8 } from './encoding';
 import { TamperedVaultError, VaultFormatError, WrongAnswersError } from './errors';
 import { KDF_LIMITS, type KdfParams, SALT_BYTES, deriveMasterKey } from './kdf';
@@ -79,6 +83,10 @@ function comboAad(file: IdHeader, r: Pick<RecoveryBlock, 'kdf' | 'salt' | 'quest
   return utf8(`${recoveryAadPrefix(file, r)}|combo:${comboLabel(combo)}`);
 }
 
+function answersAad(file: IdHeader, r: Pick<RecoveryBlock, 'kdf' | 'salt' | 'questions' | 'need'>) {
+  return utf8(`${recoveryAadPrefix(file, r)}|answers`);
+}
+
 function tierAad(file: IdHeader, r: Pick<RecoveryBlock, 'kdf' | 'salt' | 'questions' | 'need'>, tier: Tier) {
   return utf8(`${recoveryAadPrefix(file, r)}|rkey:${tier}`);
 }
@@ -88,7 +96,9 @@ export type Progress = (done: number, total: number) => void;
 /** Lets the screen redraw (progress) between the slow key runs. */
 const breather = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 
-function checkQuestions(questions: string[], answers: string[]): { questions: string[]; normalized: string[] } {
+const sameQuestion = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
+
+function checkQuestions(questions: string[], answers: Array<string | null>): string[] {
   if (questions.length !== QUESTION_COUNT || answers.length !== QUESTION_COUNT) {
     throw new Error(`Please fill in all ${QUESTION_COUNT} questions and answers.`);
   }
@@ -96,13 +106,30 @@ function checkQuestions(questions: string[], answers: string[]): { questions: st
   if (qs.some((q) => q.length === 0)) throw new Error('Every question needs some words in it.');
   if (qs.some((q) => q.length > RECOVERY_LIMITS.maxQuestionLength)) throw new Error('One of the questions is too long.');
   if (new Set(qs.map((q) => q.toLowerCase())).size !== qs.length) throw new Error('Two of the questions are the same. Please make each one different.');
-  const normalized = answers.map(normalizeAnswer);
-  if (normalized.some((a) => a.length === 0)) throw new Error('Please answer every question.');
-  return { questions: qs, normalized };
+  return qs;
+}
+
+/** The saved answers, or null if this vault has none saved (set up before they were kept). */
+async function savedAnswers(file: VaultFile, importantKey: CryptoKey): Promise<string[] | null> {
+  const r = file.recovery;
+  if (!r?.answers) return null;
+  const text = new TextDecoder().decode(await open(importantKey, r.answers, answersAad(file, r)));
+  const list = JSON.parse(text) as unknown;
+  if (!Array.isArray(list) || list.length !== r.questions.length || !list.every((a) => typeof a === 'string' && a)) {
+    throw new TamperedVaultError();
+  }
+  return list as string[];
+}
+
+/** True if a question can be changed by typing just its new answer. */
+export function canKeepAnswers(file: VaultFile): boolean {
+  return Boolean(file.recovery?.answers);
 }
 
 /**
  * Sets up (or replaces) the recovery questions. Needs the master password.
+ * An answer left as null (or blank) keeps the saved answer to that question, as
+ * long as the question itself is unchanged. A changed question needs a new answer.
  * Runs Argon2id 45 times, so it takes a while: progress is reported as it goes.
  * Returns the new file (with a new lock version so other devices pick it up).
  */
@@ -110,11 +137,24 @@ export async function setRecoveryQuestions(
   file: VaultFile,
   masterPassword: string,
   questions: string[],
-  answers: string[],
+  answers: Array<string | null>,
   options: { kdf?: KdfParams; limits?: KdfLimits; onProgress?: Progress; now?: number } = {},
 ): Promise<VaultFile> {
-  const { questions: qs, normalized } = checkQuestions(questions, answers);
+  const qs = checkQuestions(questions, answers);
   const tierKeys = await unwrapForRelock(file, masterPassword);
+  const typed = answers.map((a) => (a === null ? '' : normalizeAnswer(a)));
+  let old: string[] | null = null;
+  if (typed.some((a) => a.length === 0)) {
+    old = file.recovery ? await savedAnswers(file, tierKeys.important) : null;
+    if (!old) throw new Error('Please answer every question.');
+  }
+  const normalized = typed.map((a, i) => {
+    if (a) return a;
+    if (!sameQuestion(qs[i], file.recovery!.questions[i])) {
+      throw new Error(`You changed question ${i + 1}, so it needs a new answer.`);
+    }
+    return old![i];
+  });
   const header = {
     kdf: checkKdf(options.kdf ?? file.kdf, options.limits ?? KDF_LIMITS),
     salt: randomBytes(SALT_BYTES),
@@ -135,8 +175,9 @@ export async function setRecoveryQuestions(
   }
   // A new lock version (so other devices pick the questions up) means the master
   // password's sealed keys are made again too, with the same password.
+  const answersSealed = await seal(tierKeys.important, utf8(JSON.stringify(normalized)), answersAad(file, header));
   const relocked = await relockWithPassword(file, tierKeys, masterPassword, file.kdf, options.limits ?? KDF_LIMITS, options.now);
-  return { ...relocked.file, recovery: { ...header, combos, keys } };
+  return { ...relocked.file, recovery: { ...header, combos, keys, answers: answersSealed } };
 }
 
 /** Removes the recovery questions. Needs the master password. */

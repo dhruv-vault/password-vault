@@ -58,6 +58,11 @@ export interface RecoveryBlock {
   combos: Sealed[];
   /** The tier keys, sealed with the recovery key. */
   keys: Record<Tier, Sealed>;
+  /**
+   * The (normalised) answers, sealed with the Important key, so one question can be
+   * changed later without retyping the rest. Older files don't have it.
+   */
+  answers?: Sealed;
 }
 
 export interface VaultFile {
@@ -326,7 +331,8 @@ function sameLock(a: VaultFile, b: VaultFile): boolean {
     JSON.stringify(ra.questions) === JSON.stringify(rb.questions) &&
     ra.combos.length === rb.combos.length &&
     ra.combos.every((c, i) => eqSealed(c, rb.combos[i])) &&
-    TIERS.every((t) => eqSealed(ra.keys[t], rb.keys[t]))
+    TIERS.every((t) => eqSealed(ra.keys[t], rb.keys[t])) &&
+    (ra.answers && rb.answers ? eqSealed(ra.answers, rb.answers) : ra.answers === rb.answers)
   );
 }
 
@@ -386,6 +392,7 @@ export function serializeVault(file: VaultFile): string {
           need: r.need,
           combos: r.combos.map(sealedToJson),
           keys: tierMapToJson(r.keys),
+          ...(r.answers ? { answers: sealedToJson(r.answers) } : {}),
         }
       : null,
     sections: tierMapToJson(file.sections),
@@ -435,6 +442,7 @@ function recoveryFromJson(value: unknown, limits: KdfLimits): RecoveryBlock | nu
     need: RECOVERY_LIMITS.need,
     combos: combos.map((c, i) => sealedFromJson(c, `recovery piece ${i + 1}`)),
     keys: tierMapFromJson(v.keys, 'recovery key'),
+    ...(v.answers === undefined ? {} : { answers: sealedFromJson(v.answers, 'saved recovery answers') }),
   };
 }
 

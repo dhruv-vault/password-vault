@@ -12,6 +12,11 @@ self.addEventListener('install', (event) => {
   );
 });
 
+// The page asks for this only while the vault is locked, so switching never interrupts him.
+self.addEventListener('message', (event) => {
+  if (event.data === 'skip-waiting') self.skipWaiting();
+});
+
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>

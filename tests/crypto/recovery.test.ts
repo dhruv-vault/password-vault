@@ -6,6 +6,7 @@ import {
   QUESTION_COUNT,
   SUGGESTED_QUESTIONS,
   combinations,
+  canKeepAnswers,
   normalizeAnswer,
   removeRecoveryQuestions,
   setRecoveryQuestions,
@@ -170,6 +171,72 @@ describe('setting up the questions', () => {
     await expect(unlock(removed, MASTER)).resolves.toBeDefined();
     expect(removed.recovery).toBeNull();
     await expect(unlockWithAnswers(removed, ANSWERS)).rejects.toBeInstanceOf(VaultFormatError);
+  });
+});
+
+describe('changing one question without retyping the rest', () => {
+  const NEW_Q = 'What was the name of your first fishing boat?';
+  const keepAllBut = (i: number, answer: string | null) => ANSWERS.map((_, j) => (j === i ? answer : null));
+
+  it('keeps the other answers: only the changed question needs typing', async () => {
+    const file = await vaultWithQuestions();
+    expect(canKeepAnswers(file)).toBe(true);
+    const qs = QUESTIONS.map((q, i) => (i === 4 ? NEW_Q : q));
+    const changed = roundTrip(await setRecoveryQuestions(file, MASTER, qs, keepAllBut(4, 'Lazy Susan'), OPTS));
+    const newAnswers = ANSWERS.map((a, i) => (i === 4 ? 'Lazy Susan' : a));
+    await expect(unlockWithAnswers(changed, newAnswers)).resolves.toBeDefined();
+    // The old answer to question 5 no longer counts: with two others wrong, it fails.
+    const oldFifth = ANSWERS.map((a, i) => (i === 0 || i === 1 ? 'no idea' : a));
+    await expect(unlockWithAnswers(changed, oldFifth)).rejects.toBeInstanceOf(WrongAnswersError);
+    expect(changed.recovery?.questions[4]).toBe(NEW_Q);
+  });
+
+  it('a changed question with no new answer is refused', async () => {
+    const file = await vaultWithQuestions();
+    const qs = QUESTIONS.map((q, i) => (i === 2 ? NEW_Q : q));
+    await expect(setRecoveryQuestions(file, MASTER, qs, keepAllBut(2, null), OPTS)).rejects.toThrow(/question 3/);
+    await expect(setRecoveryQuestions(file, MASTER, qs, keepAllBut(2, '  '), OPTS)).rejects.toThrow(/question 3/);
+  });
+
+  it('can change just an answer, keeping the question', async () => {
+    const file = await vaultWithQuestions();
+    const changed = await setRecoveryQuestions(file, MASTER, QUESTIONS, keepAllBut(0, 'Rufus'), OPTS);
+    await expect(unlockWithAnswers(changed, ANSWERS.map((a, i) => (i === 0 ? 'rufus' : a)))).resolves.toBeDefined();
+  });
+
+  it('still needs the master password to read the saved answers', async () => {
+    const file = await vaultWithQuestions();
+    await expect(setRecoveryQuestions(file, 'wrong', QUESTIONS, keepAllBut(0, 'Rufus'), OPTS)).rejects.toBeInstanceOf(WrongPasswordError);
+  });
+
+  it('keeps working after the master password changes', async () => {
+    const file = await vaultWithQuestions();
+    const NEW_PW = 'Barn-Pickup-Maple-Fence-42';
+    const moved = roundTrip((await changeMasterPassword(file, MASTER, NEW_PW, TEST_ONLY_KDF, TEST_LIMITS)).file);
+    const changed = await setRecoveryQuestions(moved, NEW_PW, QUESTIONS, keepAllBut(9, 'Clear Lake'), OPTS);
+    await expect(unlockWithAnswers(changed, ANSWERS.map((a, i) => (i === 9 ? 'Clear Lake' : a)))).resolves.toBeDefined();
+  });
+
+  it('older vaults without saved answers still need all ten', async () => {
+    const file = await vaultWithQuestions();
+    const older: VaultFile = { ...file, recovery: { ...file.recovery!, answers: undefined } };
+    const reread = roundTrip(older);
+    expect(canKeepAnswers(reread)).toBe(false);
+    await expect(setRecoveryQuestions(reread, MASTER, QUESTIONS, keepAllBut(0, 'Rufus'), OPTS)).rejects.toThrow(/answer every/);
+    const fresh = await setRecoveryQuestions(reread, MASTER, QUESTIONS, ANSWERS, OPTS);
+    expect(canKeepAnswers(fresh)).toBe(true);
+  });
+
+  it('tampered saved answers are caught, not used', async () => {
+    const file = await vaultWithQuestions();
+    const data = file.recovery!.answers!.data.slice();
+    data[0] ^= 1;
+    const bad: VaultFile = { ...file, recovery: { ...file.recovery!, answers: { ...file.recovery!.answers!, data } } };
+    await expect(setRecoveryQuestions(bad, MASTER, QUESTIONS, keepAllBut(0, 'Rufus'), OPTS)).rejects.toBeInstanceOf(TamperedVaultError);
+    // Saved answers from another vault don't fit either.
+    const other = await vaultWithQuestions();
+    const swapped: VaultFile = { ...file, recovery: { ...file.recovery!, answers: other.recovery!.answers } };
+    await expect(setRecoveryQuestions(swapped, MASTER, QUESTIONS, keepAllBut(0, 'Rufus'), OPTS)).rejects.toBeInstanceOf(TamperedVaultError);
   });
 });
 

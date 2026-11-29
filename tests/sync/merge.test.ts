@@ -4,7 +4,7 @@ import { mergeEntries, pickNewer } from '../../src/sync/merge';
 
 function e(id: string, updatedAt: number, over: Partial<Entry> = {}): Entry {
   return {
-    id, name: `Entry ${id}`, website: '', username: '', password: `Fake-${id}-${updatedAt}`, notes: [],
+    id, kind: 'login', fields: [], attachments: [], name: `Entry ${id}`, website: '', username: '', password: `Fake-${id}-${updatedAt}`, notes: [],
     category: '', tier: 'everyday', createdAt: 1, updatedAt, ...over,
   };
 }

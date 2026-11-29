@@ -7,8 +7,11 @@ import {
   downloadVaultToDevice,
   loadSyncState,
   markUnsent,
+  replaceWithDriveVault,
   syncOnce,
 } from '../../src/sync/engine';
+import { ATTACHMENT_STATE_KEY, keepLockedFile } from '../../src/storage/attachments';
+import { BIOMETRIC_KEY } from '../../src/crypto/biometric';
 import { FAST, MASTER, TEST_LIMITS, fields } from '../helpers';
 import { FakeDrive } from './fake-drive';
 
@@ -339,3 +342,55 @@ describe('local file stays valid', () => {
   });
 });
 
+
+describe('a device that made its own vault before Drive was connected', () => {
+  async function setup() {
+    const { drive, mac, macStore } = await twoDevices();
+    await mac.add(fields({ name: 'From the Mac' }));
+    await sync(mac, drive, macStore);
+    // The phone started its own vault, with its own password, entry and document.
+    const phoneStore = new MemoryStore();
+    const own = await VaultSession.create('a different phone password', phoneStore, FAST);
+    await own.add(fields({ name: 'Only on the phone' }));
+    own.lock();
+    await keepLockedFile(phoneStore, 'doc1', 'locked-bytes', true);
+    await phoneStore.set(BIOMETRIC_KEY, '{"credentialId":"x"}');
+    return { drive, phoneStore };
+  }
+
+  it('can swap it for the vault in Drive, which then opens with that master password', async () => {
+    const { drive, phoneStore } = await setup();
+    expect(await replaceWithDriveVault(drive, phoneStore, VAULT_KEY, TEST_LIMITS)).toBe(true);
+    const phone = await device(phoneStore);
+    expect(names(phone)).toEqual(['From the Mac']);
+    await expect(VaultSession.open('a different phone password', phoneStore, undefined, FAST)).rejects.toThrow();
+    // The old vault's leftovers are gone, and syncing just works now.
+    expect(await phoneStore.get('att:doc1')).toBeNull();
+    expect(await phoneStore.get(ATTACHMENT_STATE_KEY)).toBeNull();
+    expect(await phoneStore.get(BIOMETRIC_KEY)).toBeNull();
+    expect((await loadSyncState(phoneStore)).fileId).toBe(drive.vault()!.id);
+    await phone.add(fields({ name: 'Added on the phone' }));
+    await expect(sync(phone, drive, phoneStore)).resolves.toBeDefined();
+  });
+
+  it('changes nothing when Drive has no vault', async () => {
+    const drive = new FakeDrive();
+    const store = new MemoryStore();
+    const own = await VaultSession.create(MASTER, store, FAST);
+    await own.add(fields({ name: 'Mine' }));
+    own.lock();
+    const before = await store.get(VAULT_KEY);
+    expect(await replaceWithDriveVault(drive, store, VAULT_KEY, TEST_LIMITS)).toBe(false);
+    expect(await store.get(VAULT_KEY)).toBe(before);
+  });
+
+  it('refuses a broken Drive copy and keeps the vault on this device', async () => {
+    const { drive, phoneStore } = await setup();
+    drive.overwrite('{"not":"a vault"}');
+    const before = await phoneStore.get(VAULT_KEY);
+    await expect(replaceWithDriveVault(drive, phoneStore, VAULT_KEY, TEST_LIMITS)).rejects.toThrow();
+    expect(await phoneStore.get(VAULT_KEY)).toBe(before);
+    expect(await phoneStore.get('att:doc1')).toBe('locked-bytes');
+    expect(await phoneStore.get(BIOMETRIC_KEY)).not.toBeNull();
+  });
+});

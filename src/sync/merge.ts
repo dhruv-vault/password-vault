@@ -5,16 +5,34 @@
 // and a newer edit beats an older deletion. Entries only one side has are kept.
 //
 // Notes inside an entry are merged one by one in the same way, so a note added
-// on the Mac and another added on the phone are both kept.
+// on the Mac and another added on the phone are both kept. Documents attached
+// to an entry are merged the same way.
 
-import type { Entry, Note } from '../model';
+import type { Attachment, Entry, Note } from '../model';
+
+function attachmentsKey(list: readonly Attachment[]): string {
+  return JSON.stringify([...list].sort(byId).map((a) => [a.id, a.updatedAt, a.deleted ? 1 : 0, a.name, a.mime, a.size, a.key, a.addedAt]));
+}
+
+function pickNewerAttachment(a: Attachment, b: Attachment): Attachment {
+  if (a.updatedAt !== b.updatedAt) return a.updatedAt > b.updatedAt ? a : b;
+  if (!!a.deleted !== !!b.deleted) return a.deleted ? a : b;
+  return attachmentsKey([a]) >= attachmentsKey([b]) ? a : b;
+}
+
+/** Every document from both versions; where both have the same one, the newer change wins. */
+export function mergeAttachments(a: readonly Attachment[], b: readonly Attachment[]): Attachment[] {
+  const byAtt = new Map<string, Attachment>();
+  for (const x of [...a, ...b]) byAtt.set(x.id, byAtt.has(x.id) ? pickNewerAttachment(byAtt.get(x.id)!, x) : x);
+  return [...byAtt.values()].sort((x, y) => x.addedAt - y.addedAt || byId(x, y));
+}
 
 function notesKey(notes: readonly Note[]): string {
   return JSON.stringify([...notes].sort(byId).map((n) => [n.id, n.updatedAt, n.deleted ? 1 : 0, n.text, n.createdAt]));
 }
 
 function fingerprint(e: Entry): string {
-  return JSON.stringify([e.updatedAt, e.deleted ? 1 : 0, e.name, e.website, e.username, e.password, notesKey(e.notes), e.category]);
+  return JSON.stringify([e.updatedAt, e.deleted ? 1 : 0, e.name, e.website, e.username, e.password, notesKey(e.notes), e.category, e.kind, e.fields, attachmentsKey(e.attachments)]);
 }
 
 function byId(x: { id: string }, y: { id: string }): number {
@@ -45,7 +63,10 @@ export function pickNewer(a: Entry, b: Entry): Entry {
   const winner = pickWinner(a, b);
   if (winner.deleted || a.deleted || b.deleted) return winner;
   const notes = mergeNotes(a.notes, b.notes);
-  return notesKey(notes) === notesKey(winner.notes) ? winner : { ...winner, notes };
+  const attachments = mergeAttachments(a.attachments, b.attachments);
+  const sameNotes = notesKey(notes) === notesKey(winner.notes);
+  const sameAtts = attachmentsKey(attachments) === attachmentsKey(winner.attachments);
+  return sameNotes && sameAtts ? winner : { ...winner, notes, attachments };
 }
 
 export interface MergeResult {
