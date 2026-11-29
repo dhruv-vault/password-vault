@@ -110,7 +110,7 @@ await page.click('.important-bar .link');
 console.log('after lock now:', (await page.$$eval('.entry .name', (n) => n.map((x) => x.textContent))), '|', await page.textContent('.important-bar'));
 await page.fill('input[type=search]', 'prairie');
 console.log('search miss while locked:', await page.textContent('.entries .empty'));
-await page.click('text=★ Look in Important too');
+await page.click('text=Look in Important too');
 await page.fill('#imp-pw', 'wrong-pass-123'); await page.click('.overlay button[type=submit]');
 await page.waitForSelector('.overlay .error:not(:empty)');
 console.log('important wrong pw:', await page.textContent('.overlay .error'));
