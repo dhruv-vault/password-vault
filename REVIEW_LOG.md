@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: bf5e807 (main, after PR #28 merged)
+Last reviewed commit: 18c78d8 (main, after PR #37 merged)
 Last reviewed branch: main (no open builder PRs)
 
 ## Signals
@@ -27,10 +27,26 @@ _(none yet)_
 
 - 2026-11-29 (run 4): new and uncovered by any journey: item kinds (Card, Software license, API key, ID document, Secure note), your own boxes ("+ Add field"), locked documents on items, "Use the vault in Google Drive instead", changing one recovery question. Real gaps found in two of them (#32, #33). Proposal #1 still waiting; if it's approved I'll suggest a third journey for item kinds and documents.
 
+- 2026-11-29 (run 5): new and uncovered by any journey: his own categories (add / rename / remove), his own item types, auto-lock time setting per device, list order pills (A–Z / By type / By category), Face ID for Important. Real gap found in categories (#38). Proposal #1 still waiting; if approved, a third journey for Settings (categories, item types, auto-lock time) is next.
+
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-11-29 (run 5)
+**Reviewed:** `main` @ 18c78d8. Merged since run 4: PRs #34-#37 (his own categories and item types; master password boxes no longer offered to the Keychain; auto-lock time per device; Face ID can open Important with a fresh touch; line-icon star, category on every row, order pills). No open builder PRs. No answers in NEEDS_DHRUV or IMPROVEMENTS; my PRs #29, #30, #31 still waiting.
+**Tested:** `npm ci`, `npm test` (194/194), `npm run build`, `vite preview`. Headless Chromium at iPhone 13 and 1280x800, fake data only: setup, master password box (plain text box drawn as dots, autocomplete off: Keychain shouldn't recognise it, still needs his real iPhone), Settings categories (add, duplicate name refused in plain words, rename with Important open and locked), auto-lock choices, order pills By category, Important unlock from the bar, new item type "Boat registration" and an item made from it. Face ID for Important not clicked through (no fingerprint reader here); reviewed from the decision log only.
+**What works well:** order pills are clear and the category on every row helps; duplicate category names get a calm message; auto-lock choices are sensible and have no "never"; making an item type is easy and it shows up under "+ Add" straight away.
+**Findings:**
+1. NEW: renaming a category while Important is locked leaves Important items under the old name, which then vanishes from the list; "By category" shows two groups. -> issue #38 (S).
+2. Got wider: #32 (look-alike boxes, typed detail lost) now also applies to his own item types. Commented on #32; PR #31 would cover both.
+3. Still present (run 3 item 5, run 4 item 4): Lock button tap area 36 px tall on the phone. Small fix -> PR (bigger tap area, same look).
+4. Still open, not repeated: #12, #13 (+ Q1), #16, #33. "Item type made" message also doesn't show after Save; same cause as PR #29.
+5. On the Mac (side-by-side) there's no "‹ Back" after saving an item; not a problem, the list is beside it.
+**Actions:** issue #38; comment on #32; small-fix PR for the Lock tap area (with this log on the same branch, see Decisions).
+**Decisions:** This session may only push to its own branch (`claude/project-thread-ax79dd`), not to `main` or a `reviewer/*` branch, so the Lock fix and this log update went up together in one PR to `main`, as two separate commits. Kept the category fix as an issue: it touches the vault code, which is off-limits for me.
+**Proposals:** none new; #1 still open.
 
 ### 2026-11-29 (run 4)
 **Reviewed:** `main` @ bf5e807. PR #28 merged, which also brought: item kinds with your own boxes, locked documents, real Google Drive (client ID now in the build), "Use the vault in Google Drive instead", one-question recovery change, auto-update while locked, line icons. No open builder PRs. No answers in NEEDS_DHRUV or IMPROVEMENTS; no comments on #12, #13, #16, #29, #30.
