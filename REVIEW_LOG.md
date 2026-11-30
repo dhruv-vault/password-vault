@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 18c78d8 (main, unchanged since PR #37 merged; runs 6 and 7 were deeper passes)
+Last reviewed commit: 18c78d8 (main, unchanged since PR #37 merged; runs 6, 7 and 8 were deeper passes)
 Last reviewed branch: main (no open builder PRs)
 
 ## Signals
@@ -17,7 +17,7 @@ _(none yet)_
 _(none yet)_
 
 ### Noise
-_(none yet)_
+- 2026-11-30 (run 8): no reply yet to anything since run 1: proposal #1, NEEDS_DHRUV Q1, PRs #29, #30, #31, #39, #41, #42 and seven issues. Not proof he's ignoring them (he may just be busy), but my small-fix PRs now form a long chain. Asked him in NEEDS_DHRUV Q2 how he wants them.
 
 ### Drift
 - 2026-11-28: Google Drive sync ("Get my vault from Google Drive", sync status line) and the Important-entries unlock bar/dialog exist in code but no journey covers them. Drive can't be walked until it's switched on (no client ID in the build). Journey 06 step 3 covers Important only lightly. Watch: if this still holds after Phase 4 setup, propose a sync journey.
@@ -31,10 +31,25 @@ _(none yet)_
 
 - 2026-11-29 (run 7): offline use and the sync status line have no journey (journey 08 in the brief's top jobs, "later phases"). Found a real gap (finding 1, run 7). One sighting so far.
 
+- 2026-11-30 (run 8): no journey covers the per-device auto-lock setting or Important's 3-minute hard limit (journey 06 predates both). Part of proposal #1's Important journey; one sighting for the setting.
+
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-11-30 (run 8)
+**Reviewed:** nothing new: `main` still @ 18c78d8, no open builder PRs, no answers in NEEDS_DHRUV or IMPROVEMENTS, no comments on my PRs or issues. Deeper pass on **job 7, trusting it locks itself (and that Important asks again)**, last walked properly in run 3, before the auto-lock setting and Face ID for Important existed.
+**Tested:** `npm ci`, `npm test` (194/194), `npm run build`, `vite preview`. Headless Chromium at iPhone 13 and 1280x800 with a fake clock, fake data only (`Streamflix`, `Demo Bank`, `jane.doe@example.com`, `Fake-Bank-456!`): copy then wait 31 s (clipboard empty, good); Important idle 65 s (locks, good); half-filled new item left 4.5 min (still there) then 5+ min (locks); copied password gone after the lock; steady typing in an Important edit for 3+ minutes; leaving the app 40 s (Important stays open) and 70 s (locks); closing the tab and reopening (unlock screen). Face ID for Important not clicked through (no fingerprint reader here).
+**What works well:** every lock fired when promised at both sizes; clipboard wipe and lock-time clipboard clear both worked; the Important bar says plainly whether it's open; leaving for under a minute keeps Important open, as he chose.
+**Findings:**
+1. NEW: if he starts adding an item and walks off for 5 minutes (say, to find the password on paper), the app locks and the item is gone; the unlock screen only says "Locked because nobody was using it." Locking is right (the typing can't safely be kept), but he should be told. Small wording fix -> PR (see Actions).
+2. Got clearer, #16: Important's 3-minute hard limit closed an Important edit **while I was typing steadily** (after 150 s on the phone, since the clock starts at unlock, not at Edit), and the only message was "Important entries locked again." The bar had promised "It locks after 1 minute of no use", with no word of the 3-minute cap. Same PR now says "Locked again. Your edit wasn’t saved."; the cap itself is lock behaviour (off-limits) -> new evidence added to #16.
+3. Minor, noted on #16: the Important bar could mention the 3-minute cap ("…or 3 minutes at most") so the cut-off isn't a surprise. Next small fix if #16 isn't changed.
+4. Still open, not repeated: #12, #13 (+ Q1), #32, #33, #38, #40; PRs #29, #30, #31, #39, #41, #42 waiting.
+**Actions:** small-fix PR #43 (assigned to Dhruv), stacked on PR #42 (same reason as runs 6-7); comment on #16; NEEDS_DHRUV Q2 (how he wants my small fixes); before/after pictures in the project's review folder (`2026-11-30-autolock-message-before-after.png`, `2026-11-30-important-lock-message-before-after.png`).
+**Decisions:** Changed only the two messages in `src/ui/app.ts`; when and how it locks is untouched. Kept the Important message short (the pop-up message is one line and cut off anything longer on the phone; checked). Asked Q2 rather than stopping PRs on my own, since the charter allows them.
+**Proposals:** none new; #1 still open.
 
 ### 2026-11-29 (run 7)
 **Reviewed:** nothing new: `main` still @ 18c78d8, no open builder PRs, no answers in NEEDS_DHRUV or IMPROVEMENTS, no comments on my PRs #29, #30, #31, #39, #41 or issues. Per the rules, a deeper pass on the least-covered top job: **job 8, using it offline / installed** (never walked by me before).
