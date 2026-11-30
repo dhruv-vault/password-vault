@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 18c78d8 (main, unchanged since PR #37 merged; runs 6-10 were deeper passes)
+Last reviewed commit: 18c78d8 (main, unchanged since PR #37 merged; runs 6-11 were deeper passes)
 Last reviewed branch: main (no open builder PRs)
 
 ## Signals
@@ -37,10 +37,25 @@ _(none yet)_
 
 - 2026-11-30 (run 10): journey 04 (search and copy) predates the redesign: it still expects Show/Hide and doesn't cover Return-to-copy, the list's Copy button, order pills or searching while Important is locked. Real gap found there (#46). One sighting; if it recurs I'll propose rewriting journey 04.
 
+- 2026-11-30 (run 11): journey 03 (add and edit) also predates the redesign: it expects notes inside the edit form (they're on the item page now) and a "Saved" message, and doesn't cover the kind picker, moving between Everyday and Important, or documents. Real gap found there (#48). Second sighting of an out-of-date journey (with run 10's journey 04); one more and I'll propose refreshing the old journeys.
+
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-11-30 (run 11)
+**Reviewed:** nothing new: `main` still @ 18c78d8, no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2) or IMPROVEMENTS, no new comments on my PRs or issues. Deeper pass on **job 5, adding and editing an item** (last walked properly in run 3-4, before order pills, own categories and the Important timer setting).
+**Tested:** `npm ci`, `npm test` (194/194), `npm run build`, `vite preview`. Headless Chromium at iPhone 13 and 1280x800, fake data only (`Streamflix`, `Acme Hardware`, `jane.doe@example.com`, `Fake-Stream-123!`, a 29-byte fake text document): Save with no name; add a login; add a second item with the same name in other capitals; add a note and a document, then move the item from Everyday to Important; open the document afterwards; with Important locked, edit an Everyday item, move it to Important, Cancel the password ask; Return in the Website box of a new login.
+**What works well:** moving an item between Everyday and Important keeps its notes and its document (and the document still opens); saving to a locked Important asks for the password, and Cancel keeps everything typed; a missing name gets a plain message.
+**Findings:**
+1. NEW: Return (the phone keyboard's Go key) in any box of the add/edit form saves at once. Typing name + website and pressing Return saved a login with no username or password, and its page then showed "Password ••••••••" as if one were stored. -> issue #48 (A/B/C, S).
+2. Minor, in #48, no action: same-name items save with no hint; after "Please give the entry a name." the cursor isn't moved to the Name box (message at the bottom, box at the top on the phone).
+3. Small fix waiting (PR cap, Q2): show "—" instead of dots when there's no password (one line in `src/ui/app.ts`). Plus run 10's Copy/pill tap sizes.
+4. Still open, not repeated: #12, #13 (+ Q1), #16, #32, #33, #38, #40, #44, #46; PRs #29, #30, #31, #39, #41, #42, #43, #45, #47 waiting.
+**Actions:** issue #48; picture in the project's review folder (`2026-11-30-return-saves-half-filled.png`). No new small-fix PR (8 waiting). This log goes up on its own branch, stacked on PR #47, as a log-only PR.
+**Decisions:** Changing what Return does is a flow change, so issue only, with the "—" part flagged as a future small fix.
+**Proposals:** none new; #1 still open.
 
 ### 2026-11-30 (run 10)
 **Reviewed:** nothing new: `main` still @ 18c78d8, no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2) or IMPROVEMENTS, no new comments on my PRs or issues. Deeper pass on **jobs 3 and 4, finding and copying a password** (last walked in run 3, before order pills, categories on rows and the 1-minute Important timer setting).
