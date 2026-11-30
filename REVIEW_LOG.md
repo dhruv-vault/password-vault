@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 18c78d8 (main, unchanged since PR #37 merged; runs 6, 7 and 8 were deeper passes)
+Last reviewed commit: 18c78d8 (main, unchanged since PR #37 merged; runs 6-10 were deeper passes)
 Last reviewed branch: main (no open builder PRs)
 
 ## Signals
@@ -35,10 +35,24 @@ _(none yet)_
 
 - 2026-11-30 (run 9): recovery questions and change master password walked by hand; still no journey (part of proposal #1). Found two gaps there (finding 1, #44).
 
+- 2026-11-30 (run 10): journey 04 (search and copy) predates the redesign: it still expects Show/Hide and doesn't cover Return-to-copy, the list's Copy button, order pills or searching while Important is locked. Real gap found there (#46). One sighting; if it recurs I'll propose rewriting journey 04.
+
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-11-30 (run 10)
+**Reviewed:** nothing new: `main` still @ 18c78d8, no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2) or IMPROVEMENTS, no new comments on my PRs or issues. Deeper pass on **jobs 3 and 4, finding and copying a password** (last walked in run 3, before order pills, categories on rows and the 1-minute Important timer setting).
+**Tested:** `npm ci`, `npm test` (194/194), `npm run build`, `vite preview`. Headless Chromium at iPhone 13 and 1280x800, clipboard read back, fake data only (`Acme Hardware`, `Streamflix`, `Google` (Important), `Demo Bank` (Important), `Demo Bank rewards`, username `jane.doe@gmail.com`, passwords like `Fake-Acme-111!`): search by name, website, username, a pasted login address, a typo; Return after each; same with Important locked; search box after lock and unlock; tap sizes on the list.
+**What works well:** name searches put the right item first and Return copies it (checked by reading the clipboard); website search works; the copy message names the item; the search box is emptied after a lock, so nothing he looked for is left on screen; the "Important entries are locked" bar sits right above the results.
+**Findings:**
+1. NEW: Return copies whatever is first even when it isn't what he meant. "gmail" (in three usernames, no name) copied Acme Hardware's password; with Important locked (its normal state a minute after unlock), "demo bank" copied "Demo Bank rewards" and didn't offer "Look in Important too". A pasted login address finds nothing. -> issue #46 (A/B/C, S).
+2. Minor, not acted on (PR cap, see Q2): the list's Copy button is 36 px tall and the order pills 34 px on the phone, under the 44 px Apple suggests; Copy is the most-tapped button in the app. Next small fix once some PRs are merged.
+3. Still open, not repeated: #12, #13 (+ Q1), #16, #32, #33, #38, #40, #44; PRs #29, #30, #31, #39, #41, #42, #43, #45 waiting.
+**Actions:** issue #46; picture in the project's review folder (`2026-11-30-return-copies-wrong-item.png`). No new small-fix PR (8 waiting, the limit from Q2 A). This log goes up on its own branch, stacked on PR #45, as a log-only PR.
+**Decisions:** Search ranking lives in `src/model.ts` (not off-limits) but changing when Return copies is a flow change, so issue only. Kept the pasted-address case in the same issue rather than a separate one, since it's the same job.
+**Proposals:** none new; #1 still open.
 
 ### 2026-11-30 (run 9)
 **Reviewed:** nothing new: `main` still @ 18c78d8, no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2) or IMPROVEMENTS, no new comments on my PRs or issues. Deeper pass on the least-covered area: **recovery questions and changing the master password** (persona 3, getting back in; never walked by me before, only read in code).
