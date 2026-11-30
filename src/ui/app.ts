@@ -1657,6 +1657,19 @@ export class App {
       // A small text box (not one line) so the whole question shows on a phone, and he can rewrite it.
       const q = h('textarea', { id: `q-${i}`, rows: 2, class: 'question', ...NO_SAVE, 'aria-label': `Question ${i + 1}` });
       q.value = existing?.[i] ?? SUGGESTED_QUESTIONS[i] ?? '';
+      // Grow the box to fit the whole question, so a long one isn't cut off on a
+      // narrow phone (it re-fits when he types, or the screen turns or unfolds).
+      const fit = () => {
+        q.style.height = 'auto';
+        q.style.height = `${q.scrollHeight + q.offsetHeight - q.clientHeight}px`;
+      };
+      q.addEventListener('input', fit);
+      let lastWidth = -1;
+      new ResizeObserver(() => {
+        if (q.clientWidth === lastWidth) return;
+        lastWidth = q.clientWidth;
+        fit();
+      }).observe(q);
       const a = h('input', {
         // Hidden as he types, with no Show button (his choice): answers are never shown on screen.
         ...SECRET,
