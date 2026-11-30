@@ -47,7 +47,7 @@ _(none yet)_
 2. Got clearer, #16: Important's 3-minute hard limit closed an Important edit **while I was typing steadily** (after 150 s on the phone, since the clock starts at unlock, not at Edit), and the only message was "Important entries locked again." The bar had promised "It locks after 1 minute of no use", with no word of the 3-minute cap. Same PR now says "Locked again. Your edit wasn’t saved."; the cap itself is lock behaviour (off-limits) -> new evidence added to #16.
 3. Minor, noted on #16: the Important bar could mention the 3-minute cap ("…or 3 minutes at most") so the cut-off isn't a surprise. Next small fix if #16 isn't changed.
 4. Still open, not repeated: #12, #13 (+ Q1), #32, #33, #38, #40; PRs #29, #30, #31, #39, #41, #42 waiting.
-**Actions:** small-fix PR stacked on PR #42 (same reason as runs 6-7); comment on #16; NEEDS_DHRUV Q2 (how he wants my small fixes); before/after pictures in the project's review folder (`2026-11-30-autolock-message-before-after.png`, `2026-11-30-important-lock-message-before-after.png`).
+**Actions:** small-fix PR #43 (assigned to Dhruv), stacked on PR #42 (same reason as runs 6-7); comment on #16; NEEDS_DHRUV Q2 (how he wants my small fixes); before/after pictures in the project's review folder (`2026-11-30-autolock-message-before-after.png`, `2026-11-30-important-lock-message-before-after.png`).
 **Decisions:** Changed only the two messages in `src/ui/app.ts`; when and how it locks is untouched. Kept the Important message short (the pop-up message is one line and cut off anything longer on the phone; checked). Asked Q2 rather than stopping PRs on my own, since the charter allows them.
 **Proposals:** none new; #1 still open.
 
