@@ -33,10 +33,24 @@ _(none yet)_
 
 - 2026-11-30 (run 8): no journey covers the per-device auto-lock setting or Important's 3-minute hard limit (journey 06 predates both). Part of proposal #1's Important journey; one sighting for the setting.
 
+- 2026-11-30 (run 9): recovery questions and change master password walked by hand; still no journey (part of proposal #1). Found two gaps there (finding 1, #44).
+
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-11-30 (run 9)
+**Reviewed:** nothing new: `main` still @ 18c78d8, no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2) or IMPROVEMENTS, no new comments on my PRs or issues. Deeper pass on the least-covered area: **recovery questions and changing the master password** (persona 3, getting back in; never walked by me before, only read in code).
+**Tested:** `npm ci`, `npm test` (194/194), `npm run build`, `vite preview`. Headless Chromium at iPhone 13 (plus 320 px and 1280x800 for the fix), fake data only (`Fake-Master-Pass-2026`, made-up answers like `Rusty`, `Maple Street`): set up 10 questions (13 s with a progress count), print-kit screen, lock, "Forgot it?", 7 right in capitals (calm refusal after ~12 s, answers stay in the boxes), 8 right in lower case with extra spaces and 2 left blank (opens at once, offers a new master password), "Not now", Settings > Change master password with a wrong current password (calm message, new boxes kept), then the right one (lands on the kit, good), old password refused, new one opens, "Forgot it?" still offered.
+**What works well:** capitals and spaces really don't matter; blank answers are skipped so 8 typed answers check in under a second; wrong answers never say which ones were wrong (right for safety); after a rescue the app suggests a new password but lets him say "Not now"; changing the password takes him straight to the kit to write it down.
+**Findings:**
+1. NEW: on the phone, two of the suggested questions ("…your first car or truck?", "…a teacher you remember from school?") were cut off after two lines on the setup screen, so he'd answer a half-shown question. Small fix -> PR #45 (box grows to fit).
+2. NEW: answers are hidden as he types and typed only once, so a typo is saved for good and nothing ever lets him check them; he'd find out on the day he's locked out, after a 30-45 s wait on the phone. -> issue #44 (A: "Check my recovery answers" in Settings, S-M).
+3. Still open, not repeated: #12, #13 (+ Q1), #16, #32, #33, #38, #40; PRs #29, #30, #31, #39, #41, #42, #43 waiting.
+**Actions:** small-fix PR #45 (assigned to Dhruv; stacked on PR #43, same reason as runs 6-8); issue #44; before/after picture in the project's review folder (`2026-11-30-recovery-question-boxes-before-after.png`).
+**Decisions:** This makes 8 waiting small-fix PRs, the limit I suggested in Q2 (A); until he answers or some are merged, new small fixes go in the log and digest only. The fix is in the screen code only (`src/ui/app.ts`, `src/style.css`); recovery crypto untouched. Didn't propose showing the answers: he chose hidden answers, so #44 suggests a check instead.
+**Proposals:** none new; #1 still open (this run is more evidence for its recovery journey).
 
 ### 2026-11-30 (run 8)
 **Reviewed:** nothing new: `main` still @ 18c78d8, no open builder PRs, no answers in NEEDS_DHRUV or IMPROVEMENTS, no comments on my PRs or issues. Deeper pass on **job 7, trusting it locks itself (and that Important asks again)**, last walked properly in run 3, before the auto-lock setting and Face ID for Important existed.
