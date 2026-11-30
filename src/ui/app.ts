@@ -267,8 +267,10 @@ export class App {
     }
     const s = this.screen;
     if ((s.name === 'view' || s.name === 'edit') && s.id && !this.session.get(s.id)) {
+      // Say so when an edit he hadn't saved was closed, so a lost change is never a mystery.
+      const wasEditing = s.name === 'edit';
       this.go({ name: 'list' });
-      this.toast('Important entries locked again.');
+      this.toast(wasEditing ? 'Locked again. Your edit wasn’t saved.' : 'Important entries locked again.');
     } else if (s.name === 'list') {
       this.render();
     }
@@ -398,7 +400,12 @@ export class App {
     this.autolock?.stop();
     this.autolock = new AutoLock({
       timeoutMs: savedLockTimes().everydayMs,
-      onLock: () => this.lock('Locked because nobody was using it.'),
+      onLock: () =>
+        this.lock(
+          this.screen.name === 'edit'
+            ? 'Locked because nobody was using it. What you were typing wasn’t saved.'
+            : 'Locked because nobody was using it.',
+        ),
     });
     this.autolock.start();
   }
