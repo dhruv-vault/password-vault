@@ -14,5 +14,13 @@ Right after you create a vault, the app asks you to print the emergency kit. The
 
 Your answer:
 
+### 2. How do you want my small fixes?   (asked 2026-11-30)
+I've opened six small-fix suggestions (PRs #29, #30, #31, #39, #41, #42, plus one today). None has been looked at yet, which is fine, but they're starting to pile up, and the last four are chained so they have to go in order.
+- **A.** Keep going as now, and I'll stop at 8 waiting; after that I only describe new fixes here until some are merged. **(my pick: you keep the before/after pictures, without an endless pile)**
+- **B.** Merge them all in one go: say "merge reviewer fixes" to the builder and it can take them in order.
+- **C.** Stop opening PRs; just list fixes in the digest and the builder picks them up.
+
+Your answer:
+
 ## Feedback on the reviewer
 _(write anything here, e.g. "too picky about wording", "look harder at the phone")_
