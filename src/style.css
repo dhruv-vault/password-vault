@@ -791,6 +791,11 @@ input[type='password']::placeholder, input.masked::placeholder { font-family: va
 .order-pills .pill { flex: none; min-height: 34px; padding: 6px 14px; border-radius: 999px; font-size: 0.9rem; font-weight: 500; background: var(--fill); color: var(--text); }
 .order-pills .pill[aria-pressed='true'] { background: var(--accent); color: #fff; }
 
+/* Saved login IDs under the username box on a new item: tap one to fill it in. */
+.id-pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
+.id-pills .pill { min-height: 34px; max-width: 100%; padding: 6px 14px; border-radius: 999px; font-size: 0.9rem; font-weight: 500; background: var(--fill); color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.id-pills .pill[aria-pressed='true'] { background: var(--accent); color: #fff; }
+
 /* Group headings inside the list when grouped by type or category. */
 .entries li.group-head { justify-content: space-between; padding: 14px 16px 6px; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); background: var(--bg, transparent); }
 .entries li.group-head::before, .entries li.group-head + li::before { display: none; }

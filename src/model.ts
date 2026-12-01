@@ -134,11 +134,14 @@ export const KINDS: readonly KindInfo[] = [
 
 export const MAX_DEFS = 200;
 export const MAX_DEF_NAME = 60;
+/** Saved login IDs (usernames / emails) can be as long as an email address. */
+export const MAX_LOGIN_ID = 254;
 export const MAX_DEF_BOXES = 30;
 
 export interface Def {
   id: string;
-  type: 'category' | 'kind';
+  /** category, item type, or a saved login ID (username / email shown as a pill on new items). */
+  type: 'category' | 'kind' | 'login';
   name: string;
   /** Item types only: has the website / username / password boxes. */
   login?: boolean;
@@ -153,6 +156,7 @@ const CUSTOM_KIND_ID = /^c-[A-Za-z0-9-]{6,80}$/;
 const DEF_ID = /^[A-Za-z0-9-]{6,90}$/;
 
 export function newDefId(type: Def['type']): string {
+  if (type === 'login') return `lid-${crypto.randomUUID()}`;
   return type === 'kind' ? `c-${crypto.randomUUID()}` : `cat-${crypto.randomUUID()}`;
 }
 
@@ -164,11 +168,11 @@ export function parseDefs(value: unknown): Def[] {
   for (const raw of value.slice(0, MAX_DEFS * 3)) {
     if (!raw || typeof raw !== 'object') continue;
     const r = raw as Record<string, unknown>;
-    const type = r.type === 'kind' ? 'kind' : r.type === 'category' ? 'category' : null;
+    const type = r.type === 'kind' || r.type === 'category' || r.type === 'login' ? r.type : null;
     const id = str(r.id, 100);
     if (!type || seen.has(id) || !(type === 'kind' ? CUSTOM_KIND_ID : DEF_ID).test(id)) continue;
     seen.add(id);
-    const name = str(r.name, MAX_DEF_NAME).trim();
+    const name = str(r.name, type === 'login' ? MAX_LOGIN_ID : MAX_DEF_NAME).trim();
     const def: Def = { id, type, name, updatedAt: num(r.updatedAt, 0) };
     if (type === 'kind') {
       def.login = r.login === true;
