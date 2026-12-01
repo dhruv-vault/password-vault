@@ -1409,6 +1409,8 @@ export class App {
         this.renderLockTimeSetting(),
         h('h3', {}, 'Face ID / Touch ID'),
         this.renderBiometricSetting(),
+        h('h3', {}, 'Login IDs'),
+        this.renderLoginIdSetting(),
         h('h3', {}, 'Categories'),
         this.renderCategorySetting(),
         h('h3', {}, 'Item types'),
@@ -2085,6 +2087,7 @@ export class App {
         field('name', 'Name', name),
         showLogin ? field('website', 'Website', website) : null,
         showLogin ? field('username', 'Username or email', username) : null,
+        showLogin && !existing ? this.loginIdPills(username) : null,
         showLogin ? h('div', { class: 'field' }, h('label', { for: 'f-password' }, 'Password'), h('div', { class: 'inline' }, password, showPw)) : null,
         fieldEditor.element,
         h('div', { class: 'field' }, h('label', { for: 'f-category' }, 'Category'), Object.assign(category, { id: 'f-category', name: 'category' }), newCat),
@@ -2105,6 +2108,104 @@ export class App {
         ),
       ),
     );
+  }
+
+  /** New item: his saved login IDs as pills under the username box; a tap fills it in. */
+  private loginIdPills(username: HTMLInputElement): HTMLElement | null {
+    const ids = this.session!.listDefs('login');
+    if (!ids.length) return null;
+    const pills = ids.map((d) =>
+      h('button', { type: 'button', class: 'pill', 'aria-pressed': 'false', title: `Use ${d.name}` }, d.name),
+    );
+    const mark = () => {
+      for (const [i, p] of pills.entries()) p.setAttribute('aria-pressed', String(username.value === ids[i].name));
+    };
+    for (const [i, p] of pills.entries()) {
+      p.addEventListener('click', () => {
+        username.value = ids[i].name;
+        username.dispatchEvent(new Event('input', { bubbles: true }));
+        mark();
+      });
+    }
+    username.addEventListener('input', mark);
+    mark();
+    return h('div', { class: 'id-pills', role: 'group', 'aria-label': 'Your saved login IDs' }, ...pills);
+  }
+
+  /** Settings: usernames and emails he uses often, shown as pills on new items. */
+  private renderLoginIdSetting(): HTMLElement {
+    const session = this.session!;
+    const box = h('div', { class: 'defs' });
+    const error = h('p', { class: 'error', role: 'alert' });
+    const fill = () => {
+      clear(box);
+      const own = session.listDefs('login');
+      const list = h('ul', { class: 'def-list' });
+      for (const d of own) {
+        const nameEl = h('span', { class: 'def-name' }, d.name);
+        const edit = h('button', { type: 'button', class: 'small' }, 'Edit');
+        const remove = h('button', { type: 'button', class: 'small danger' }, 'Remove');
+        const row = h('li', {}, nameEl, h('span', { class: 'def-actions' }, edit, remove));
+        edit.addEventListener('click', () => {
+          const input = h('input', { type: 'text', value: d.name, maxlength: 254, ...NO_SAVE, autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', 'aria-label': `Change ${d.name}` });
+          const ok = h('button', { type: 'button', class: 'small primary' }, 'Save');
+          const cancel = h('button', { type: 'button', class: 'small' }, 'Cancel');
+          const done = async () => {
+            error.textContent = '';
+            try {
+              await session.editLoginId(d.id, input.value);
+              this.toast('Login ID changed.');
+              fill();
+            } catch (err) {
+              error.textContent = friendlyError(err);
+            }
+          };
+          ok.addEventListener('click', () => void done());
+          input.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') void done();
+            if (e.key === 'Escape') fill();
+          });
+          cancel.addEventListener('click', fill);
+          clear(row);
+          row.append(input, h('span', { class: 'def-actions' }, ok, cancel));
+          input.focus();
+          input.select();
+        });
+        remove.addEventListener('click', () =>
+          this.confirmRemoveDef(`Remove “${d.name}”?`, 'Items that already use it keep it. It just stops showing as a quick pick on new items.', async () => {
+            await session.removeLoginId(d.id);
+            this.toast('Login ID removed.');
+            fill();
+          }),
+        );
+        list.append(row);
+      }
+      const input = h('input', { type: 'text', id: 'new-login-id', placeholder: 'e.g. pat.kowalski@example.com', maxlength: 254, ...NO_SAVE, autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', 'aria-label': 'New login ID' });
+      const add = h('button', { type: 'button' }, 'Add');
+      const doAdd = async () => {
+        error.textContent = '';
+        try {
+          await session.addLoginId(input.value);
+          this.toast('Login ID saved.');
+          fill();
+          box.querySelector<HTMLInputElement>('#new-login-id')?.focus();
+        } catch (err) {
+          error.textContent = friendlyError(err);
+        }
+      };
+      add.addEventListener('click', () => void doAdd());
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') void doAdd();
+      });
+      box.append(
+        h('p', { class: 'muted' }, 'Usernames and emails you use a lot. Each shows as a button under the username box on a new item, so one tap fills it in. They sync to all your devices.'),
+        ...(own.length ? [list] : []),
+        h('div', { class: 'inline add-def' }, input, add),
+        error,
+      );
+    };
+    fill();
+    return box;
   }
 
   /** Settings: the starting categories, plus his own ones to add, rename and remove. */
