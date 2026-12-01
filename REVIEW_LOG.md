@@ -43,10 +43,24 @@ _(none yet)_
 
 - 2026-12-01 (run 13): new and uncovered by any journey: Archive / Unarchive and the Archived page, saved login IDs (Settings + pills on new items), the password shown while adding a new item, and the pull-to-refresh guard. One sighting each; if proposal #2 is approved, Archive belongs in journey 05 (delete) and login IDs in journey 03.
 
+- 2026-12-01 (run 14): two-device Google Drive sync has no journey (brief top job 8). Walked it for the first time with a fake Google Drive and found a real gap (#57). First sighting for sync; if it recurs I'll propose a sync journey.
+
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-12-01 (run 14)
+**Reviewed:** nothing new: `main` still @ fdb1f51, no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2) or IMPROVEMENTS (#1, #2), no new comments on my PRs or issues. Deeper pass on the least-covered job: **job 8, Google Drive sync between Mac and phone** (never walked before; real Google needs his account, so I used the builder's fake Google Drive from `tests/e2e/two-device-sync.mjs`).
+**Tested:** `npm ci`, `npm test` (213/213), build with the test Google ID. Headless Chromium, a "Mac" at 1280x800 and a "phone" at 390x844, separate profiles, one shared fake Drive, fake data only (`Fake-Master-Pass-2026`, `Streamflix`, `jane.doe@example.com`, `Fake-Stream-OLD-1!` / `-NEW-2!` / `-NEW-3!`, `Acme Hardware`): Mac creates and connects, phone gets the vault from Drive; phone changes a password (online, and offline then back online) while the Mac then edits the username of the same item; passwords read back by copying on both devices, after a lock and unlock too; Drive refusing saves (server error); Google pass expiring.
+**What works well:** getting the vault onto the second device is smooth; a Drive error says "Couldn’t sync with Google Drive. Will try again shortly." with a Try again button; an expired Google pass falls back to "Connect Google Drive" and nothing typed is lost.
+**Findings:**
+1. NEW, loses a password: phone changes Streamflix's password (synced), then the Mac, which hadn't fetched it yet, changes only the username. The Mac's older copy of the whole item wins and the new password is gone on both devices; both say "✓ Synced". Same with the phone offline. Cause: one winner per item, only notes and documents merged one by one. Archive and category renames trigger it too. Sync is off-limits -> issue #57 (A: merge each detail separately, M).
+2. Not a finding (checked): right after an offline save the line still says "Synced" for about 1.5 s before switching to "Offline…"; that's just the short wait before it tries.
+3. Still open, not repeated: #12, #13 (+ Q1), #16, #32, #33, #38, #40, #44, #46, #48, #50; PRs #29, #30, #31, #39, #41, #42, #43, #45, #47, #49, #51, #56 waiting.
+**Actions:** issue #57 (label `reviewer`, assigned to Dhruv). No new small-fix PR (pile limit, Q2 A). This log goes up on its own branch, stacked on PR #56, as a log-only PR.
+**Decisions:** Filed as an issue, not NEEDS_DHRUV: it's a bug against a Must Have ("merge without losing anything"), not a direction change. Kept the exploit-free wording since the repo is public, though this is data loss, not a security hole.
+**Proposals:** none new; #1 and #2 still open.
 
 ### 2026-12-01 (run 13)
 **Reviewed:** `main` @ fdb1f51. Merged since run 12 (all builder work): PR #52 (password shown while adding a new item), #53 (Archive), #54 (saved login IDs), #55 (stop pull-down-to-refresh locking the app). No open builder PRs. No answers in NEEDS_DHRUV (Q1, Q2) or IMPROVEMENTS (#1, #2), no new comments on my PRs or issues. All 11 of my waiting PRs still merge cleanly with the new `main`.
