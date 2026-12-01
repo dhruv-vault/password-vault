@@ -32,6 +32,8 @@ for (const [name, user, pw, tier] of [['Streamflix','pat@example.com','Fake-Stre
   await page.click('.toolbar .add'); await page.click('.kind-login');
   await page.fill('#f-name', name); await page.fill('#f-website', name.toLowerCase().replace(' ','')+'.example');
   await page.fill('#f-username', user); await page.fill('#f-password', pw);
+  // A new item shows the password as typed (no dots), with a Hide button.
+  console.log('new item password shown:', await page.evaluate(() => getComputedStyle(document.querySelector('#f-password')).webkitTextSecurity), '| button:', await page.textContent('#f-password + button'));
   await page.selectOption('#f-tier', tier);
   await page.click('button:has-text("Save")');
   await page.waitForSelector('h2:has-text("' + name + '")');
