@@ -166,7 +166,7 @@ _Update this after every session: date, phase, what got done, what's next._
 
 - 2026-11-29 — Built his own categories and item types (Settings), and stopped Safari / Chrome offering to save the master password (boxes no longer look like password boxes; Show button removed). 182 unit tests, browser click-throughs (app, offline, Face ID, recovery, categories and types, three-device sync). Drive sync confirmed working on his Mac. Next: his "publish", then check on his iPhone that no save offer appears.
 - 2026-12-01 — New items now show the password as he types it (with a Hide button); editing an existing item still starts hidden. 194 unit tests, browser click-through (app flow). Next: his "publish".
-- 2026-12-01 — Saved login IDs: Settings → "Login IDs" to add, edit and remove usernames / emails he uses a lot; each shows as a pill under the username box on a new item. 199 unit tests, browser click-through (`tests/e2e/login-ids.mjs`). Next: his "publish".
+- 2026-12-01 — Saved login IDs: Settings → "Login IDs" to add, edit and remove usernames / emails he uses a lot; each shows as a pill under the username box on a new item. 208 unit tests, browser click-through (`tests/e2e/login-ids.mjs`). Next: his "publish".
 
 - 2026-12-01 — Built Archive: put an item away without deleting it, see it under "Archived", bring it back with Unarchive. 203 unit tests, plus a browser click-through (phone and wide screen). Next: his OK on the PR.
 
