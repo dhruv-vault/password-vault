@@ -44,6 +44,7 @@ import {
   cleanFields,
   emptySection,
   parseSection,
+  isArchived,
   searchEntries,
   tombstone,
 } from './model';
@@ -321,9 +322,10 @@ export class VaultSession {
   // Reading
 
   /** Live entries from the unlocked tiers that match the search. */
-  list(query = ''): Entry[] {
+  /** Items in the open sections matching a search. Archived items only show when `archived` is true (and then only they do). */
+  list(query = '', archived = false): Entry[] {
     const all = TIERS.flatMap((t) => this.entries[t] ?? []);
-    return searchEntries(all, query);
+    return searchEntries(all, query, archived);
   }
 
   get(id: string): Entry | undefined {
@@ -413,6 +415,26 @@ export class VaultSession {
     this.entries[clean.tier] = [...to, moved];
     await this.persist([existing.tier, clean.tier]);
     return moved;
+  }
+
+  /**
+   * Archives (puts away) an item, or brings it back. It stays in the vault and
+   * syncs like any other change; only the main list and search leave it out.
+   */
+  setArchived(id: string, archived: boolean): Promise<Entry> {
+    return this.exclusive(async () => {
+      const existing = this.get(id);
+      if (!existing) throw new Error('That entry no longer exists.');
+      const list = this.requireTier(existing.tier);
+      if (isArchived(existing) === archived) return existing;
+      const t = Math.max(this.now(), existing.updatedAt + 1);
+      const updated: Entry = { ...existing, updatedAt: t };
+      if (archived) updated.archivedAt = t;
+      else delete updated.archivedAt;
+      this.entries[existing.tier] = list.map((e) => (e.id === id ? updated : e));
+      await this.persist([existing.tier]);
+      return updated;
+    });
   }
 
   /** Adds a dated note to an entry. */

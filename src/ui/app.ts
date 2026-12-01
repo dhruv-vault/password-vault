@@ -14,6 +14,7 @@ import {
   type Note,
   CATEGORIES,
   allCategories,
+  isArchived,
   pickableKinds,
   MAX_ATTACHMENT_BYTES,
   MAX_NOTE_LENGTH,
@@ -168,6 +169,8 @@ export class App {
   private session: VaultSession | null = null;
   private screen: Screen = { name: 'loading' };
   private query = '';
+  /** The list shows his archived items instead of the everyday ones. */
+  private listArchived = false;
   private autolock: AutoLock | null = null;
   private importantLock: AutoLock | null = null;
   private readonly clipboard: AutoClearClipboard;
@@ -401,6 +404,7 @@ export class App {
     this.session?.lock();
     this.session = null;
     this.query = '';
+    this.listArchived = false;
     void this.clipboard.clearNow();
     if (this.screen.name !== 'setup' && this.screen.name !== 'loading' && this.screen.name !== 'recover') {
       this.go({ name: 'unlock', message });
@@ -819,15 +823,36 @@ export class App {
         this.render();
       }
     };
+    const archivedView = this.listArchived;
+    const openArchived = () => {
+      this.listArchived = true;
+      this.go({ name: 'list' });
+    };
     const results = h('ul', { class: 'entries' });
     let top: Entry | undefined;
     const fill = () => {
       clear(results);
-      const items = session.list(this.query);
+      const items = session.list(this.query, archivedView);
       top = this.query.trim() ? items[0] : undefined;
       results.classList.toggle('none', items.length === 0);
+      if (items.length === 0 && archivedView) {
+        const name = this.query.trim();
+        results.append(
+          h(
+            'li',
+            { class: 'empty' },
+            h('p', {}, name ? `Nothing archived called “${name}”.` : 'Nothing archived.'),
+            name ? null : h('p', { class: 'muted' }, 'To put an item away without deleting it, open it and tap Archive.'),
+            !importantOpen && name
+              ? h('button', { type: 'button', onclick: unlockImportant }, icon('star'), ' Look in Important too')
+              : null,
+          ),
+        );
+        return;
+      }
       if (items.length === 0) {
         const name = this.query.trim();
+        const inArchive = name ? session.list(name, true).length : 0;
         results.append(
           h(
             'li',
@@ -835,6 +860,9 @@ export class App {
             h('p', {}, name ? `Nothing called “${name}”.` : 'Nothing saved yet.'),
             !importantOpen && name
               ? h('button', { type: 'button', onclick: unlockImportant }, icon('star'), ' Look in Important too')
+              : null,
+            inArchive
+              ? h('button', { type: 'button', onclick: openArchived }, `Look in Archived (${inArchive})`)
               : null,
             h(
               'button',
@@ -927,6 +955,7 @@ export class App {
       }) as EventListener,
     });
     fill();
+    const archivedCount = archivedView ? 0 : session.list('', true).length;
     const importantBar = importantOpen
       ? h(
           'div',
@@ -940,6 +969,24 @@ export class App {
           h('span', {}, icon('star'), ' Important entries are locked.'),
           h('span', { class: 'link' }, 'Unlock'),
         );
+    if (archivedView) {
+      return h(
+        'section',
+        { class: 'page archived-list' },
+        this.header({
+          label: 'All items',
+          onclick: () => {
+            this.listArchived = false;
+            this.go({ name: 'list' });
+          },
+        }),
+        h('h2', { class: 'list-title' }, icon('archive'), ' Archived'),
+        h('div', { class: 'toolbar' }, search),
+        this.renderOrderPills(),
+        importantOpen ? null : importantBar,
+        results,
+      );
+    }
     return h(
       'section',
       { class: 'page' },
@@ -954,6 +1001,14 @@ export class App {
       importantOpen ? null : importantBar,
       results,
       importantOpen && session.list('').length > 0 ? importantBar : null,
+      archivedCount
+        ? h(
+            'button',
+            { type: 'button', class: 'archived-link', onclick: openArchived },
+            h('span', {}, icon('archive'), ' Archived'),
+            h('span', { class: 'count' }, `${archivedCount} ›`),
+          )
+        : null,
       hasMouse() ? h('p', { class: 'hint' }, 'Tip: type a name and press Return to copy its password.') : null,
     );
   }
@@ -1021,7 +1076,15 @@ export class App {
     return h(
       'section',
       { class: 'page' },
-      embedded ? null : this.header({ label: 'All items', onclick: () => this.go({ name: 'list' }) }),
+      embedded ? null : this.header({ label: this.listArchived ? 'Archived' : 'All items', onclick: () => this.go({ name: 'list' }) }),
+      isArchived(entry)
+        ? h(
+            'div',
+            { class: 'archived-bar' },
+            h('span', {}, icon('archive'), ` Archived on ${formatWhen(entry.archivedAt!)}. It’s hidden from the list and search.`),
+            h('button', { type: 'button', class: 'link', onclick: () => void this.setArchived(entry, false) }, 'Unarchive'),
+          )
+        : null,
       h(
         'div',
         { class: 'entry-head' },
@@ -1062,6 +1125,7 @@ export class App {
         'div',
         { class: 'actions quiet' },
         h('button', { type: 'button', onclick: () => this.go({ name: 'edit', id }) }, 'Edit'),
+        h('button', { type: 'button', onclick: () => void this.setArchived(entry, !isArchived(entry)) }, isArchived(entry) ? 'Unarchive' : 'Archive'),
         h('button', { type: 'button', class: 'danger', onclick: () => this.confirmDelete(entry) }, 'Delete'),
       ),
     );
@@ -1889,6 +1953,22 @@ export class App {
         ),
       ),
     );
+  }
+
+  /** Archive (put away) or bring back an item. Archiving goes back to the list; it isn't deleted. */
+  private async setArchived(entry: Entry, archived: boolean): Promise<void> {
+    try {
+      await this.session!.setArchived(entry.id, archived);
+      if (archived) {
+        this.toast('Archived. Find it under “Archived” at the bottom of the list.');
+        this.go({ name: 'list' });
+      } else {
+        this.toast('Back in your list.');
+        this.render();
+      }
+    } catch (err) {
+      this.toast(friendlyError(err));
+    }
   }
 
   private confirmDelete(entry: Entry): void {

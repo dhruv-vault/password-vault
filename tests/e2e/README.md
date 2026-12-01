@@ -5,7 +5,7 @@ These drive a real Chrome against the built app. They aren't part of `npm test`,
 ```
 npm i playwright-core   # in a scratch folder, not this repo
 npm run build && npx vite preview --port 4173 &
-node app-flow.mjs && node offline.mjs && node biometric-flow.mjs
+node app-flow.mjs && node archive.mjs && node offline.mjs && node biometric-flow.mjs
 VITE_GOOGLE_CLIENT_ID=test npx vite build --outDir /tmp/e2e/dist-sync --emptyOutDir && node two-device-sync.mjs
 ```
 

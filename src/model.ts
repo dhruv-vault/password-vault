@@ -273,6 +273,12 @@ export interface Entry {
   tier: Tier;
   createdAt: number;
   updatedAt: number;
+  /**
+   * When he archived it (put it away). Archived items stay locked and synced like
+   * any other, but are left out of the main list and search; they show under
+   * "Archived". Unarchiving clears it. Changing it counts as a change to the item.
+   */
+  archivedAt?: number;
   /** Deleted entries are kept as a marker (no details) so the deletion syncs to other devices. */
   deleted?: true;
 }
@@ -402,7 +408,7 @@ export function parseSection(data: unknown, tier: Tier): Entry[] {
       out.push(tombstone(id, tier, createdAt, updatedAt));
       continue;
     }
-    out.push({
+    const entry: Entry = {
       id,
       kind: isKind(r.kind) ? r.kind : 'login',
       name: str(r.name, 500),
@@ -416,7 +422,10 @@ export function parseSection(data: unknown, tier: Tier): Entry[] {
       tier,
       createdAt,
       updatedAt,
-    });
+    };
+    const archivedAt = num(r.archivedAt, 0);
+    if (archivedAt > 0) entry.archivedAt = archivedAt;
+    out.push(entry);
   }
   return out;
 }
@@ -458,11 +467,20 @@ export function cleanFields(fields: EntryFields): EntryFields & Pick<Entry, 'kin
   };
 }
 
-/** Live entries matching the search words (all words must match somewhere), best name matches first, then by name. */
-export function searchEntries(entries: readonly Entry[], query: string): Entry[] {
+/** True if he has archived (put away) this item. */
+export function isArchived(e: Pick<Entry, 'archivedAt'>): boolean {
+  return typeof e.archivedAt === 'number' && e.archivedAt > 0;
+}
+
+/**
+ * Live entries matching the search words (all words must match somewhere), best
+ * name matches first, then by name. Archived items are left out, unless
+ * `archived` is true, which gives only the archived ones.
+ */
+export function searchEntries(entries: readonly Entry[], query: string, archived = false): Entry[] {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   return entries
-    .filter((e) => !e.deleted)
+    .filter((e) => !e.deleted && isArchived(e) === archived)
     .filter((e) => {
       if (words.length === 0) return true;
       // Hidden fields (keys, secrets) are searched by their label only, like passwords.

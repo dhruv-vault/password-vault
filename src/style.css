@@ -455,6 +455,40 @@ form > button.primary { width: 100%; margin-top: 14px; min-height: 52px; }
 .important-bar.open { background: transparent; color: var(--muted); margin: 12px 0 0; padding: 4px 16px; font-size: 0.85rem; }
 .important-bar .link { font-weight: 600; white-space: nowrap; }
 
+/* Archived: the link under the list, the page title, and the note on an archived item. */
+.archived-link {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 14px 0 0;
+  padding: 10px 16px;
+  min-height: 48px;
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius);
+  font-size: 0.95rem;
+  font-weight: 500;
+  text-align: left;
+}
+.archived-link .count { color: var(--muted); font-weight: 400; }
+.list-title { display: flex; align-items: center; gap: 6px; margin: 4px 0 10px; font-size: 1.35rem; }
+.archived-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 14px;
+  padding: 10px 16px;
+  background: var(--fill);
+  color: var(--text);
+  border-radius: var(--radius);
+  font-size: 0.9rem;
+}
+.archived-bar .link { font-weight: 600; white-space: nowrap; }
+
 /* ------------------------------------------------------------- entry view */
 
 .entry-head { display: flex; align-items: center; gap: 16px; margin: 6px 0 16px; }
@@ -769,5 +803,5 @@ input[type='password']::placeholder, input.masked::placeholder { font-family: va
 
 /* The Important star: a line icon like the others, in gold. */
 .star { display: inline-flex; color: var(--gold); }
-.important-bar .ico, .tag.important .ico, #imp-title .ico, .entries .empty .ico { display: inline-block; vertical-align: -0.12em; }
+.important-bar .ico, .tag.important .ico, #imp-title .ico, .entries .empty .ico, .archived-link .ico, .archived-bar .ico, .list-title .ico { display: inline-block; vertical-align: -0.12em; }
 .important-bar .ico, #imp-title .ico { color: var(--gold); }
