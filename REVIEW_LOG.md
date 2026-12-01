@@ -43,12 +43,27 @@ _(none yet)_
 
 - 2026-12-01 (run 13): new and uncovered by any journey: Archive / Unarchive and the Archived page, saved login IDs (Settings + pills on new items), the password shown while adding a new item, and the pull-to-refresh guard. One sighting each; if proposal #2 is approved, Archive belongs in journey 05 (delete) and login IDs in journey 03.
 
+- 2026-12-01 (run 15): the six looks (Settings) and Archive's place in the delete question have no journey; journey 05 (delete) predates Archive. Fits proposal #2's refresh if approved.
+
 - 2026-12-01 (run 14): two-device Google Drive sync has no journey (brief top job 8). Walked it for the first time with a fake Google Drive and found a real gap (#57). First sighting for sync; if it recurs I'll propose a sync journey.
 
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-12-01 (run 15)
+**Reviewed:** nothing new: `main` still @ fdb1f51, no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2) or IMPROVEMENTS (#1, #2), no new comments on my PRs or issues since run 14. Deeper pass on **job 6, deleting safely** (last walked in run 6, before Archive existed), plus the **six looks** (never walked).
+**Tested:** `npm ci`, `npm test` (213/213), `npm run build`, `vite preview`. Headless Chromium at 390x844 (touch) and 1280x800, fake data only (`Fake-Master-Pass-2026`, `Streamflix`, `Acme Hardware`, `Demo Bank` (Important, with a fake note), `jane.doe@example.com`, `Fake-Stream-123!`): Delete button size and place; the "Are you sure?" box (default button, tap outside, Escape); deleting for real; the wide-screen right-hand side afterwards; archiving then deleting from the Archived page (including the last archived item); the delete question on an Important item with a note; lock and unlock afterwards; search for the deleted name. Looks: all six in light and dark on the phone list, with a contrast measurement on the main labels.
+**What works well:** Edit / Archive / Delete are full-size (44 px) and well apart on both sizes; "Keep it" is focused first; tapping outside the box doesn't delete anything; on the Mac the right side goes back to "Pick a password on the left." instead of showing a ghost; deleting the last archived item leaves a calm "Nothing archived." page with "‹ All items"; the item stays gone after lock and unlock. All six looks are readable in light and dark; names, Copy buttons and the Important bar are all comfortably clear.
+**Findings:**
+1. New angle on #40 (no way back from a delete): now that Archive exists, the delete question still only says "This can’t be undone." and never mentions Archive, the button right next to it. Suggested option D on #40: an "Archive instead" button in the question (screen only, no vault or sync change, S). Commented on #40.
+2. Not repeated: "Deleted." still never shows (PR #29); Escape still doesn't close the question (PR #30); with Important locked and only Important items, the list still also says "Nothing saved yet." under the locked bar (run 3, minor).
+3. Minor, no action: in the Plain and Harbour looks, a few small labels (the "Google Drive: …" line, the item's second line, the Lock button) measure about 3 to 3.5 : 1 contrast, under the 4.5 : 1 usually advised for small text. They read fine in screenshots; only worth a look if he says the small grey text is hard to read outdoors.
+4. Still open, not repeated: #12, #13 (+ Q1), #16, #32, #33, #38, #44, #46, #48, #50, #57; PRs #29, #30, #31, #39, #41, #42, #43, #45, #47, #49, #51, #56, #58 waiting.
+**Actions:** comment on #40 (option D). No new issue and no new small-fix PR (pile limit, Q2 A). This log goes up on its own branch, stacked on PR #58, as a log-only PR.
+**Decisions:** Kept "Archive instead" on #40 rather than a new issue: same user problem (a delete he regrets), and the old issue already holds the evidence. Didn't file the contrast numbers: they're borderline and he's never mentioned small text, so it would be noise.
+**Proposals:** none new; #1 and #2 still open.
 
 ### 2026-12-01 (run 14)
 **Reviewed:** nothing new: `main` still @ fdb1f51, no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2) or IMPROVEMENTS (#1, #2), no new comments on my PRs or issues. Deeper pass on the least-covered job: **job 8, Google Drive sync between Mac and phone** (never walked before; real Google needs his account, so I used the builder's fake Google Drive from `tests/e2e/two-device-sync.mjs`).
