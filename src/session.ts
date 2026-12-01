@@ -29,6 +29,7 @@ import {
   MAX_ATTACHMENTS,
   MAX_ATTACHMENT_BYTES,
   MAX_DEFS,
+  MAX_LOGIN_ID,
   MAX_DEF_BOXES,
   MAX_DEF_NAME,
   MAX_FIELD_LABEL,
@@ -69,6 +70,8 @@ function cleanNote(text: string): string {
 function newId(): string {
   return crypto.randomUUID();
 }
+
+const DEF_WORD: Record<Def['type'], string> = { category: 'category', kind: 'item type', login: 'login ID' };
 
 export class VaultSession {
   private keys: TierKeys;
@@ -675,21 +678,53 @@ export class VaultSession {
     });
   }
 
+  // -------------------------------------------------------------------------
+  // His saved login IDs (usernames / emails), shown as pills on new items
+
+  /** Saves a login ID he uses often. Duplicates (capitals ignored) are refused. */
+  addLoginId(value: string): Promise<Def> {
+    return this.exclusive(async () => {
+      const def: Def = { id: newDefId('login'), type: 'login', name: this.cleanDefName(value, 'login'), updatedAt: this.now() };
+      await this.saveDefs([...this.defs, def]);
+      return def;
+    });
+  }
+
+  /** Changes a saved login ID. Items that already use it are left as they are. */
+  editLoginId(id: string, value: string): Promise<void> {
+    return this.exclusive(async () => {
+      const def = this.liveDef(id, 'login');
+      const clean = this.cleanDefName(value, 'login', id);
+      if (clean === def.name) return;
+      const t = Math.max(this.now(), def.updatedAt + 1);
+      await this.saveDefs(this.defs.map((d) => (d.id === id ? { ...d, name: clean, updatedAt: t } : d)));
+    });
+  }
+
+  /** Removes a saved login ID from the pills. Items that use it keep it. */
+  removeLoginId(id: string): Promise<void> {
+    return this.exclusive(async () => {
+      const def = this.liveDef(id, 'login');
+      const t = Math.max(this.now(), def.updatedAt + 1);
+      await this.saveDefs(this.defs.map((d) => (d.id === id ? { id, type: 'login', name: '', updatedAt: t, deleted: true } : d)));
+    });
+  }
+
   private liveDef(id: string, type: Def['type']): Def {
     const def = this.defs.find((d) => d.id === id && d.type === type && !d.deleted);
-    if (!def) throw new Error(type === 'kind' ? 'That item type no longer exists.' : 'That category no longer exists.');
+    if (!def) throw new Error(`That ${DEF_WORD[type]} no longer exists.`);
     return def;
   }
 
   private cleanDefName(name: string, type: Def['type'], except?: string): string {
-    const clean = name.trim().replace(/\s+/g, ' ').slice(0, MAX_DEF_NAME);
-    if (!clean) throw new Error(type === 'kind' ? 'Please give the item type a name.' : 'Please give the category a name.');
+    const clean = name.trim().replace(/\s+/g, ' ').slice(0, type === 'login' ? MAX_LOGIN_ID : MAX_DEF_NAME);
+    if (!clean) throw new Error(type === 'login' ? 'Please type the username or email.' : `Please give the ${DEF_WORD[type]} a name.`);
     const same = (x: string) => x.toLowerCase() === clean.toLowerCase();
     const clash =
       this.defs.find((d) => d.type === type && !d.deleted && d.id !== except && same(d.name))?.name ??
       (type === 'category' ? (CATEGORIES as readonly string[]).find(same) : undefined);
-    if (clash) throw new Error(`There’s already ${type === 'kind' ? 'an item type' : 'a category'} called “${clash}”.`);
-    if (!except && this.defs.filter((d) => !d.deleted).length >= MAX_DEFS) throw new Error('That’s the most categories and item types the vault can hold.');
+    if (clash) throw new Error(type === 'login' ? `“${clash}” is already saved.` : `There’s already ${type === 'kind' ? 'an item type' : 'a category'} called “${clash}”.`);
+    if (!except && this.defs.filter((d) => !d.deleted).length >= MAX_DEFS) throw new Error('That’s the most categories, item types and login IDs the vault can hold.');
     return clean;
   }
 
