@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 18c78d8 (main, unchanged since PR #37 merged; runs 6-12 were deeper passes)
+Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged)
 Last reviewed branch: main (no open builder PRs)
 
 ## Signals
@@ -41,10 +41,26 @@ _(none yet)_
 
 - 2026-12-01 (run 12): journeys 01 and 02 are also out of date: 01 expects the empty list right after setup (recovery questions and the kit now come first) and doesn't cover the new-device path; 02 expects a Show/Hide control (removed on purpose). Third sighting of old journeys (runs 10, 11, 12) -> proposal #2.
 
+- 2026-12-01 (run 13): new and uncovered by any journey: Archive / Unarchive and the Archived page, saved login IDs (Settings + pills on new items), the password shown while adding a new item, and the pull-to-refresh guard. One sighting each; if proposal #2 is approved, Archive belongs in journey 05 (delete) and login IDs in journey 03.
+
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-12-01 (run 13)
+**Reviewed:** `main` @ fdb1f51. Merged since run 12 (all builder work): PR #52 (password shown while adding a new item), #53 (Archive), #54 (saved login IDs), #55 (stop pull-down-to-refresh locking the app). No open builder PRs. No answers in NEEDS_DHRUV (Q1, Q2) or IMPROVEMENTS (#1, #2), no new comments on my PRs or issues. All 11 of my waiting PRs still merge cleanly with the new `main`.
+**Tested:** `npm ci`, `npm test` (213/213), `npm run build`, `vite preview`. The builder's own click-throughs (archive, login IDs, pull-to-refresh, app flow) all pass here. My own walk in headless Chromium at iPhone 13 and 1280x800, fake data only (`Fake-Master-Pass-2026`, `Streamflix`, `Acme Hardware`, `jane.doe@example.com`, `Fake-Stream-123!`): Settings > Login IDs (empty, duplicate in other capitals, a very long address), pills on a new item, password shown then Hide, editing an item (password hidden, no pills), Archive from a search, the Archived page and an archived item, Back from it, Edit while archived. Also merged PR #29 into a scratch copy to see whether it fixes the new messages. Pull-to-refresh only checked with simulated finger drags; a real iPhone is still the real test.
+**What works well:** Archive is calm and reversible: the item page says "Archived on <date>. It's hidden from the list and search." with Unarchive right there, and a search miss offers "Look in Archived (1)". Login IDs refuse an empty box and a duplicate (capitals ignored) in plain words; a long email is cut off neatly in its pill; a tap fills the username box. The new-item password shows as he types with a clear "Hide", while editing an old item still starts hidden.
+**Findings:**
+1. NEW, same cause as run 6: archiving an item he found by searching lands him on "Nothing called “stream”. + Add “stream”". The confirmation ("Archived. Find it under “Archived”…") never shows (PR #29's cause), so the item just seems to vanish. "Look in Archived (1)" softens it. Small fix (clear the search after Archive, like PR #41 does for Delete): waiting, PR cap. Picture: `2026-12-01-archive-from-search.png` in the project's review folder.
+2. Wider, PR #29: none of the new messages show either ("Archived…", "Back in your list.", "Login ID saved / changed / removed."). Checked: with PR #29 merged into a scratch copy, "Saved." and the Archive message both appear, and all 213 tests pass. PR #29 now covers 12+ messages.
+3. Minor: login ID pills are 34 px tall (same as the order pills, run 10) and the "Unarchive" link in the archived bar is only 19 px tall on the phone (the full-size Unarchive button further down is fine). Next small fix once the pile shrinks.
+4. Watching: an older copy of the app on another device doesn't know about Archive; if it saves that item before updating, the item could come back unarchived. Nothing is lost, and the app updates itself while locked, so low risk.
+5. Still open, not repeated: #12, #13 (+ Q1), #16, #32, #33, #38, #40, #44, #46, #48, #50; PRs #29, #30, #31, #39, #41, #42, #43, #45, #47, #49, #51 waiting.
+**Actions:** picture in the project's review folder. No new issue and no new small-fix PR (8+ waiting, Q2 A). This log goes up on its own branch, stacked on PR #51, as a log-only PR.
+**Decisions:** Kept the Archive-from-search finding as a logged small fix rather than an issue, since it's the same one-line cause as PR #41. Didn't flag showing the new-item password as a risk: he asked for it, and it only shows on a new item.
+**Proposals:** none new; #1 and #2 still open.
 
 ### 2026-12-01 (run 12)
 **Reviewed:** nothing new: `main` still @ 18c78d8, no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2) or IMPROVEMENTS, no new comments on my PRs or issues. Deeper pass on **jobs 1 and 2, first-time setup and unlocking**, plus persona 3 (new device with the kit in hand). Last walked in runs 3-5.
