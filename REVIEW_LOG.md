@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 18c78d8 (main, unchanged since PR #37 merged; runs 6-11 were deeper passes)
+Last reviewed commit: 18c78d8 (main, unchanged since PR #37 merged; runs 6-12 were deeper passes)
 Last reviewed branch: main (no open builder PRs)
 
 ## Signals
@@ -39,10 +39,25 @@ _(none yet)_
 
 - 2026-11-30 (run 11): journey 03 (add and edit) also predates the redesign: it expects notes inside the edit form (they're on the item page now) and a "Saved" message, and doesn't cover the kind picker, moving between Everyday and Important, or documents. Real gap found there (#48). Second sighting of an out-of-date journey (with run 10's journey 04); one more and I'll propose refreshing the old journeys.
 
+- 2026-12-01 (run 12): journeys 01 and 02 are also out of date: 01 expects the empty list right after setup (recovery questions and the kit now come first) and doesn't cover the new-device path; 02 expects a Show/Hide control (removed on purpose). Third sighting of old journeys (runs 10, 11, 12) -> proposal #2.
+
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-12-01 (run 12)
+**Reviewed:** nothing new: `main` still @ 18c78d8, no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2) or IMPROVEMENTS, no new comments on my PRs or issues. Deeper pass on **jobs 1 and 2, first-time setup and unlocking**, plus persona 3 (new device with the kit in hand). Last walked in runs 3-5.
+**Tested:** `npm ci`, `npm test` (194/194), `npm run build`, `vite preview`. Headless Chromium at iPhone 13 and 1280x800, fake data only (`Fake-Master-Pass-2026`): too-short password, mismatched second box, box not ticked, create (about 0.3 s here), recovery questions screen (skipped), emergency kit on screen and printed to a Letter PDF, first list, reload, wrong password, same password in capitals, right password (about 0.3 s here; iPhone timing still needs his phone). Also a fresh "new phone" opening the app as the kit tells him to.
+**What works well:** the three setup checks come one at a time in plain words and nothing typed is lost; cursor starts in the password box on both screens; wrong password is calm and keeps what he typed, selected; "Print" is the big button on the kit, not "Continue"; the printed kit fits one page with long writing lines and correct steps.
+**Findings:**
+1. NEW: on a new phone, "Get my vault from Google Drive" (kit step 2) sits under "Create my vault", below the bottom of the screen on an iPhone and on a Mac window. With his master password in hand he'd type it into the boxes in front of him and get a new, empty vault ("Nothing saved yet"). Recoverable in four screens, but on his worst day. -> issue #50 (A/B/C, S).
+2. Minor, small fix waiting (PR cap): no "Caps Lock is on" hint on the unlock box; with the password drawn as dots and no Show button, he can't see why it fails.
+3. Minor, no action: right after creating the vault, the recovery questions screen asks for the master password a third time (needed to lock in the answers). Fine, just noticeable.
+4. Still open, not repeated: #12, #13 (+ Q1), #16, #32, #33, #38, #40, #44, #46, #48; PRs #29, #30, #31, #39, #41, #42, #43, #45, #47, #49 waiting.
+**Actions:** issue #50; picture in the project's review folder (`2026-12-01-new-device-drive-button-hidden.png`); proposal #2 (refresh journeys 01-04). No new small-fix PR (8 waiting). This log goes up on its own branch, stacked on PR #49, as a log-only PR.
+**Decisions:** Moving the Drive button is a change to how the first screen works for a new device, so issue only. Third out-of-date journey sighting, so opened proposal #2 per the rules.
+**Proposals:** #2 new; #1 still open.
 
 ### 2026-11-30 (run 11)
 **Reviewed:** nothing new: `main` still @ 18c78d8, no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2) or IMPROVEMENTS, no new comments on my PRs or issues. Deeper pass on **job 5, adding and editing an item** (last walked properly in run 3-4, before order pills, own categories and the Important timer setting).

@@ -15,6 +15,19 @@ Risk: runs take a few minutes longer (recovery setup runs 45 slow key checks).
 Decision: APPROVE / REJECT / PARK until <date or event>
 Reason (optional):
 
+### #2 Refresh the four oldest journeys to match the app as it is now   (opened 2026-12-01)
+Noticed: journeys 01-04 were written before the redesign and the new-device path, so I keep walking them "by hand" around steps that no longer exist, and I found a real gap each time I did.
+Evidence: REVIEW_LOG.md Signals > Drift: run 10 (journey 04, found #46), run 11 (journey 03, found #48), run 12 (journeys 01-02, found #50) (3 times).
+Change: e2e/journeys/ - edit four files, keeping every existing check that still applies:
+- `01-first-setup.md`: after "Create my vault" expect the recovery questions screen (try "Skip for now"), then the emergency kit with "Print" as the main button, then the empty list. Add: "Open with empty storage as a new phone would, and check 'Get my vault from Google Drive' can be found without scrolling."
+- `02-unlock.md`: remove "whether the show/hide control is there" (removed on purpose, his choice); add "type the right password in capitals: expect a calm refusal" and "if Face ID is set up, its button shows first".
+- `03-add-and-edit.md`: start with the kind picker; notes are added on the item page, not the form; add "move an item between Everyday and Important and check notes and documents stay"; add "press Return halfway through the form".
+- `04-search-and-copy.md`: replace Show/Hide with "tap the dots to see it large"; add "Return in search copies the best match (read the clipboard)", "Copy button on each row", "search a username shared by several items", "search an Important name while Important is locked".
+Expected effect: the journeys test the app he actually uses, so a regression in everyday copying, adding or getting back in on a new phone is caught every run, not only on deep-pass days.
+Risk: runs take a few minutes longer.
+Decision: APPROVE / REJECT / PARK until <date or event>
+Reason (optional):
+
 ## Applied
 _(none yet)_
 
