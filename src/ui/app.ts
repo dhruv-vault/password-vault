@@ -1978,14 +1978,15 @@ export class App {
       type: 'text',
       id: 'f-password',
       name: 'secret-value',
-      class: 'masked',
+      // A new item shows the password as he types it, so he can check it; editing keeps it hidden.
+      class: existing ? 'masked' : '',
       value: existing?.password ?? '',
       ...NO_SAVE,
       autocapitalize: 'off',
       autocorrect: 'off',
       spellcheck: 'false',
     });
-    const showPw = h('button', { type: 'button', class: 'ghost small' }, 'Show');
+    const showPw = h('button', { type: 'button', class: 'ghost small' }, existing ? 'Show' : 'Hide');
     showPw.addEventListener('click', () => {
       const hidden = password.classList.toggle('masked');
       showPw.textContent = hidden ? 'Show' : 'Hide';
