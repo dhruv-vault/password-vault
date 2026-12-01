@@ -202,6 +202,18 @@ export class App {
     for (const evt of ['pointerdown', 'keydown', 'scroll', 'touchstart']) {
       document.addEventListener(evt, activity, { passive: true, capture: true });
     }
+    // Escape closes a pop-up the same way as its Cancel / "Keep it" button (never the risky choice).
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      const dialogs = this.deps.root.querySelectorAll('.overlay');
+      const top = dialogs[dialogs.length - 1];
+      const dismiss = top?.querySelector<HTMLButtonElement>('[data-dismiss]');
+      if (dismiss && !dismiss.disabled) {
+        e.preventDefault();
+        e.stopPropagation();
+        dismiss.click();
+      }
+    });
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') {
         // Leaving the app (often to paste a username into a login page): the screen
@@ -313,7 +325,7 @@ export class App {
           h(
             'div',
             { class: 'actions' },
-            h('button', { type: 'button', onclick: () => close(false) }, 'Cancel'),
+            h('button', { type: 'button', 'data-dismiss': true, onclick: () => close(false) }, 'Cancel'),
             ok,
           ),
         ),
@@ -1369,7 +1381,7 @@ export class App {
         h(
           'div',
           { class: 'actions' },
-          h('button', { type: 'button', 'data-autofocus': true, onclick: () => dialog.remove() }, 'Keep it'),
+          h('button', { type: 'button', 'data-autofocus': true, 'data-dismiss': true, onclick: () => dialog.remove() }, 'Keep it'),
           h(
             'button',
             {
@@ -1595,7 +1607,7 @@ export class App {
           h('label', { for: 'bio-pw' }, 'Master password'),
           h('div', { class: 'pw-box' }, pw),
           error,
-          h('div', { class: 'actions' }, h('button', { type: 'button', onclick: close }, 'Cancel'), ok),
+          h('div', { class: 'actions' }, h('button', { type: 'button', 'data-dismiss': true, onclick: close }, 'Cancel'), ok),
         );
         form.onsubmit = async (e: Event) => {
           e.preventDefault();
@@ -1983,7 +1995,7 @@ export class App {
         h(
           'div',
           { class: 'actions' },
-          h('button', { type: 'button', 'data-autofocus': true, onclick: () => dialog.remove() }, 'Keep it'),
+          h('button', { type: 'button', 'data-autofocus': true, 'data-dismiss': true, onclick: () => dialog.remove() }, 'Keep it'),
           h(
             'button',
             {
