@@ -169,7 +169,7 @@ _Update this after every session: date, phase, what got done, what's next._
 
 - 2026-12-01 — Built Archive: put an item away without deleting it, see it under "Archived", bring it back with Unarchive. 203 unit tests, plus a browser click-through (phone and wide screen). Next: his OK on the PR.
 
-- 2026-12-01 — Stopped the phone's pull-down-to-refresh (it reloaded the page, which locks the vault). 213 unit tests, plus a phone-sized browser click-through with real finger drags. Next: his OK on the PR, then try it on his phone.
+- 2026-12-01 — Stopped the phone's pull-down-to-refresh (it reloaded the page, which locks the vault). 208 unit tests, plus a phone-sized browser click-through with real finger drags. Next: his OK on the PR, then try it on his phone.
 
 ## 8. Decisions log
 
