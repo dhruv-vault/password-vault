@@ -47,10 +47,25 @@ _(none yet)_
 
 - 2026-12-01 (run 14): two-device Google Drive sync has no journey (brief top job 8). Walked it for the first time with a fake Google Drive and found a real gap (#57). First sighting for sync; if it recurs I'll propose a sync journey.
 
+- 2026-12-02 (run 16): dated notes on items and his own item types have no journey (notes predate journey 03's refresh; item types are Settings). Found a real gap in notes (#60). Fits proposal #2 (journey 03) if approved.
+
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-12-02 (run 16)
+**Reviewed:** nothing new: `main` still @ fdb1f51, no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2) or IMPROVEMENTS (#1, #2), no new comments on my PRs or issues since run 15. Deeper pass on two areas never walked: **dated notes on items** and **his own item types** (Settings > + New item type), plus how notes behave when changes arrive from his other device.
+**Tested:** `npm ci`, `npm test` (213/213), build with the test Google ID. Headless Chromium, a "Mac" at 1280x800 and a "phone" at 390x844, separate profiles, one fake Google Drive, fake data only (`Fake-Master-Pass-2026`, `Streamflix`, `Acme Hardware`, `Demo Hardware`, `Lake Skiff`, `FAKE-HULL-123`, `FAKE-REG-999`, notes like "ref FAKE-REF-0042"): add an empty note, a two-line note, edit a note to blank, note button sizes, Back with a half-typed note; typing a note (and editing one) on the phone while the Mac saves another item, then syncing; the same with nothing new from the Mac (control); resizing the Mac window across the two-column width while typing a note; making "Boat registration" (no name first, then Text + Hidden boxes), using it under "+ Add", the item page, the list row, searching by box value and by type name.
+**What works well:** notes keep line breaks and show a clear date and time; a blank note is refused ("The note is empty."), and an empty Add note just puts the cursor in the box; own item types are easy: plain name check, boxes appear on the new item, no login boxes when unticked; the Hidden box isn't shown on the item page; the type's name shows on the row and is searchable.
+**Findings:**
+1. NEW, loses typing: a half-typed note (or a note being edited) is wiped, with no message, when this device syncs and the other device has saved anything at all. With nothing new from the other device, the note survives (control). Resizing a Mac window or turning a tablet across the two-column width does the same. Cause: the item page is redrawn when changes arrive. -> issue #60 (A: don't redraw while a note has typing, S). Picture: `2026-12-02-note-wiped-by-sync.png` in the project's review folder.
+2. Minor, in #60: the note's "Edit" link is about 26x32 px on the phone, right next to "Delete"; Back with a half-typed note drops it with no question (same family as #12).
+3. Not checked: removing an item type (my script's selector missed the Settings row; code says items keep their boxes). Next time.
+4. Still open, not repeated: #12, #13 (+ Q1), #16, #32, #33, #38, #40, #44, #46, #48, #50, #57; PRs #29, #30, #31, #39, #41, #42, #43, #45, #47, #49, #51, #56, #58, #59 waiting.
+**Actions:** issue #60 (label `reviewer`, assigned to Dhruv); picture in the project's review folder. No new small-fix PR (pile limit, Q2 A). This log goes up on its own branch, stacked on PR #59, as a log-only PR.
+**Decisions:** Filed as an issue, not a small fix: the change is in screen code (not off-limits) but it changes when the page redraws, and I'm at the PR limit anyway. Not NEEDS_DHRUV: it's a bug against "never lose anything", not a direction change.
+**Proposals:** none new; #1 and #2 still open.
 
 ### 2026-12-01 (run 15)
 **Reviewed:** nothing new: `main` still @ fdb1f51, no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2) or IMPROVEMENTS (#1, #2), no new comments on my PRs or issues since run 14. Deeper pass on **job 6, deleting safely** (last walked in run 6, before Archive existed), plus the **six looks** (never walked).
