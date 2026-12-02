@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 18)
+Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 19)
 Last reviewed branch: main (no open builder PRs)
 
 ## Signals
@@ -53,10 +53,25 @@ _(none yet)_
 
 - 2026-12-02 (run 18): documents on items (add, too-big file, open on the other device, delete vs edit across devices) have no journey. Walked them across two devices with the fake Google Drive and found a real gap (#64). Second sighting for documents (run 4 was the first); fits proposal #2 (journey 03) if approved.
 
+- 2026-12-02 (run 19): monthly backups (made, kept, pruned, reached after a password change or on a new phone) and the emergency kit after a password change have no journey. Walked backups for the first time with the fake Google Drive and a moved clock; found #66 and new evidence for #40. First sighting for backups.
+
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-12-02 (run 19)
+**Reviewed:** nothing new: `main` still @ fdb1f51, no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2) or IMPROVEMENTS (#1, #2), no comments from Dhruv on my PRs or issues since run 18. Deeper pass on the least-covered Must Have: **monthly backups in Google Drive** (never walked, only read in code), plus the **emergency kit after a master password change**.
+**Tested:** `npm ci`, `npm test` (213/213), build with the test Google ID. Headless Chromium, a "Mac" at 1280x800 and new "phones" at 390x844, separate profiles, one fake Google Drive, browser clock moved forward month by month for 14 months, fake data only (`Fake-Master-Pass-2026` / `-2027`, `Streamflix`, `Acme Hardware`, `Month Item 2…12`): connect Drive, add, delete, lock and unlock each month (with and without changes), count and name the backups, change the master password, put a backup in place of the main copy and open it on a new phone with the old password, remove the main copy from Drive and try "Get my vault from Google Drive" on a new phone, then sync the Mac again.
+**What works well:** backups are named plainly ("Vault backup 2027-04.pwvault") and hold only the locked box; after a password change the emergency kit opens straight away; if the main copy disappears from Drive, any device that still has the vault quietly puts it back on its next sync and says "Synced".
+**Findings:**
+1. NEW, trust (security, details only in NEEDS_DHRUV Q3): after changing the master password, the older backup copies in Drive still open with the old one (checked by opening one on a new phone), and the screen doesn't say so. Same for recovery answers. Builder's notes list it as a known limit, but he's never been told in plain words. -> issue #66 + NEEDS_DHRUV Q3 (A: re-lock the backups too, M).
+2. New evidence on #40 (backups he can't reach): the first backup is taken the moment Drive is connected, so it's empty; a backup is only made in months with a change, and after that change (7 backups over 14 fake months); Settings and the kit never mention backups; and on a new phone with the main copy gone, "Get my vault from Google Drive" says "No vault found in that Google Drive yet." with seven backups sitting there. -> comment on #40. Picture: `2026-12-02-backups-not-found-new-phone.png` in the project's review folder.
+3. Not a problem (checked): keeping 12 backups means 12 copies, not 12 months, so quiet months make the history longer, not shorter.
+4. Still open, not repeated: #12, #13 (+ Q1), #16, #32, #33, #38, #44, #46, #48, #50, #57, #60, #62, #64; PRs #29, #30, #31, #39, #41, #42, #43, #45, #47, #49, #51, #56, #58, #59, #61, #63, #65 waiting. Small fixes logged in runs 13-18 still waiting (PR pile limit, Q2 A).
+**Actions:** issue #66 (label `reviewer`, assigned to Dhruv); comment on #40; NEEDS_DHRUV Q3; picture in the project's review folder. No new small-fix PR (pile limit). This log goes up on its own branch, stacked on PR #65, as a log-only PR.
+**Decisions:** Q3 goes to Dhruv because it's a choice about how far a password change should reach (and touches sync, off-limits to me). Kept the public issue to the user-level symptom. Added the backup points to #40 instead of a new issue: same root problem, the safety net he can't reach.
+**Proposals:** none new; #1 and #2 still open.
 
 ### 2026-12-02 (run 18)
 **Reviewed:** nothing new: `main` still @ fdb1f51, no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2) or IMPROVEMENTS (#1, #2), no new comments on my PRs or issues since run 17. Deeper pass on **documents kept with an item** (only touched briefly in runs 4, 6 and 11), across two devices.
