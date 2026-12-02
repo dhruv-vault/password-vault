@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 17)
+Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 18)
 Last reviewed branch: main (no open builder PRs)
 
 ## Signals
@@ -51,10 +51,27 @@ _(none yet)_
 
 - 2026-12-02 (run 17): Face ID / Touch ID (switch on, unlock, Important with a fresh touch, a missing passkey, password change) has no journey. Walked it for the first time with Chrome's pretend fingerprint reader and found a real gap (#62). First sighting for Face ID; fits proposal #1 (Important journey) if approved.
 
+- 2026-12-02 (run 18): documents on items (add, too-big file, open on the other device, delete vs edit across devices) have no journey. Walked them across two devices with the fake Google Drive and found a real gap (#64). Second sighting for documents (run 4 was the first); fits proposal #2 (journey 03) if approved.
+
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-12-02 (run 18)
+**Reviewed:** nothing new: `main` still @ fdb1f51, no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2) or IMPROVEMENTS (#1, #2), no new comments on my PRs or issues since run 17. Deeper pass on **documents kept with an item** (only touched briefly in runs 4, 6 and 11), across two devices.
+**Tested:** `npm ci`, `npm test` (213/213), build with the test Google ID. Headless Chromium, a "Mac" at 1280x800 and a "phone" at 390x844 touch, separate profiles, one fake Google Drive, fake data only (`Fake-Master-Pass-2026`, `Lake Skiff`, `jane.doe@example.com`, `Fake-Boat-123!`, a fake `fake-hull-registration-scan.pdf`, an 11 MB fake `big-fake-video.mov`): add a document on the Mac, open it on the phone, button sizes, a too-big file alone and mixed with a small one, delete the item on the phone while the Mac edits it, open the document afterwards on both, sync again.
+**What works well:** a document added on the Mac reaches the phone and opens there; deleting an item removes its document from Drive too; Drive only ever holds the locked file.
+**Findings:**
+1. NEW, a document stranded on one device: phone deletes an item, Mac (not yet synced) edits it, the edit wins and the item comes back still listing its document, but the document is gone from Drive. The phone says "still on its way from Google Drive. Try again in a moment." forever; only the Mac has it. Sync is off-limits -> issue #64 (A: put it back from the device that has it + honest message, S/M). Picture: `2026-12-02-document-stuck-on-its-way.png` in the project's review folder.
+2. NEW, small fix waiting (PR cap, Q2 A): picking a file over 10 MB does nothing at all: no message, no document. The "too big" message is written, then the page redraws and wipes it (same family as PR #29, but this message isn't a pop-up so #29 doesn't cover it). Fix: only redraw if something was added, or show it as a pop-up message.
+3. Second sighting (first in run 8): pop-up messages are one line on the phone and cut off; today's "This document is still on its way from Go…" lost its key words. Small fix waiting (PR cap): let the message wrap to two lines.
+4. Minor: a document's Open and Delete links are 20 px tall on the phone, side by side (Apple suggests 44). Same family as the note's Edit link (run 16).
+5. Not repeated: the delete question still doesn't say documents go too (#40).
+6. Still open, not repeated: #12, #13 (+ Q1), #16, #32, #33, #38, #40, #44, #46, #48, #50, #57, #60, #62; PRs #29, #30, #31, #39, #41, #42, #43, #45, #47, #49, #51, #56, #58, #59, #61, #63 waiting.
+**Actions:** issue #64 (label `reviewer`, assigned to Dhruv); picture in the project's review folder. No new small-fix PR (pile limit, Q2 A). This log goes up on its own branch, stacked on PR #63, as a log-only PR.
+**Decisions:** Issue rather than NEEDS_DHRUV: it breaks "never lose anything", not a direction choice. Kept the three small screen fixes in the log instead of opening PRs, as agreed in Q2 A, until some of the pile is merged.
+**Proposals:** none new; #1 and #2 still open.
 
 ### 2026-12-02 (run 17)
 **Reviewed:** nothing new: `main` still @ fdb1f51, no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2) or IMPROVEMENTS (#1, #2), no new comments on my PRs or issues since run 16. Deeper pass on **Face ID / Touch ID** (never walked by me before; read in code only in runs 3-5), plus run 16's leftover: **removing one of his own item types**.
