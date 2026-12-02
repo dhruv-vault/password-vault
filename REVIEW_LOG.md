@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged)
+Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 17)
 Last reviewed branch: main (no open builder PRs)
 
 ## Signals
@@ -49,10 +49,26 @@ _(none yet)_
 
 - 2026-12-02 (run 16): dated notes on items and his own item types have no journey (notes predate journey 03's refresh; item types are Settings). Found a real gap in notes (#60). Fits proposal #2 (journey 03) if approved.
 
+- 2026-12-02 (run 17): Face ID / Touch ID (switch on, unlock, Important with a fresh touch, a missing passkey, password change) has no journey. Walked it for the first time with Chrome's pretend fingerprint reader and found a real gap (#62). First sighting for Face ID; fits proposal #1 (Important journey) if approved.
+
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-12-02 (run 17)
+**Reviewed:** nothing new: `main` still @ fdb1f51, no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2) or IMPROVEMENTS (#1, #2), no new comments on my PRs or issues since run 16. Deeper pass on **Face ID / Touch ID** (never walked by me before; read in code only in runs 3-5), plus run 16's leftover: **removing one of his own item types**.
+**Tested:** `npm ci`, `npm test` (213/213), `npm run build`, `vite preview` (on `localhost`: passkeys refuse a bare IP address). Headless Chromium with Chrome's pretend fingerprint reader (PRF on) at 390x844 touch, and 1280x800 for item types, fake data only (`Fake-Master-Pass-2026` / `-2027`, `Streamflix`, `Demo Bank` (Important), `Lake Skiff`, `FAKE-HULL-123`, `FAKE-REG-999`): switch on in Settings, lock, unlock by Face ID, search an Important name afterwards, open Important with a fresh touch, a refused glance, the passkey removed from the device (three taps), Settings afterwards, switch off and on twice, change master password then try Face ID. Item types: make "Boat registration" (Text + Hidden), add an item, remove the type, open, edit and save the item, check "+ Add".
+**What works well:** switching on is two calm steps (password, then glance) and a wrong password is refused plainly; Face ID unlock opens Everyday only and the Important bar and "Look in Important too" behave as they do after a password unlock; opening Important offers Face ID first with the password underneath; after a master password change, the first Face ID tap says exactly why it's off and what to do, and the button goes away. Removing an item type asks first, says items keep their boxes, and they do (the Hidden value survives an edit and save).
+**Findings:**
+1. NEW, dead end (and the one he already hit on 2026-11-29): if the passkey is gone, every Face ID tap says "didn’t finish. Try again, or type your master password.", the button stays, and Settings still says "✓ On for this device". Each switch-on also leaves another passkey named just "Vault" (3 after two off/on cycles), so tidying Passwords can remove the live one again. -> issue #62 (A: say what to do, name passkeys by device and date, S). Picture: `2026-12-02-face-id-passkey-gone.png` in the project's review folder.
+2. Minor, in #62: the Important box says "Enter your master password…" right above the Face ID button.
+3. Minor, no action: changing the master password doesn't mention that Face ID will be switched off; he finds out (clearly) on the next Face ID tap.
+4. Test-tool quirk, not filed: after toggling the pretend reader's "verified" setting, re-switching on reported "cancelled"; a clean run without that toggle worked every time. A real iPhone is the real test.
+5. Still open, not repeated: #12, #13 (+ Q1), #16, #32, #33, #38, #40, #44, #46, #48, #50, #57, #60; PRs #29, #30, #31, #39, #41, #42, #43, #45, #47, #49, #51, #56, #58, #59, #61 waiting.
+**Actions:** issue #62 (label `reviewer`, assigned to Dhruv); picture in the project's review folder. No new small-fix PR (pile limit, Q2 A). This log goes up on its own branch, stacked on PR #61, as a log-only PR.
+**Decisions:** Issue, not a small fix: the wording part is small, but naming passkeys touches the Face ID code next to the key-sealing code, which deserves the builder's eye. Not a security issue: nothing is exposed, it's a way of getting stuck.
+**Proposals:** none new; #1 and #2 still open.
 
 ### 2026-12-02 (run 16)
 **Reviewed:** nothing new: `main` still @ fdb1f51, no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2) or IMPROVEMENTS (#1, #2), no new comments on my PRs or issues since run 15. Deeper pass on two areas never walked: **dated notes on items** and **his own item types** (Settings > + New item type), plus how notes behave when changes arrive from his other device.
