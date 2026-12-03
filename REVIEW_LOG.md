@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 21)
+Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 22)
 Last reviewed branch: main (no open builder PRs)
 
 ## Signals
@@ -59,10 +59,24 @@ _(none yet)_
 
 - 2026-12-03 (run 21): the app switching itself to a newly published version (noted as uncovered in run 3) still has no journey. Walked it for the first time by publishing a second build mid-session; found #69. First sighting.
 
+- 2026-12-03 (run 22): the vault open in two windows on one Mac (installed app plus a tab, or two tabs) has no journey. Walked it for the first time; found real data loss (#71). First sighting.
+
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-12-03 (run 22)
+**Reviewed:** nothing new: `main` still @ fdb1f51, no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2), no comments from Dhruv on my PRs or issues since run 21. Deeper pass on run 21's leftover, never walked: **the vault open in two windows on the same Mac**.
+**Tested:** `npm ci`, `npm test` (213/213), `npm run build`, `vite preview`. Headless Chromium at 1280x800, one browser profile with two or three windows, fake data only (`Fake-Master-Pass-2026`, `Streamflix`, `Acme Hardware`, `Demo Library`, `Lake Skiff`, `jane.doe@example.com`, `Fake-Pass-123!`): both windows unlocked, each adds an item, then a fresh window checks what was really kept; three ways: Google Drive not connected, connected and online (fake Google Drive from the builder's sync test), connected but offline with the first window closed before the second saves.
+**What works well:** with Drive connected and online, the next sync quietly puts back anything one window wiped; no errors in the page; each window works normally on its own.
+**Findings:**
+1. NEW, data loss: a save in one window writes its own copy over the one on the device, so an item saved in the other window disappears with no warning (both say saved). Without Drive, each window wipes the other's latest item in turn. With Drive but offline, window 1 said "Offline. Changes are saved here and will sync later.", and once back online the item was gone for good from the Mac and from Drive. Save code is off-limits -> issue #71 (A: one window at a time with "Use this window instead"; B: re-read and merge before each save; S/M). Picture: `2026-12-03-second-window-wipes-item.png` in the project's review folder.
+2. Mostly a Mac problem: on iPhone the home-screen app and Safari keep separate storage. Chrome's installed app shares storage with Chrome tabs, so it applies there.
+3. Still open, not repeated: #12, #13 (+ Q1), #16, #32, #33, #38, #40, #44, #46, #48, #50, #57, #60, #62, #64, #66 (+ Q3), #69; PRs #29-#31, #39, #41-#43, #45, #47, #49, #51, #56, #58, #59, #61, #63, #65, #67, #68, #70 waiting. Small fixes logged in runs 13-20 still waiting (PR pile limit, Q2 A).
+**Actions:** issue #71 (label `reviewer`, assigned to Dhruv); picture in the project's review folder. No new small-fix PR (pile limit, Q2 A). This log goes up on its own branch, stacked on PR #70, as a log-only PR.
+**Decisions:** Issue rather than NEEDS_DHRUV: it breaks "never lose a password", so fixing it isn't a direction choice; I offered two ways and a pick in the issue. Not a security issue: nothing is exposed.
+**Proposals:** none new; #1 and #2 still open.
 
 ### 2026-12-03 (run 21)
 **Reviewed:** nothing new: `main` still @ fdb1f51, no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2), no comments from Dhruv on my PRs or issues since run 20. Deeper pass on one thing never walked: **the app switching itself to a newly published version** (built in PR #28; read in code only in run 3, item 6).
