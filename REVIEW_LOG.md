@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 19)
+Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 20)
 Last reviewed branch: main (no open builder PRs)
 
 ## Signals
@@ -55,10 +55,26 @@ _(none yet)_
 
 - 2026-12-02 (run 19): monthly backups (made, kept, pruned, reached after a password change or on a new phone) and the emergency kit after a password change have no journey. Walked backups for the first time with the fake Google Drive and a moved clock; found #66 and new evidence for #40. First sighting for backups.
 
+- 2026-12-03 (run 20): the printed emergency kit and the small-screen layouts (flip phone cover, closed foldable, phone on its side) have no journey. Walked both for the first time; nothing broken, one small tap-size gap. First sighting.
+
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-12-03 (run 20)
+**Reviewed:** nothing new: `main` still @ fdb1f51, no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2), no comments from Dhruv on my PRs or issues since run 19. Deeper pass on two things never walked: **the emergency kit as printed paper** (persona 3 has only this sheet on a new device) and **the small screens** he named (flip phone outside screen, closed foldable, phone on its side).
+**Tested:** `npm ci`, `npm test` (213/213), `npm run build`, `vite preview`. Headless Chromium, fake data only (`Fake-Master-Pass-2026`, `Streamflix Premium Family Plan`, `Demo Bank` (Important), `Acme Hardware`, `jane.doe@example.com`, `Fake-Pass-123!`). Kit: printed to Letter-size PDF from a phone-size window in Plain (light and dark), Brass, Ledger, Signal, Harbour and Field. Screens at 260x300 and 240x320 (flip cover), 344x882 (closed foldable), 844x390 (phone on its side), 390x844: setup, recovery screen, kit, kind picker, add form, item page, list, lock, wrong then right password, Important locked bar and its password box, delete question, Settings; checked for sideways scrolling, cut-off text and small buttons.
+**What works well:** the kit prints as one clean black-on-white page in every look, even with the phone in dark mode (no dark background wasting ink), with the web address in bold, numbered steps, and long blank lines for handwriting; buttons and the yellow "print this" box don't print. On the flip cover nothing scrolls sideways, every pop-up fits, long names are cut neatly with "…", and the item page puts Copy username / Copy password right at the top. Phone on its side switches to list-and-item side by side and both Copy buttons are on screen without scrolling.
+**Findings:**
+1. NEW, small fix waiting (PR cap, Q2 A): the "Lock now" link in the "Important is open" bar is 17 px tall on a phone and 15 px on the flip cover (Apple suggests 44). It's the one button that shuts his bank passwords away on purpose. Fix: give it the same full-size tap area as the other buttons.
+2. Minor, no action: on the flip cover and with the phone on its side, the "Important is open… Lock now" bar sits below the bottom of the screen, so he only sees it if he scrolls. Worth a look only if he uses the cover screen for Important items.
+3. Minor, no action: on the 300 px-tall cover screen the "Google Drive: not connected" line plus "Connect Google Drive" button take a third of the screen before the list starts. In normal use (Drive connects on unlock) it's one short line, so it only matters offline.
+4. Not checked: the kit text when recovery questions are set up (my script didn't get past the questions screen in time); read from code, it says to tap "Forgot it?" and not to write the answers on the sheet, which is right.
+5. Still open, not repeated: #12, #13 (+ Q1), #16, #32, #33, #38, #40, #44, #46, #48, #50, #57, #60, #62, #64, #66 (+ Q3); PRs #29, #30, #31, #39, #41, #42, #43, #45, #47, #49, #51, #56, #58, #59, #61, #63, #65, #67 waiting. Small fixes logged in runs 13-18 still waiting (PR pile limit, Q2 A).
+**Actions:** none outside this log: no new issue (nothing broken) and no new small-fix PR (pile limit, Q2 A). This log goes up on its own branch, stacked on PR #67, as a log-only PR.
+**Decisions:** Kept the "Lock now" size as a logged small fix rather than an issue: it's exactly the kind of fix the charter lets me do myself once the pile shrinks. Didn't file the off-screen bar or the Drive line: borderline, and they'd be noise until he says he uses the cover screen.
+**Proposals:** none new; #1 and #2 still open.
 
 ### 2026-12-02 (run 19)
 **Reviewed:** nothing new: `main` still @ fdb1f51, no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2) or IMPROVEMENTS (#1, #2), no comments from Dhruv on my PRs or issues since run 18. Deeper pass on the least-covered Must Have: **monthly backups in Google Drive** (never walked, only read in code), plus the **emergency kit after a master password change**.
