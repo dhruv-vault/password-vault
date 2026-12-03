@@ -24,6 +24,7 @@ Your answer:
 
 ### 3. Your old master password still opens the older backup copies in Google Drive   (asked 2026-12-02)
 I changed a test vault's master password and then tried the old one on a backup copy from before the change: it opened, with everything that was in it at the time. The same goes for old recovery answers. So if you ever change your master password because you think someone saw it, anyone who also gets into your Google account could still open the older copies with the old password, until those copies are cleared out (the app keeps the last 12). The app doesn't tell you this. (Issue #66; the details are only here.)
+Related (found 2026-12-03, issue #73): any of your devices that hasn't synced since the change also still opens with the old password, until you next open it while online.
 - **A.** When you change the master password or recovery questions, the app also changes the lock on the backup copies in Drive, so the old one stops working everywhere, and says so in one line. **(my pick: it does what you'd expect when you change a password)**
 - **B.** Leave the backups as they are, but say it plainly on the Change master password screen, with a button to delete the older backups if you want to.
 - **C.** Leave it as it is (it's already noted as a known limit in the builder's notes).

@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 22)
+Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 23)
 Last reviewed branch: main (no open builder PRs)
 
 ## Signals
@@ -61,10 +61,25 @@ _(none yet)_
 
 - 2026-12-03 (run 22): the vault open in two windows on one Mac (installed app plus a tab, or two tabs) has no journey. Walked it for the first time; found real data loss (#71). First sighting.
 
+- 2026-12-03 (run 23): changing the master password on one device and then using another device has no journey (run 9 walked the change on one device only). Walked it for the first time across two devices; found #73. Fits proposal #1's recovery-and-master-password journey if approved.
+
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-12-03 (run 23)
+**Reviewed:** nothing new: `main` still @ fdb1f51, no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2), no comments from Dhruv on my PRs or issues since run 22. Deeper pass on something never walked: **changing the master password on one device, then picking up the other** (run 9 changed it on one device only; run 19 looked at backups afterwards).
+**Tested:** `npm ci`, `npm test` (213/213), build with the test Google ID. Headless Chromium, a "Mac" at 1280x800 and a "phone" at 390x844 with Chrome's pretend fingerprint reader, separate profiles, the builder's fake Google Drive, fake data only (`Fake-Master-Pass-2026` -> `Fake-Master-Pass-2027`, `Streamflix`, `Fake-Pass-123!`): Mac creates and connects; phone gets the vault from Drive and switches Face ID on; Mac changes the password; phone tries the new password, then Face ID, then locks and tries old and new again; phone reloads and tries Face ID.
+**What works well:** the Mac syncs the change straight away and opens the emergency kit to write the new one down; the phone picks up the new password quietly on its next sync with nothing lost; once Face ID is tapped after the change, its message ("switched off because your master password… changed… switch it on again in Settings") is clear.
+**Findings:**
+1. NEW, stuck: on the phone, the **new** password is refused with "That master password didn't work" until the phone syncs, and it can't sync until it's unlocked; the **old** one works once, then never again. No screen explains it, and the Mac's change screen promised "Other devices switch to the new password when they next sync." "Use the vault in Google Drive instead" sits right under the error (ties to #33). -> issue #73 (A: two lines of wording, S; B: try the typed password on Drive's copy, M). Picture: `2026-12-03-new-password-refused-other-device.png` in the project's review folder.
+2. New evidence on #62: after the change reached the phone, Settings still said "✓ On for this device" and the Face ID button stayed until tapped once; the Mac never says Face ID will need switching on again elsewhere. -> comment on #62.
+3. Same root as Q3 (no new question): a device that hasn't synced keeps opening with the old password, so a password changed "because someone saw it" still opens a tablet in a drawer until that tablet is next unlocked online. Builder's notes list it as a known limit. Added one line to Q3.
+4. Still open, not repeated: #12, #13 (+ Q1), #16, #32, #33, #38, #40, #44, #46, #48, #50, #57, #60, #64, #66 (+ Q3), #69, #71; PRs #29-#31, #39, #41-#43, #45, #47, #49, #51, #56, #58, #59, #61, #63, #65, #67, #68, #70, #72 waiting. Small fixes logged in runs 13-20 still waiting (PR pile limit, Q2 A).
+**Actions:** issue #73 (label `reviewer`, assigned to Dhruv); comment on #62; one line added to NEEDS_DHRUV Q3; picture in the project's review folder. No new small-fix PR (pile limit, Q2 A). This log goes up on its own branch, stacked on PR #72, as a log-only PR.
+**Decisions:** Issue, not a small fix: option A is only wording, but the refusal message sits in the unlock flow next to sync behaviour, and the builder may prefer B; I gave both. Not NEEDS_DHRUV: no direction choice, just a dead end.
+**Proposals:** none new; #1 and #2 still open.
 
 ### 2026-12-03 (run 22)
 **Reviewed:** nothing new: `main` still @ fdb1f51, no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2), no comments from Dhruv on my PRs or issues since run 21. Deeper pass on run 21's leftover, never walked: **the vault open in two windows on the same Mac**.
