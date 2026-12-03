@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 20)
+Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 21)
 Last reviewed branch: main (no open builder PRs)
 
 ## Signals
@@ -57,10 +57,25 @@ _(none yet)_
 
 - 2026-12-03 (run 20): the printed emergency kit and the small-screen layouts (flip phone cover, closed foldable, phone on its side) have no journey. Walked both for the first time; nothing broken, one small tap-size gap. First sighting.
 
+- 2026-12-03 (run 21): the app switching itself to a newly published version (noted as uncovered in run 3) still has no journey. Walked it for the first time by publishing a second build mid-session; found #69. First sighting.
+
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-12-03 (run 21)
+**Reviewed:** nothing new: `main` still @ fdb1f51, no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2), no comments from Dhruv on my PRs or issues since run 20. Deeper pass on one thing never walked: **the app switching itself to a newly published version** (built in PR #28; read in code only in run 3, item 6).
+**Tested:** `npm ci`, `npm test` (213/213), two production builds (the second with one harmless extra line) served from a local folder I could swap mid-session, so the service worker saw a real "new version published". Headless Chromium at 390x844 (touch) and 1280x800, fake data only (`Fake-Master-Pass-2026`, `Streamflix`, `Acme Hardware`, `jane.doe@example.com`, `Fake-Pass-123!`): new version arrives while adding an item; then tapping Lock; then unlocking on the new version; a new version arrives while editing, then auto-lock (set to 1 minute) fires; a control run of the same auto-lock with no update waiting; a new version arrives while the master password is half typed.
+**What works well:** the switch never happened while he was typing an item or his master password (boxes kept their text); tapping Lock moved to the new version within a second or two and every item was there after unlocking; nothing broke on either screen size and no errors in the page.
+**Findings:**
+1. NEW, trust: if an update is waiting when auto-lock fires, the app reloads into the new version at once and the line "Locked because nobody was using it." disappears; he sees the plain welcome line instead. Control run without an update keeps the line. Once PR #43 lands, its "What you were typing wasn't saved." warning would vanish the same way. -> issue #69 (S: carry the one-line reason across the reload, or hold the update until he's back). Picture: `2026-12-03-autolock-reason-lost-on-update.png` in the project's review folder.
+2. Minor, no action: the check for a new version only happens when the app comes back to the front or is first opened, so an update that lands while he's on the unlock screen and then clears the box waits until next time. That's fine; nothing is lost.
+3. Not checked: two Mac tabs open at once (one locked, one unlocked) when an update arrives. Read from code: the locked tab switches, the open one waits until it locks; the app is one file, so the open tab shouldn't miss anything. Worth a real check another day.
+4. Still open, not repeated: #12, #13 (+ Q1), #16, #32, #33, #38, #40, #44, #46, #48, #50, #57, #60, #62, #64, #66 (+ Q3); PRs #29-#31, #39, #41-#43, #45, #47, #49, #51, #56, #58, #59, #61, #63, #65, #67, #68 waiting. Small fixes logged in runs 13-20 still waiting (PR pile limit, Q2 A).
+**Actions:** issue #69 (label `reviewer`, assigned to Dhruv); picture in the project's review folder. No new small-fix PR (pile limit, Q2 A). This log goes up on its own branch, stacked on PR #68, as a log-only PR.
+**Decisions:** Issue, not a small fix: the change sits in the update code next to the service worker and the auto-lock (both off-limits to me), so it's the builder's to make. Not NEEDS_DHRUV: no direction choice, just a missing message.
+**Proposals:** none new; #1 and #2 still open.
 
 ### 2026-12-03 (run 20)
 **Reviewed:** nothing new: `main` still @ fdb1f51, no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2), no comments from Dhruv on my PRs or issues since run 19. Deeper pass on two things never walked: **the emergency kit as printed paper** (persona 3 has only this sheet on a new device) and **the small screens** he named (flip phone outside screen, closed foldable, phone on its side).
