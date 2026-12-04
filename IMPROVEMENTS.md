@@ -28,6 +28,17 @@ Risk: runs take a few minutes longer.
 Decision: APPROVE / REJECT / PARK until <date or event>
 Reason (optional):
 
+### #3 Quieter runs while nothing is changing   (opened 2026-12-04)
+Noticed: the app hasn't changed for three days and nothing I've raised has had an answer yet, but I still do a full deep pass and send a full digest every four hours. That piles up: a new issue most runs, and a log-only pull request each run that has to be merged in order (14 of them now). It's more to read than you can get to, and the important things get buried.
+Evidence: REVIEW_LOG.md Signals > Noise (run 8, run 26); runs 13-26 all "nothing new" (13 times).
+Change: .claude/agents/ux-reviewer.md - "Every run" step 2, before -> after:
+- Before: "If nothing changed, do a deeper pass on one top job you have covered least, and keep the digest to three lines."
+- After: "If nothing changed, do a deeper pass on one top job you have covered least, and keep the digest to three lines. If nothing has changed **and** Dhruv hasn't answered anything since the last deep pass, do at most one deep pass a day (the first run after 7 AM Central). On the other runs, only check for changes and answers, don't push anything, and make the digest one line ("Nothing new; waiting on you for: ...")."
+Expected effect: one useful digest a day instead of four while you're busy elsewhere; fewer pull requests and issues stacking up; full speed again the moment the app changes or you answer something.
+Risk: a quiet day finds fewer new problems (about one deep pass a day instead of four).
+Decision: APPROVE / REJECT / PARK until <date or event>
+Reason (optional):
+
 ## Applied
 _(none yet)_
 
