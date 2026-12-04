@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 26)
+Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 27)
 Last reviewed branch: main (no open builder PRs)
 
 ## Signals
@@ -71,10 +71,25 @@ _(none yet)_
 
 - 2026-12-04 (run 26): no journey checks the app with a keyboard only, with a screen reader, or with bigger text (all journeys assume default text size and a mouse or finger). Walked it for the first time; found #78. First sighting.
 
+- 2026-12-04 (run 27): journey 04 step 5 checks only the plain 30-second wipe; nothing checks the clipboard after closing or reloading the app, or what happens to something copied elsewhere meanwhile. Walked it for the first time; found #80. Fits proposal #2's journey 04 refresh if approved.
+
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-12-04 (run 27)
+**Reviewed:** nothing new: `main` still @ fdb1f51, no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments from Dhruv on my PRs or issues since run 26. Proposal #3 (quieter runs) isn't approved, so I still did a deep pass. Topic, never walked beyond the basic 30 s check: **does a copied password really get wiped?** (job 4's "trust it gets wiped").
+**Tested:** `npm ci`, `npm test` (213/213), `npm run build`, `vite preview`. Headless Chromium at 390x844, browser clock, clipboard read back, fake data only (`Fake-Master-Pass-2026`, `Acme Hardware`, `jane.doe@example.com`, `Fake-Pass-123!`, `42 Elm Street`, `Code 481516`): copy then wait 31 s; copy then auto-lock; copy then close the tab after 2 s; copy then reload; copy then switch to another tab for 31 s; copy, then copy something else in another tab within 30 s; something copied elsewhere after the wipe, then auto-lock. iPhone Safari's background behaviour read from code only.
+**What works well:** the plain 30 s wipe works and the message says so; a lock clears it; a wipe that's already happened never touches anything he copies later (the address survived an auto-lock); switching tabs on the Mac doesn't stop the timer.
+**Findings:**
+1. NEW, trust: copy a password, then close the app (or reload) within 30 s, and the password stays on the clipboard until something else is copied, although the message said "clears in 30 s". On iPhone, by the code, a wipe that falls while he's in Safari waits until he opens Vault again and taps. -> issue #80 (A: remember a wipe is owed and do it on next open, plus honest wording, S; B: wording only, S; C: a "Clear now" button, M). Picture: `2026-12-04-clipboard-left-after-close.png` in the project's review folder.
+2. Minor, in #80: something he copies in another app within 30 s of a password (say an emailed code) is wiped by the timer. A web page can't check the clipboard first, so it's a trade-off; noted, not filed alone.
+3. Test note for future runs: click Copy, then wait a moment before moving the browser clock, or the wipe timer isn't set yet and results look wrong (my first pass did this).
+4. Still open, not repeated: #12, #13 (+ Q1), #16, #32, #33, #38, #40, #44, #46, #48, #50, #57, #60, #62, #64, #66 (+ Q3), #69, #71, #73, #76, #78; PRs #29-#31, #39, #41-#43, #45, #47, #49, #51, #56, #58, #59, #61, #63, #65, #67, #68, #70, #72, #74, #75, #77, #79 waiting. Small fixes logged in runs 13-26 still waiting (PR pile limit, Q2 A).
+**Actions:** issue #80 (label `reviewer`, assigned to Dhruv); picture in the project's review folder. No new small-fix PR (pile limit, Q2 A; and clipboard behaviour is off-limits). This log goes up on its own branch, stacked on PR #79, as a log-only PR.
+**Decisions:** Issue, not NEEDS_DHRUV: it breaks a promise the app makes on screen, so fixing it isn't a direction choice. Described only the user-level symptom, which is the whole problem; nothing more to hide.
+**Proposals:** none new; #1, #2 and #3 still open.
 
 ### 2026-12-04 (run 26)
 **Reviewed:** nothing new: `main` still @ fdb1f51, no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2), no comments from Dhruv on my PRs or issues since run 25. Deeper pass on something never walked: **reading and getting around the app without a mouse or perfect eyesight** (bigger text, contrast, keyboard only, screen reader names).
