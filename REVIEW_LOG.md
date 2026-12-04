@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 24)
+Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 25)
 Last reviewed branch: main (no open builder PRs)
 
 ## Signals
@@ -65,10 +65,24 @@ _(none yet)_
 
 - 2026-12-04 (run 24): a full-size vault (hundreds of items) has no journey; every journey uses two or three items. Walked it for the first time with 250 fake items; speed is fine, found one everyday annoyance (Back loses your place). First sighting.
 
+- 2026-12-04 (run 25): persona 3's worst day, a new phone **and** a forgotten master password (recovery answers on a vault just fetched from Drive), has no journey; run 9 walked recovery on one device only. Walked it for the first time; found #76. Fits proposal #1's recovery journey if approved.
+
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-12-04 (run 25)
+**Reviewed:** nothing new: `main` still @ fdb1f51, no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2), no comments from Dhruv on my PRs or issues since run 24. Deeper pass on persona 3's worst day, never walked: **a new phone and a forgotten master password**, getting in with the recovery answers on a vault just copied from Google Drive.
+**Tested:** `npm ci`, `npm test` (213/213), build with the test Google ID. Headless Chromium, a "Mac" at 1280x800 and a "phone" at 390x844 (touch), separate profiles, the builder's fake Google Drive, fake data only (`Fake-Master-Pass-2026` -> `Fake-Master-Pass-2027`, made-up answers like `rusty`, `maple street`, `Streamflix`, `Demo Bank` (Important)): Mac creates, sets 10 questions (12 s), connects, adds two items; phone "Get my vault from Google Drive" -> "Forgot it?" -> 8 answers in capitals -> "Not now" -> list -> Settings > Change master password; lock, "Forgot it?" again with answers 3-10 -> new password -> kit; Mac then tries old and new passwords.
+**What works well:** the kit's steps match the screens; after fetching, "Forgot it?" is right there; capitals don't matter and blank answers are skipped, so 8 answers opened in about 0.3 s; Drive connected by itself on the answers tap; both Everyday and Important opened; the offer of a new password is plain and kind; saving it goes straight to the emergency kit and syncs.
+**Findings:**
+1. NEW, stuck: after "Not now", Settings > Change master password asks for the **current** master password, the one he just said he forgot; switching on Face ID and editing the questions want it too. The only way out is Lock -> "Forgot it?" -> answer again, and nothing says so. -> issue #76 (A: keep the no-old-password change open until the vault locks, S; B: words only, S). Picture: `2026-12-04-not-now-then-stuck.png` in the project's review folder.
+2. Seen again, not repeated: after the phone chose a new password, the Mac opened once with the old one and then refused it (#73). Right after "Get my vault from Google Drive", the unlock screen still offers "Use the vault in Google Drive instead" (#33), which reads oddly on a device that just did exactly that.
+3. Still open, not repeated: #12, #13 (+ Q1), #16, #32, #33, #38, #40, #44, #46, #48, #50, #57, #60, #62, #64, #66 (+ Q3), #69, #71, #73; PRs #29-#31, #39, #41-#43, #45, #47, #49, #51, #56, #58, #59, #61, #63, #65, #67, #68, #70, #72, #74, #75 waiting. Small fixes logged in runs 13-24 still waiting (PR pile limit, Q2 A).
+**Actions:** issue #76 (label `reviewer`, assigned to Dhruv); picture in the project's review folder. No new small-fix PR (pile limit, Q2 A). This log goes up on its own branch, stacked on PR #75, as a log-only PR.
+**Decisions:** Issue, not a small fix: the better answer (A) changes how the rescue is held in the session, which is off-limits to me; B is wording but only half fixes it. Not NEEDS_DHRUV: a dead end, not a direction choice.
+**Proposals:** none new; #1 and #2 still open.
 
 ### 2026-12-04 (run 24)
 **Reviewed:** nothing new: `main` still @ fdb1f51, no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2), no comments from Dhruv on my PRs or issues since run 23. Deeper pass on something never walked: **a full-size vault** (every earlier run used two to a dozen items; he'll move in a few hundred once import or typing catches up), on a phone with the processor slowed 4x to stand in for an older iPhone.
