@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 23)
+Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 24)
 Last reviewed branch: main (no open builder PRs)
 
 ## Signals
@@ -63,10 +63,25 @@ _(none yet)_
 
 - 2026-12-03 (run 23): changing the master password on one device and then using another device has no journey (run 9 walked the change on one device only). Walked it for the first time across two devices; found #73. Fits proposal #1's recovery-and-master-password journey if approved.
 
+- 2026-12-04 (run 24): a full-size vault (hundreds of items) has no journey; every journey uses two or three items. Walked it for the first time with 250 fake items; speed is fine, found one everyday annoyance (Back loses your place). First sighting.
+
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-12-04 (run 24)
+**Reviewed:** nothing new: `main` still @ fdb1f51, no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2), no comments from Dhruv on my PRs or issues since run 23. Deeper pass on something never walked: **a full-size vault** (every earlier run used two to a dozen items; he'll move in a few hundred once import or typing catches up), on a phone with the processor slowed 4x to stand in for an older iPhone.
+**Tested:** `npm ci`, `npm test` (213/213), `npm run build`, `vite preview`. Headless Chromium, phone at 390x844 (touch) and Mac at 1280x800, fake data only (`Fake-Master-Pass-2026`, 250 logins like `Granite Bank 9` / `jane.doe+9@example.com` / `Fake-Pass-9!`, then 60 `Demo Shop` items spread over five categories): added all 250 through the screens, timing each save; then, slowed 4x: typing a search, Return to copy, the three order pills, opening an item, Back, editing, lock and unlock; scrolled down a long list, opened an item and came Back (phone, A–Z and By category; and Mac side by side).
+**What works well:** it stays quick with 250 items. Saving took about the same time for item 250 as item 1 (0.06 s); on the slowed phone a search keystroke shows results in under 0.1 s (0.25 s for the first letter), Return copied the right password at once, opening an item took 0.1 s, the order pills about 0.2-0.3 s, and unlock 1.4 s (mostly the deliberate slow lock). The locked box for 250 items is about 100 KB, so Drive sync stays small. A search is kept when he comes Back. On the Mac, picking an item from far down the list keeps the list where it was.
+**Findings:**
+1. NEW, small fix waiting (PR cap, Q2 A): on the phone, Back from an item always jumps the list to the top. With a long list browsed "By category" (or A–Z), he scrolls down to, say, Shopping, opens one item, taps Back, and has to scroll all the way down again for the next one. Cause: every screen change scrolls to the top, including returning to the list. Fix: remember where the list was and put it back on Back (new screens still start at the top). Picture: `2026-12-04-back-jumps-to-top.png` in the project's review folder.
+2. Minor, no action: with a long list there's no quick way to jump to a letter or a category (the iPhone Contacts-style A–Z strip). Search covers it well enough today; worth an idea only if he says browsing feels slow once his real items are in.
+3. Harmless, as before (run 4, item 6): one blocked inline style line in the console at start-up; nothing visible breaks.
+4. Still open, not repeated: #12, #13 (+ Q1), #16, #32, #33, #38, #40, #44, #46, #48, #50, #57, #60, #62, #64, #66 (+ Q3), #69, #71, #73; PRs #29-#31, #39, #41-#43, #45, #47, #49, #51, #56, #58, #59, #61, #63, #65, #67, #68, #70, #72, #74 waiting. Small fixes logged in runs 13-20 still waiting (PR pile limit, Q2 A).
+**Actions:** picture in the project's review folder. No new issue (nothing lost, nothing broken) and no new small-fix PR (pile limit, Q2 A). This log goes up on its own branch, stacked on PR #74, as a log-only PR.
+**Decisions:** Logged the Back fix as a small fix rather than an issue: it's layout behaviour in one place, exactly what the charter lets me fix myself once the pile shrinks. Didn't file the A–Z strip: a new feature with no sign yet that he needs it.
+**Proposals:** none new; #1 and #2 still open.
 
 ### 2026-12-03 (run 23)
 **Reviewed:** nothing new: `main` still @ fdb1f51, no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2), no comments from Dhruv on my PRs or issues since run 22. Deeper pass on something never walked: **changing the master password on one device, then picking up the other** (run 9 changed it on one device only; run 19 looked at backups afterwards).
