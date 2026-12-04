@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 25)
+Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 26)
 Last reviewed branch: main (no open builder PRs)
 
 ## Signals
@@ -18,6 +18,8 @@ _(none yet)_
 
 ### Noise
 - 2026-11-30 (run 8): no reply yet to anything since run 1: proposal #1, NEEDS_DHRUV Q1, PRs #29, #30, #31, #39, #41, #42 and seven issues. Not proof he's ignoring them (he may just be busy), but my small-fix PRs now form a long chain. Asked him in NEEDS_DHRUV Q2 how he wants them.
+
+- 2026-12-04 (run 26): main hasn't changed since run 13 (3 days, 13 runs in a row), and nothing I've raised has had a reply: 3 questions, 2 proposals, 26 issues, 25+ PRs, now a chain of 14 log-only PRs that each has to go in order. Every run still does a full deep pass and a full digest. Pattern seen 3+ times -> proposal #3.
 
 ### Drift
 - 2026-11-28: Google Drive sync ("Get my vault from Google Drive", sync status line) and the Important-entries unlock bar/dialog exist in code but no journey covers them. Drive can't be walked until it's switched on (no client ID in the build). Journey 06 step 3 covers Important only lightly. Watch: if this still holds after Phase 4 setup, propose a sync journey.
@@ -67,10 +69,26 @@ _(none yet)_
 
 - 2026-12-04 (run 25): persona 3's worst day, a new phone **and** a forgotten master password (recovery answers on a vault just fetched from Drive), has no journey; run 9 walked recovery on one device only. Walked it for the first time; found #76. Fits proposal #1's recovery journey if approved.
 
+- 2026-12-04 (run 26): no journey checks the app with a keyboard only, with a screen reader, or with bigger text (all journeys assume default text size and a mouse or finger). Walked it for the first time; found #78. First sighting.
+
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-12-04 (run 26)
+**Reviewed:** nothing new: `main` still @ fdb1f51, no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2), no comments from Dhruv on my PRs or issues since run 25. Deeper pass on something never walked: **reading and getting around the app without a mouse or perfect eyesight** (bigger text, contrast, keyboard only, screen reader names).
+**Tested:** `npm ci`, `npm test` (213/213), `npm run build`, `vite preview`. Headless Chromium, phone at 390x844 and Mac at 1280x800, fake data only (`Fake-Master-Pass-2026`, `Streamflix Premium Family Plan`, `Demo Bank` (Important), `Acme Hardware`, `jane.doe@example.com`, `Fake-Pass-123!`): Tab order on setup and the list, opening an item with Enter, Tabs to "Copy password"; the names a screen reader gets for every button on the list and item page; the copy message's announcement; Mac at 200% zoom (640x400); phone with text raised from 17 to 21, 24 and 28 px; contrast of the grey text.
+**What works well:** every icon button has a spoken name ("Lock the vault (log out)", "Copy password for Acme Hardware", "Add an item"); letter tiles and decorative icons are hidden from screen readers; the "Copied" message is announced; buttons show a clear focus ring; Mac zoom at 200% has no sideways scrolling; and the layout copes well with much bigger text (buttons grow, long names get "...").
+**Findings:**
+1. NEW, everyday comfort: the app ignores the iPhone's own Text Size setting (one fixed size), and the grey second lines (username, labels, Drive status, tips) are about 3 to 1 contrast, under the usual 4.5 to 1 for small text. Since the layout already handles bigger text, following the iPhone setting is a small change. -> issue #78 (A: follow iPhone Text Size, S; B: slightly darker grey, touches his chosen look, S). Picture: `2026-12-04-larger-text.png` in the project's review folder.
+2. Minor, no action: on the Mac, opening an item leaves the keyboard at the top of the page, so reaching the big "Copy password" takes 17 Tabs (it goes back through the whole list first); new screens don't move the keyboard or a screen reader to their heading. Only matters for keyboard-only use; he uses a trackpad and touch.
+3. Minor, small fix waiting (PR pile limit, Q2 A): the Important star on each row has its "Important" label on a plain span, which VoiceOver may skip, so a screen reader can't tell Important rows apart. Fix: mark it as an image.
+4. Harmless, as before (run 4, item 6): one blocked inline style line in the console at start-up.
+5. Still open, not repeated: #12, #13 (+ Q1), #16, #32, #33, #38, #40, #44, #46, #48, #50, #57, #60, #62, #64, #66 (+ Q3), #69, #71, #73, #76; PRs #29-#31, #39, #41-#43, #45, #47, #49, #51, #56, #58, #59, #61, #63, #65, #67, #68, #70, #72, #74, #75, #77 waiting. Small fixes logged in runs 13-24 still waiting (PR pile limit, Q2 A).
+**Actions:** issue #78 (label `reviewer`, assigned to Dhruv); picture in the project's review folder; proposal #3 in IMPROVEMENTS.md (Noise). No new small-fix PR (pile limit, Q2 A). This log goes up on its own branch, stacked on PR #77, as a log-only PR.
+**Decisions:** Issue rather than a small fix: following the iPhone text setting changes the size base for all six looks at once, more than a couple of lines. Kept the darker-grey idea as option B because it changes the look he picked. Didn't file the keyboard-only friction: no sign he works that way.
+**Proposals:** #3 new (quieter runs while nothing changes); #1 and #2 still open.
 
 ### 2026-12-04 (run 25)
 **Reviewed:** nothing new: `main` still @ fdb1f51, no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2), no comments from Dhruv on my PRs or issues since run 24. Deeper pass on persona 3's worst day, never walked: **a new phone and a forgotten master password**, getting in with the recovery answers on a vault just copied from Google Drive.
