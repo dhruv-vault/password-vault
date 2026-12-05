@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 30)
+Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 31)
 Last reviewed branch: main (no open builder PRs)
 
 ## Signals
@@ -77,10 +77,24 @@ _(none yet)_
 
 - 2026-12-05 (run 29): his own item types after items exist (editing the type, unticking the login boxes, removing it) have no journey; run 16 left "removing an item type" unchecked. Walked it for the first time; found #84. Second sighting for item types (run 5 was the first); fits proposal #2's journey 03 refresh if approved.
 
+- 2026-12-05 (run 31): moving an item between Everyday and Important while the other device also changed it has no journey (run 11 checked moving on one device only). Walked it for the first time across two devices; found real data loss (#88). Third sighting for two-device sync gaps with no journey (runs 14, 28, 31) on top of proposal #1/#2's pile; a sync journey proposal waits until #1-#3 get an answer (5-proposal cap, and the pile is unanswered).
+
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-12-05 (run 31)
+**Reviewed:** nothing new: `main` still @ fdb1f51, no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments from Dhruv (the only comments on my issues are my own updates). Proposal #3 isn't approved, so a deep pass. Topic, never walked: **moving an item between Everyday and Important while the other device also changed it** (run 11 checked moving on one device).
+**Tested:** scratch worktree of `origin/main`, `npm ci`, build with the test Google ID. Headless Chromium, a "Mac" (700x900, narrow so it has the Back button) and a "phone" (390x844), separate profiles, the builder's fake Google Drive, clipboard read back, fake data only (`Tractor-Lantern-Orchard-Gravel-19`, `Demo Bank` / `jane.doe@example.com` / `Fake-Bank-OLD-111!` -> `Fake-Bank-NEW-999!`, `Acme Hardware` / `Fake-Acme-OLD-222!` -> `Fake-Acme-NEW-888!`): phone offline changes a password, then Mac moves the item to Important; Mac moves an item to Important, then phone (offline, not caught up) changes its password; phone back online; Mac re-unlocks.
+**What works well:** a move on its own syncs cleanly (star shows on both devices); moved items keep their documents and Drive never deletes a document because of a move (checked in code); nothing errors.
+**Findings:**
+1. NEW, data loss: phone changes a password, Mac then moves the item to Important without touching the password: the new password is gone on both devices, both say Synced. Reverse order: the item splits in two, one in Important with the old password and one back in Everyday (unprotected) with the new one. -> issue #88 (A: the move marker remembers the new id and edits follow it, M; B: keep the id when moving, M-L; C: keep the losing password as a note, S-M). Picture: `2026-12-05-move-to-important-two-devices.png` in the project's review folder. Different path from #57 (its fix wouldn't cover a moved item).
+2. Minor, no action (similar to run 28 item 2): right after a save made offline, the status line still said "✓ Synced with Google Drive." in this test.
+3. Still open, not repeated: everything listed in run 29, plus #84, #86.
+**Actions:** issue #88 (label `reviewer`, assigned to Dhruv). No small-fix PR (pile limit, Q2 A; sync is off-limits). This log goes up stacked on PR #87 as a log-only PR.
+**Decisions:** Issue, not NEEDS_DHRUV: silent loss of a saved password is a bug against "never lose a password", not a direction choice. Filed separately from #57 because the cause and fix differ.
+**Proposals:** none new (a sync journey is due on evidence, but held back while #1-#3 are unanswered); #1, #2 and #3 still open.
 
 ### 2026-12-05 (run 30)
 **Reviewed:** nothing new: `main` still @ fdb1f51, no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no new comments from Dhruv. Proposal #3 isn't approved, so a deep pass. Topic, uncovered since run 5 (Drift): **the "Auto-lock on this device" setting**.
