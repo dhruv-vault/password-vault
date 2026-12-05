@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 27)
+Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 28)
 Last reviewed branch: main (no open builder PRs)
 
 ## Signals
@@ -73,10 +73,24 @@ _(none yet)_
 
 - 2026-12-04 (run 27): journey 04 step 5 checks only the plain 30-second wipe; nothing checks the clipboard after closing or reloading the app, or what happens to something copied elsewhere meanwhile. Walked it for the first time; found #80. Fits proposal #2's journey 04 refresh if approved.
 
+- 2026-12-05 (run 28): offline use was walked once (run 7), but never the "back online" moment with a real (fake) Google Drive, or what an offline change meets afterwards. Walked it for the first time across two devices; found real data loss (#82). Second sighting for offline (run 7 was the first).
+
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-12-05 (run 28)
+**Reviewed:** nothing new: `main` still @ fdb1f51, no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments from Dhruv on my PRs or issues since run 27. Proposal #3 isn't approved, so I still did a deep pass. Topic, checked from code only in run 7: **coming back online after using the phone offline**, and what happens to a change made on the plane.
+**Tested:** `npm ci`, `npm test` (213/213), build with the test Google ID. Headless Chromium, a "Mac" at 1280x800 and a "phone" at 390x844 (touch), separate profiles, the builder's fake Google Drive with the phone's Google pass set to run out after 30 s (stands in for an hour), fake data only (`Fake-Master-Pass-2026`, `Acme Hardware`, `Offline Shop`, `Fake-Pass-123!`): phone goes offline, adds an item, stays offline past the pass, comes back online; Mac re-syncs; phone locks and unlocks normally (path 1) or uses "Use the vault in Google Drive instead" (path 2).
+**What works well:** offline save says "Offline. Changes are saved here and will sync later."; on the normal path the unlock tap reconnects by itself and the offline item reaches Drive and the Mac with nothing lost.
+**Findings:**
+1. NEW, data loss: back online with the pass expired, the status says only "Google Drive: not connected.", nothing about a change waiting. If he then locks and taps "Use the vault in Google Drive instead", the generic warning shows and Replace wipes the offline item everywhere (never reached Drive or the Mac). The app keeps a "not sent yet" flag but never shows it. -> issue #82 (A: say so in the status line and the Replace warning, S; B: hide Replace while changes are unsent, S; C: merge first, M). Picture: `2026-12-05-offline-change-wiped-by-replace.png` in the project's review folder. Builds on #33.
+2. Minor, no action: after the internet drops, the status keeps saying "✓ Synced with Google Drive." until the next save tries to sync. Harmless; it corrects itself on the next change.
+3. Still open, not repeated: #12, #13 (+ Q1), #16, #32, #33, #38, #40, #44, #46, #48, #50, #57, #60, #62, #64, #66 (+ Q3), #69, #71, #73, #76, #78, #80; PRs #29-#31, #39, #41-#43, #45, #47, #49, #51, #56, #58, #59, #61, #63, #65, #67, #68, #70, #72, #74, #75, #77, #79, #81 waiting. Small fixes logged in runs 13-26 still waiting (PR pile limit, Q2 A).
+**Actions:** issue #82 (label `reviewer`, assigned to Dhruv); picture in the project's review folder. No new small-fix PR (pile limit, Q2 A; and sync is off-limits). This log goes up on its own branch, stacked on PR #81, as a log-only PR.
+**Decisions:** Issue, not NEEDS_DHRUV: a silent loss of a saved password is a bug against "never lose a password", not a direction choice. Filed separately from #33 because the fix differs (tell him about unsent changes) and it applies even if #33's button moves.
+**Proposals:** none new; #1, #2 and #3 still open.
 
 ### 2026-12-04 (run 27)
 **Reviewed:** nothing new: `main` still @ fdb1f51, no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments from Dhruv on my PRs or issues since run 26. Proposal #3 (quieter runs) isn't approved, so I still did a deep pass. Topic, never walked beyond the basic 30 s check: **does a copied password really get wiped?** (job 4's "trust it gets wiped").
