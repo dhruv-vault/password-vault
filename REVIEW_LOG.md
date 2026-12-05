@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 28)
+Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 29)
 Last reviewed branch: main (no open builder PRs)
 
 ## Signals
@@ -75,10 +75,25 @@ _(none yet)_
 
 - 2026-12-05 (run 28): offline use was walked once (run 7), but never the "back online" moment with a real (fake) Google Drive, or what an offline change meets afterwards. Walked it for the first time across two devices; found real data loss (#82). Second sighting for offline (run 7 was the first).
 
+- 2026-12-05 (run 29): his own item types after items exist (editing the type, unticking the login boxes, removing it) have no journey; run 16 left "removing an item type" unchecked. Walked it for the first time; found #84. Second sighting for item types (run 5 was the first); fits proposal #2's journey 03 refresh if approved.
+
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-12-05 (run 29)
+**Reviewed:** nothing new: `main` still @ fdb1f51, no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments from Dhruv on any PR or issue since run 28. Proposal #3 isn't approved, so I still did a deep pass. Topic, left over from run 16 ("removing an item type: next time"): **changing or removing one of his own item types after he has items made with it.**
+**Tested:** `npm test` on main (213/213), `npm run build`, `vite preview` from a scratch copy of `main`. Headless Chromium, phone at 390x844 (touch) and Mac at 1280x800, clipboard read back, fake data only (`Fake-Master-Pass-2026`, type `Boat registration` with login boxes + `Hull number` + hidden `Marina gate code`, item `Lake Club boat` / `jane.doe@example.com` / `Fake-Pass-123!` / `HULL-4471`): made the type, added an item, checked big buttons, list Copy and search + Return; edited the type and unticked "Has website, username and password boxes"; checked again; edited and re-saved the item; removed the type; "By type" order; the "+ Add" picker.
+**What works well:** making a type is clear and quick; removing it asks first with a plain message, takes it off "+ Add", and items keep their name and boxes (the "By type" group keeps the type's name); re-saving an item never drops the password.
+**Findings:**
+1. NEW, everyday trust: unticking the login boxes on a type changes items already made, although the screen says "Items you already made keep their boxes": Copy username / Copy password vanish (the big button becomes "Copy hull number"), the password row has only Show, and the list Copy and search + Return copy the hull number instead of the password. Nothing is lost; it comes back if re-ticked. -> issue #84 (A: count an item as a login if its type says so or it already has a username/password, the rule the edit form already uses, S; B: wording only, S). Picture: `2026-12-05-item-type-change-hides-copy-password.png` in the project's review folder.
+2. Minor, no action: a removed type can't be brought back or re-used for new items; making a new one with the same name works and the two share a "By type" group. Fine.
+3. Note for future runs: the reviewer branch stack is based on an older `main` (194 tests); always test from a scratch copy of `origin/main`.
+4. Still open, not repeated: #12, #13 (+ Q1), #16, #32, #33, #38, #40, #44, #46, #48, #50, #57, #60, #62, #64, #66 (+ Q3), #69, #71, #73, #76, #78, #80, #82; PRs #29-#31, #39, #41-#43, #45, #47, #49, #51, #56, #58, #59, #61, #63, #65, #67, #68, #70, #72, #74, #75, #77, #79, #81, #83 waiting. Small fixes logged in runs 13-26 still waiting (PR pile limit, Q2 A).
+**Actions:** issue #84 (label `reviewer`, assigned to Dhruv); picture in the project's review folder. No new small-fix PR (pile limit, Q2 A; and the fix is a behaviour change). This log goes up on its own branch, stacked on PR #83, as a log-only PR.
+**Decisions:** Issue, not NEEDS_DHRUV: the screen already promises existing items won't change, so making it true isn't a direction choice.
+**Proposals:** none new; #1, #2 and #3 still open.
 
 ### 2026-12-05 (run 28)
 **Reviewed:** nothing new: `main` still @ fdb1f51, no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments from Dhruv on my PRs or issues since run 27. Proposal #3 isn't approved, so I still did a deep pass. Topic, checked from code only in run 7: **coming back online after using the phone offline**, and what happens to a change made on the plane.
