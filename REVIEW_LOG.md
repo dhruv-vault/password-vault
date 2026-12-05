@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 29)
+Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 30)
 Last reviewed branch: main (no open builder PRs)
 
 ## Signals
@@ -81,6 +81,17 @@ _(none yet)_
 _(none yet)_
 
 ## Runs
+
+### 2026-12-05 (run 30)
+**Reviewed:** nothing new: `main` still @ fdb1f51, no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no new comments from Dhruv. Proposal #3 isn't approved, so a deep pass. Topic, uncovered since run 5 (Drift): **the "Auto-lock on this device" setting**.
+**Tested:** `npm ci`, `npm test` on a scratch copy of `origin/main` (213/213), `npm run build`, `vite preview`. Headless Chromium, Mac 1280x800 and phone 390x844 (touch), fake clock, fake data only (`Fake-Master-Pass-2026`, `Streamflix` / `jane.doe@example.com` / `Fake-Pass-123!`, `Demo Bank` (Important) / `Fake-Bank-456!`): Settings section on both sizes; Everyday 1 min + Important 5 min, then idle 65 s; Everyday 1 hour, left the app 3 min and 50 min; Important 30 s, reading an Important item 35 s.
+**What works well:** the setting is easy to find and read, boxes are 50 px tall, a message confirms each change, it takes effect at once, auto-lock fires on time with "Locked because nobody was using it.", Important relocks with a plain message, and leaving the app is timed by the clock on return.
+**Findings:**
+1. NEW, trust (wording): "Closing the app always locks it." reads as if leaving the app locks it. With Everyday at 1 hour, 50 minutes on the home screen and back: still open. And Important can be set longer than Everyday (bar promises 5 min, app locks at 1). Also, changing the Important time after 3+ minutes open locks Important on the spot. -> issue #86 (A: wording only, S; B: also limit Important's choices, S). Pictures in the project's review folder.
+2. Still open, not repeated: everything listed in run 29.
+**Actions:** issue #86 (label `reviewer`, assigned to Dhruv). No small-fix PR (pile limit, Q2 A). This log goes up stacked on PR #85 as a log-only PR.
+**Decisions:** Issue, not a PR: the setting sits next to auto-lock behaviour, which is off-limits to me, and option B changes behaviour. Not a security issue to hide: it's how the setting is meant to work, only the words mislead.
+**Proposals:** none new; #1, #2 and #3 still open.
 
 ### 2026-12-05 (run 29)
 **Reviewed:** nothing new: `main` still @ fdb1f51, no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments from Dhruv on any PR or issue since run 28. Proposal #3 isn't approved, so I still did a deep pass. Topic, left over from run 16 ("removing an item type: next time"): **changing or removing one of his own item types after he has items made with it.**
