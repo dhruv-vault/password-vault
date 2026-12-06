@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 31)
+Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 32)
 Last reviewed branch: main (no open builder PRs)
 
 ## Signals
@@ -79,10 +79,26 @@ _(none yet)_
 
 - 2026-12-05 (run 31): moving an item between Everyday and Important while the other device also changed it has no journey (run 11 checked moving on one device only). Walked it for the first time across two devices; found real data loss (#88). Third sighting for two-device sync gaps with no journey (runs 14, 28, 31) on top of proposal #1/#2's pile; a sync journey proposal waits until #1-#3 get an answer (5-proposal cap, and the pile is unanswered).
 
+- 2026-12-06 (run 32): changing just one recovery question (built at his request in PR #28, read in code only in run 4) had never been walked. Walked it for the first time; it works, two small rough edges. Fits proposal #1's recovery journey if approved.
+
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-12-06 (run 32)
+**Reviewed:** nothing new: `main` still @ fdb1f51, no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments from Dhruv on any PR or issue since run 31. Proposal #3 isn't approved, so a deep pass. Topic, never walked (code only in run 4): **changing just one recovery question**, then getting in with the new answer.
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `npm run build`, `vite preview`. Headless Chromium, phone 390x844 (touch) and Mac 1280x800, fake data only (`Tractor-Lantern-Orchard-Gravel-19`, made-up answers like `rusty`, `maple street`, new answer `elm road`; item `Demo Bank` / `jane.doe@example.com` / `Fake-Pass-123!`): set up 10 questions (about 10 s), Settings > Change recovery questions, rewrote question 3 and saved without a new answer, then with one (about 10 s), reopened, locked, "Forgot it?" with 8 answers using the old Q3 answer (refused), then the new one in capitals (opened, offered a new master password). Face ID effect read from code (run 17 walked the same for a password change).
+**What works well:** every answer box says "Kept (type to change)", a rewritten question flips to a red "New answer needed" straight away, the old answer to a rewritten question stops working and the new one works (capitals ignored), the other nine answers never need retyping. This also eases #44: a mistyped answer can now be fixed on its own.
+**Findings:**
+1. Minor, small fix logged (not opened, pile limit Q2 A): saving with a rewritten question but no new answer says "You changed question 3, so it needs a new answer." at the bottom, but clears the master password box, and question 3 is about 1,200 px up the page on the phone. He scrolls up, answers, scrolls down and retypes his master password. Picture: `2026-12-06-recovery-change-missing-answer.png` in the project's review folder. Fix: check this before asking for the save, keep the password box, and jump to the box that needs an answer (screen code only, `src/ui/app.ts`).
+2. Minor, no action: fixing only punctuation in a question (removing the "?") also asks for a new answer. Matches what the screen says ("a rewritten question needs a new answer"); fine.
+3. Minor, more evidence for run 17 item 3 (not filed again): changing even one question switches Face ID / Touch ID off on every device, and the questions screen doesn't say so. He finds out, clearly worded, on the next Face ID tap on each device. One line on the screen would do ("Face ID will need switching on again on each device").
+4. Seen again, already filed: the "Recovery questions saved." message never shows (PR #29); question 8 cut off on the phone (PR #45); after "Not now" on a rescue he can't change the master password (#76).
+5. Still open, not repeated: everything listed in run 29, plus #84, #86, #88.
+**Actions:** none on GitHub (no new issue: nothing broken, and the pile is unanswered). This log goes up stacked on PR #89 as a log-only PR.
+**Decisions:** Kept this run quiet on purpose: the feature does what he asked for, and the rough edges are small. Didn't open a new issue for items 1 and 3; they're here for the builder when the pile moves.
+**Proposals:** none new; #1, #2 and #3 still open.
 
 ### 2026-12-05 (run 31)
 **Reviewed:** nothing new: `main` still @ fdb1f51, no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments from Dhruv (the only comments on my issues are my own updates). Proposal #3 isn't approved, so a deep pass. Topic, never walked: **moving an item between Everyday and Important while the other device also changed it** (run 11 checked moving on one device).
