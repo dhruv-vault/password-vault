@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 34)
+Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 35)
 Last reviewed branch: main (no open builder PRs)
 
 ## Signals
@@ -85,10 +85,25 @@ _(none yet)_
 
 - 2026-12-06 (run 34): typing the master password wrong again and again (persona 1 on a tired day) has no journey; journey 02 checks one wrong try. Walked it for the first time; one gap (no help after repeated misses). First sighting; fits proposal #2's journey 02 refresh if approved.
 
+- 2026-12-06 (run 35): ID documents, secure notes, and Date / Link boxes (item kinds from PR #28; run 4 walked only Card and API key) had never been walked. Walked them for the first time; two quiet losses of a typed detail (more for #32) and one first-use hesitation (secure note has no box for the note). Second sighting for item kinds (run 4 was the first); fits proposal #2's journey 03 refresh if approved.
+
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-12-06 (run 35)
+**Reviewed:** nothing new: `main` still @ fdb1f51 (last change 1 Dec), no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments from Dhruv since run 34. Proposal #3 isn't approved, so a short deep pass. Topic, never walked: **storing things that aren't logins**: a passport (ID document), a secure note, and a card's expiry date.
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `npm run build`, `vite preview`. Headless Chromium, phone 390x844 (touch) and Mac 1280x800, clipboard read back, fake data only (`Tractor-Lantern-Orchard-Gravel-19`; `Passport (fake)` / `X1234567` / `U.S. Department of State`; `Garage door code (fake)` with a made-up keypad note; `Rewards card (fake)` / `RW-98765432`): add an ID document with all four boxes, copy its number, change a box's kind after typing in it and save; search by the passport number; add a secure note; search the note's text and press Return; add a card and type its expiry as printed (08 29).
+**What works well:** the ID document starts with the right boxes (Number, Issued by, Expires, Link); "Copy number" is the big button and the toast says it clears in 30 s; the expiry shows as "March 14, 2031"; a link without "https" still gets "Open ↗"; searching the passport number or a word in a note finds the item.
+**Findings:**
+1. NEW, quiet loss (more for #32): typing a card's expiry the way it's printed (08 29) shows "08/29/yyyy", which looks filled in, and Save keeps nothing, with no message. Same on phone and Mac. Picture: `2026-12-06-card-expiry-dropped.png` in the project's review folder.
+2. NEW, quiet loss (more for #32): switching a box from Text to Date after typing in it empties it; switching back doesn't bring it back, and Save stores it empty.
+3. NEW, first-use hesitation: "Secure note" is described as "Anything else, written as notes", but its Add screen has no box for the note, only Name, an empty "Details" with "+ Add field", Category and Level. The note can only be written after Save, on the item page. He'll likely put the note in a one-line box or think it's broken. Picture: `2026-12-06-secure-note-no-box.png` in the project's review folder. Fix idea (S, screen only): a "Note" box on the Add screen for a secure note, saved as its first note.
+4. Minor, no action: on a secure note the row's Copy is greyed, and Return in search does nothing, while the tip under the list still says "press Return to copy its password". Harmless.
+**Actions:** one comment on #32 (items 1 and 2: same "Save quietly drops a detail" problem, so no new issue). Item 3 logged only (pile unanswered, Q2). This log goes up stacked on PR #92 as a log-only PR.
+**Decisions:** Kept the run quiet, as in runs 32-34: no new issue or PR unless something is lost; items 1-2 lose a typed detail, so they went onto the existing issue.
+**Proposals:** none new; #1, #2 and #3 still open.
 
 ### 2026-12-06 (run 34)
 **Reviewed:** nothing new: `main` still @ fdb1f51 (last change 1 Dec), no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments on any PR or issue since run 33. Proposal #3 isn't approved, so a short deep pass. Topic, never walked: **typing the master password wrong several times in a row**, with and without recovery questions.
