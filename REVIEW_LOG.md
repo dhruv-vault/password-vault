@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 33)
+Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 34)
 Last reviewed branch: main (no open builder PRs)
 
 ## Signals
@@ -83,10 +83,23 @@ _(none yet)_
 
 - 2026-12-06 (run 33): saved login IDs and his own categories across two devices had never been walked (run 13 checked login IDs on one device). Walked it for the first time with the fake Google Drive; nothing lost, one tidy-up gap. First sighting.
 
+- 2026-12-06 (run 34): typing the master password wrong again and again (persona 1 on a tired day) has no journey; journey 02 checks one wrong try. Walked it for the first time; one gap (no help after repeated misses). First sighting; fits proposal #2's journey 02 refresh if approved.
+
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-12-06 (run 34)
+**Reviewed:** nothing new: `main` still @ fdb1f51 (last change 1 Dec), no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments on any PR or issue since run 33. Proposal #3 isn't approved, so a short deep pass. Topic, never walked: **typing the master password wrong several times in a row**, with and without recovery questions.
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `npm run build`, `vite preview`. Headless Chromium, phone 390x844 (touch), fake data only (`Tractor-Lantern-Orchard-Gravel-19`, wrong tries `...-21` to `...-26`, then the right one in small letters): six wrong tries in a row on a vault with recovery questions skipped. The "with recovery questions" run timed out in my script during setup, so that half is read from the screen code only (the "Forgot it? Answer your recovery questions" button shows under Unlock whenever questions exist).
+**What works well:** every try answers in about a quarter of a second, the message is calm, and what he typed stays in the box, selected, so a slip doesn't mean retyping it all. No lock-out after many tries, so he can't lock himself out by fumbling.
+**Findings:**
+1. NEW, being stuck: the message is word for word the same on the 1st and the 6th try ("That master password didn’t work. Please try again."), with no hint of what to check (Caps Lock, his emergency kit, "this is the vault's password, not your Google one"). With recovery questions skipped, the **only** other thing on the screen is "Use the vault in Google Drive instead", which looks like a way out but replaces this device's vault and still needs the same master password. A stuck, frustrated user could tap it and lose anything saved only on this device. Picture: `2026-12-06-stuck-after-wrong-passwords.png` in the project's review folder. Adds weight to #33 (that button lives there forever) and run 12 item 2 (no Caps Lock hint). Fix idea, screen only (S): after 3 misses, change the message to "Still not right. Check Caps Lock, and check your printed emergency kit." and, if no recovery questions are set, say plainly "There’s no way to reset it." Commented on #33 with the new angle.
+2. Still open, not repeated: everything listed in run 29, plus #84, #86, #88, and runs 32-33's small rough edges.
+**Actions:** one comment on #33 (no new issue: same button, same fix). This log goes up stacked on PR #91 as a log-only PR.
+**Decisions:** Kept the run quiet: nothing has moved for five days, so no new PRs or issues unless something is lost or broken.
+**Proposals:** none new; #1, #2 and #3 still open.
 
 ### 2026-12-06 (run 33)
 **Reviewed:** nothing new: `main` still @ fdb1f51, no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments from Dhruv on any PR or issue since run 32. Proposal #3 isn't approved, so a deep pass. Topic, never walked: **saved login IDs and his own categories on two devices** (run 13 checked login IDs on one device only).
