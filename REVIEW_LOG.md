@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 32)
+Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 33)
 Last reviewed branch: main (no open builder PRs)
 
 ## Signals
@@ -81,10 +81,24 @@ _(none yet)_
 
 - 2026-12-06 (run 32): changing just one recovery question (built at his request in PR #28, read in code only in run 4) had never been walked. Walked it for the first time; it works, two small rough edges. Fits proposal #1's recovery journey if approved.
 
+- 2026-12-06 (run 33): saved login IDs and his own categories across two devices had never been walked (run 13 checked login IDs on one device). Walked it for the first time with the fake Google Drive; nothing lost, one tidy-up gap. First sighting.
+
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-12-06 (run 33)
+**Reviewed:** nothing new: `main` still @ fdb1f51, no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments from Dhruv on any PR or issue since run 32. Proposal #3 isn't approved, so a deep pass. Topic, never walked: **saved login IDs and his own categories on two devices** (run 13 checked login IDs on one device only).
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `npm test` (213/213), build with the test Google ID. Headless Chromium, a "Mac" (1280x800) and a "phone" (390x844), separate profiles, the builder's fake Google Drive, fake data only (`Tractor-Lantern-Orchard-Gravel-19`, login IDs `jane.doe@example.com`, `pat@example.com`, category `Travel`): Mac adds a login ID and a category and syncs; the phone, before catching up, adds the same two; phone opens a new item; Mac locks and unlocks; Mac removes one copy; Mac tries to edit another ID into a copy of the first.
+**What works well:** nothing is lost either way; removing the extra copy works, asks first and syncs; the "already saved" check still refuses a duplicate typed by hand, including different capitals; the category list on a new item shows "Travel" once.
+**Findings:**
+1. NEW, minor (tidy-up): adding the same login ID or category on both devices before they catch up leaves it **twice**: two identical pills on every new item, and two identical rows in Settings (login IDs and categories) on both devices. He can remove one by hand, but nothing tells him why it happened. Picture: `2026-12-06-same-login-id-twice.png` in the project's review folder. Fix idea for the builder: when merging, fold together saved IDs and categories with the same name (capitals ignored), keeping the newest. Sync merge is off-limits to me, so logged, not opened (pile unanswered, Q2).
+2. Minor, no action: on the phone, Settings left open didn't redraw when the sync brought in the other device's ID; it showed after leaving and reopening Settings. Harmless.
+3. Still open, not repeated: everything listed in run 29, plus #84, #86, #88, and run 32's two small rough edges.
+**Actions:** none on GitHub (no new issue: nothing lost, he can fix it by hand, and the pile is unanswered). This log goes up stacked on PR #90 as a log-only PR.
+**Decisions:** Kept the run quiet on purpose, as in run 32.
+**Proposals:** none new; #1, #2 and #3 still open.
 
 ### 2026-12-06 (run 32)
 **Reviewed:** nothing new: `main` still @ fdb1f51, no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments from Dhruv on any PR or issue since run 31. Proposal #3 isn't approved, so a deep pass. Topic, never walked (code only in run 4): **changing just one recovery question**, then getting in with the new answer.
