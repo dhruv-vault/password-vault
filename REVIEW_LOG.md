@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 37)
+Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 38)
 Last reviewed branch: main (no open builder PRs)
 
 ## Signals
@@ -91,10 +91,24 @@ _(none yet)_
 
 - 2026-12-07 (run 37): the pull-down guard (PR #55) had only been checked by the builder's own test on a phone-size list. Walked it on a tablet with the side-by-side layout (long item page scrolling on its own), a long Settings page, and a finger that first dips down before swiping up. Nothing broken in Chrome; a real iPhone is still the only real test. First sighting.
 
+- 2026-12-07 (run 38): the three order pills (A–Z / By type / By category) with Important locked, with Archive, and with search had only been checked by the builder's own test on a handful of items. Walked them together for the first time; found one gap against his own ask (category cut off on phone rows). Fits proposal #2's journey 04 refresh if approved.
+
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-12-07 (run 38)
+**Reviewed:** nothing new: `main` still @ fdb1f51 (last change 1 Dec), no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments on any issue or PR since run 37. Proposal #3 isn't approved, so a short deep pass. Topic: **the list order pills together with Important locked, Archive and search** (his ask of 29 Nov: category on every row, group by type / category).
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `npm run build`, `vite preview`. Headless Chromium, phone 390x844 (touch) and Mac 1280x800, clipboard read back, fake data only (`Tractor-Lantern-Orchard-Gravel-19`; Important `Demo Bank`; Everyday `Demo Bank Card Rewards`, `Streamflix`, `Demo Shop`, a card `Demo Gym Card`; `Old Demo Bank (closed)` archived; all `jane.doe@example.com` / `Fake-…!`): each pill with Important open and locked; search "demo bank" + Return with Important open and locked; the Archived page with pills and a search; lock and unlock to check the pill is remembered.
+**What works well:** groups have clear headings with counts, items A–Z inside; locked Important items vanish from every grouping (no leftover heading or count gives them away); the archived item stays out of every grouping; the chosen pill is remembered after lock and unlock; the Archived page has the same pills. No errors on the page.
+**Findings:**
+1. NEW, his own ask not met on the phone: the category was added to every row because "a bank showed no Money", but on an iPhone-size screen the second line is "jane.doe@example.com · Mo…" and gets cut off before the category on nearly every login with an email username. It's only readable on the Mac or under "By category" (where the heading says it anyway). Picture: `2026-12-07-category-cut-off-on-phone.png` in the project's review folder. Fix idea (S, layout only): put the category first ("Money · jane.doe@…") or on its own small tag, so the username is what gets cut. Logged, not opened (small-fix pile unanswered, Q2).
+2. Seen again, already filed (#46, not worse): with Important locked, "demo bank" + Return copies `Demo Bank Card Rewards`' password instead of the bank's, and "Look in Important too" isn't offered because something else matched.
+3. Minor, no action: on the Archived page, searching an item that isn't archived ("streamflix") says "Nothing archived called 'streamflix'" and offers only "Look in Important too", not "it's in All items". He can tap "‹ All items", so not a dead end.
+**Actions:** none beyond this log (picture in the project's review folder), which goes up stacked on PR #96 as a log-only PR.
+**Decisions:** No new issue or PR, keeping the quiet-run habit while nothing is answered; item 1 is the next small fix if Q2 or the PR pile moves.
+**Proposals:** none new; #1, #2 and #3 still open.
 
 ### 2026-12-07 (run 37)
 **Reviewed:** nothing new: `main` still @ fdb1f51 (last change 1 Dec), no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments on any issue or PR since run 36. Proposal #3 isn't approved, so a short deep pass. Topic, only checked by the builder's own test so far: **scrolling and pulling down on a touch screen** (the guard from PR #55 that stops pull-to-refresh locking him out).
