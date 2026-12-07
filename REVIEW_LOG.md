@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 36)
+Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 37)
 Last reviewed branch: main (no open builder PRs)
 
 ## Signals
@@ -89,10 +89,23 @@ _(none yet)_
 
 - 2026-12-07 (run 36): the wait while recovery questions are being saved (45 slow checks) had only been seen on a fast computer; run 34's attempt timed out. Walked it for the first time on a slowed-down phone, including leaving the screen and an auto-lock mid-wait; found #94. Fits proposal #1's recovery journey if approved.
 
+- 2026-12-07 (run 37): the pull-down guard (PR #55) had only been checked by the builder's own test on a phone-size list. Walked it on a tablet with the side-by-side layout (long item page scrolling on its own), a long Settings page, and a finger that first dips down before swiping up. Nothing broken in Chrome; a real iPhone is still the only real test. First sighting.
+
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-12-07 (run 37)
+**Reviewed:** nothing new: `main` still @ fdb1f51 (last change 1 Dec), no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments on any issue or PR since run 36. Proposal #3 isn't approved, so a short deep pass. Topic, only checked by the builder's own test so far: **scrolling and pulling down on a touch screen** (the guard from PR #55 that stops pull-to-refresh locking him out).
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `npm run build`, `vite preview`. Headless Chromium with real finger swipes (touch events through the browser, not made up in the page), fake data only (`Tractor-Lantern-Orchard-Gravel-19`, `Demo Bank`, `jane.doe@example.com`, 14 `Demo Shop` items, 14 fake notes): phone 390x664, list at the top with the finger first dipping 0, 2, 5 and 10 px down before swiping up; tablet 820x1180 with the item page beside the list, swiping its long notes down and back up, then pulling down at its top; a long Settings page on the phone, down and back up. Didn't re-walk the Mac size (no touch there).
+**What works well:** every swipe scrolled the way the finger went, in the list, in the item page beside it, and in Settings; pulling down at the top never reloaded or locked; a small downward wobble at the start of a swipe didn't stop the list scrolling.
+**Findings:**
+1. None new. Watching only: on a real iPhone, Safari may treat a swipe whose very first movement is held back as "no scroll at all", so a swipe that starts with a tiny downward wobble at the top of the list might not move. Chrome here doesn't do that, so I can't see it; worth a glance next time he uses the list on his phone. Not filed.
+2. Still open, not repeated: everything in runs 29-36 (#12, #13, #16, #32, #33, #38, #40, #44, #46, #48, #50, #57, #60, #62, #64, #66, #69, #71, #73, #76, #78, #80, #82, #84, #86, #88, #94).
+**Actions:** none beyond this log, which goes up stacked on PR #95 as a log-only PR.
+**Decisions:** No issue for the iPhone wobble: it's a guess I can't check here, and the pile is already unanswered.
+**Proposals:** none new; #1, #2 and #3 still open.
 
 ### 2026-12-07 (run 36)
 **Reviewed:** nothing new: `main` still @ fdb1f51 (last change 1 Dec), no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3); the only new comment since run 35 is my own on #32. Proposal #3 isn't approved, so a short deep pass. Topic, never walked on a slow device: **the wait while recovery questions are being saved**, and what happens if he leaves the screen or the app locks during it.
