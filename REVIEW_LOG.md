@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 35)
+Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 36)
 Last reviewed branch: main (no open builder PRs)
 
 ## Signals
@@ -87,10 +87,24 @@ _(none yet)_
 
 - 2026-12-06 (run 35): ID documents, secure notes, and Date / Link boxes (item kinds from PR #28; run 4 walked only Card and API key) had never been walked. Walked them for the first time; two quiet losses of a typed detail (more for #32) and one first-use hesitation (secure note has no box for the note). Second sighting for item kinds (run 4 was the first); fits proposal #2's journey 03 refresh if approved.
 
+- 2026-12-07 (run 36): the wait while recovery questions are being saved (45 slow checks) had only been seen on a fast computer; run 34's attempt timed out. Walked it for the first time on a slowed-down phone, including leaving the screen and an auto-lock mid-wait; found #94. Fits proposal #1's recovery journey if approved.
+
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-12-07 (run 36)
+**Reviewed:** nothing new: `main` still @ fdb1f51 (last change 1 Dec), no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3); the only new comment since run 35 is my own on #32. Proposal #3 isn't approved, so a short deep pass. Topic, never walked on a slow device: **the wait while recovery questions are being saved**, and what happens if he leaves the screen or the app locks during it.
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `npm run build`, `vite preview`. Headless Chromium as an iPhone 13 with the processor slowed 6x (stand-in for an older phone), fake data only (`Tractor-Lantern-Orchard-Gravel-19`, answers `fake answer 0`-`9`). Setup path and Settings path; tapped Skip / ‹ Settings mid-wait; auto-lock set to 1 minute and left untouched during the wait; reloaded afterwards to check the questions were saved. Mac size not re-walked (same screen code, nothing size-specific here).
+**What works well:** the progress line counts up ("Locking in your answers… 12 of 45. This can take up to a minute.") so it never looks frozen; the questions were saved correctly in every case, even when the app locked part-way, and "Forgot it?" appeared on the lock screen afterwards.
+**Findings:**
+1. NEW, typing thrown away + confusing: during the wait "Skip for now" and "‹ Settings" still work and nothing says to stay. Tapping Skip doesn't cancel: the questions are saved anyway, and when the saving ends the app jumps him back to the kit (or Settings) from wherever he is. A half-typed new item ("Demo Bank") was thrown away. Picture: `2026-12-07-recovery-wait-yanks-to-kit.png`.
+2. NEW, dead end: the wait has no taps, so auto-lock can fire in the middle of it (seen with the 1-minute setting on the slowed phone). When the saving ends, the app jumps from the lock screen to the kit; "Continue to my vault" then leaves a blank white screen (from Settings it goes straight to blank). Only closing and reopening gets him out. Picture: `2026-12-07-recovery-wait-locks-then-blank.png`.
+3. Not repeated: #44 (answers can't be checked), #12 / #16 (typing thrown away), runs 32-35's items.
+**Actions:** issue #94 (S, screen only: grey out Skip / Back during the wait with "Please keep this screen open"; only move on if still on that screen and still unlocked; whether the wait counts as "in use" left to the builder, since auto-lock is off-limits). Pictures in the project's review folder. This log goes up stacked on PR #93 as a log-only PR.
+**Decisions:** One new issue despite the quiet-run habit (runs 32-35), because it throws away typing and ends on a blank screen, which the brief lists under "being stuck". No small-fix PR: the fix touches when the screen moves on and how it reacts to a lock, which is a flow change.
+**Proposals:** none new; #1, #2 and #3 still open.
 
 ### 2026-12-06 (run 35)
 **Reviewed:** nothing new: `main` still @ fdb1f51 (last change 1 Dec), no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments from Dhruv since run 34. Proposal #3 isn't approved, so a short deep pass. Topic, never walked: **storing things that aren't logins**: a passport (ID document), a secure note, and a card's expiry date.
