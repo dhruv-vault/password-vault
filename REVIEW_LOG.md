@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 38)
+Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 39)
 Last reviewed branch: main (no open builder PRs)
 
 ## Signals
@@ -93,10 +93,23 @@ _(none yet)_
 
 - 2026-12-07 (run 38): the three order pills (A–Z / By type / By category) with Important locked, with Archive, and with search had only been checked by the builder's own test on a handful of items. Walked them together for the first time; found one gap against his own ask (category cut off on phone rows). Fits proposal #2's journey 04 refresh if approved.
 
+- 2026-12-07 (run 39): changing the password on an existing item (the everyday "this website wants a new password" job) had never been walked; journey 03 only edits a username. Walked it for the first time; found #98. Fits proposal #2's journey 03 refresh if approved.
+
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-12-07 (run 39)
+**Reviewed:** nothing new: `main` still @ fdb1f51 (last change 1 Dec), no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments on any issue or PR since run 38. Proposal #3 isn't approved, so a short deep pass. Topic: **changing the password on an existing item** (a website asks him for a new one).
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `npm run build`, `vite preview`. Headless Chromium, phone 390x844 (touch), clipboard read back, fake data only (`Tractor-Lantern-Orchard-Gravel-19`; `Streamflix`, `jane.doe@example.com`, `Fake-Old-Pass-111!` -> `Fake-New-Pass-222!`): copy the old password, Edit, type the new one, Save, copy again; look for any trace or undo of the old one; Edit again, change the password, leave with Back.
+**What works well:** copying the old password first works; Edit starts the password as dots with Show (as he chose); the new password copies straight after saving; no errors on the page.
+**Findings:**
+1. NEW, losing a password: saving a changed password throws the old one away for good (no previous password, no undo; sync then spreads it). If the website's change fails or he never finishes it there, the only working password is gone. Also no Copy on the edit screen, so he must Save before he can paste the new one into the site. -> issue #98 (A: keep the last few previous passwords inside the item, M; B: "Password changed. Undo" for a minute, S).
+2. Seen again, already filed (#12, not worse): Back from an edit with a changed password leaves without asking and drops the typing.
+**Actions:** issue #98. No small-fix PR (pile unanswered, Q2).
+**Decisions:** filed as an issue, not a fix: it changes the item's contents and merging, which is builder work.
+**Proposals:** none new; #1, #2, #3 still waiting.
 
 ### 2026-12-07 (run 38)
 **Reviewed:** nothing new: `main` still @ fdb1f51 (last change 1 Dec), no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments on any issue or PR since run 37. Proposal #3 isn't approved, so a short deep pass. Topic: **the list order pills together with Important locked, Archive and search** (his ask of 29 Nov: category on every row, group by type / category).
