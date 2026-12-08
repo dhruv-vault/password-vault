@@ -255,6 +255,8 @@
 
 * { box-sizing: border-box; }
 html, body { margin: 0; min-height: 100%; background: var(--bg); }
+/* No pull-down-to-refresh: a reload locks the vault (see ui/no-pull-refresh.ts). */
+html, body { overscroll-behavior-y: none; }
 body {
   min-height: 100vh;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
@@ -458,6 +460,40 @@ form > button.primary { width: 100%; margin-top: 14px; min-height: 52px; }
 .important-bar.open { background: transparent; color: var(--muted); margin: 12px 0 0; padding: 4px 16px; font-size: 0.85rem; }
 .important-bar .link { font-weight: 600; white-space: nowrap; }
 
+/* Archived: the link under the list, the page title, and the note on an archived item. */
+.archived-link {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 14px 0 0;
+  padding: 10px 16px;
+  min-height: 48px;
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius);
+  font-size: 0.95rem;
+  font-weight: 500;
+  text-align: left;
+}
+.archived-link .count { color: var(--muted); font-weight: 400; }
+.list-title { display: flex; align-items: center; gap: 6px; margin: 4px 0 10px; font-size: 1.35rem; }
+.archived-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 14px;
+  padding: 10px 16px;
+  background: var(--fill);
+  color: var(--text);
+  border-radius: var(--radius);
+  font-size: 0.9rem;
+}
+.archived-bar .link { font-weight: 600; white-space: nowrap; }
+
 /* ------------------------------------------------------------- entry view */
 
 .entry-head { display: flex; align-items: center; gap: 16px; margin: 6px 0 16px; }
@@ -630,7 +666,7 @@ button.link.danger-link { color: var(--danger); }
   main > .page, main > form.card:not(.auth), main > .kit-page { max-width: 680px; margin-left: auto; margin-right: auto; }
   .split { display: grid; grid-template-columns: minmax(280px, 38%) minmax(0, 1fr); gap: 24px; align-items: start; }
   .list-pane .top { margin: 0 -8px; padding: 0 8px; }
-  .detail-pane { position: sticky; top: 0; max-height: 100vh; overflow-y: auto; padding: 60px 4px 24px; }
+  .detail-pane { position: sticky; top: 0; max-height: 100vh; overflow-y: auto; overscroll-behavior-y: contain; padding: 60px 4px 24px; }
   .detail-pane .card { margin-top: 0; }
   .pick { display: grid; place-items: center; min-height: 50vh; color: var(--muted); border: 2px dashed var(--line); border-radius: var(--radius); }
   .entries li.selected { background: var(--accent-soft); }
@@ -760,6 +796,11 @@ input[type='password']::placeholder, input.masked::placeholder { font-family: va
 .order-pills .pill { flex: none; min-height: 34px; padding: 6px 14px; border-radius: 999px; font-size: 0.9rem; font-weight: 500; background: var(--fill); color: var(--text); }
 .order-pills .pill[aria-pressed='true'] { background: var(--accent); color: #fff; }
 
+/* Saved login IDs under the username box on a new item: tap one to fill it in. */
+.id-pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
+.id-pills .pill { min-height: 34px; max-width: 100%; padding: 6px 14px; border-radius: 999px; font-size: 0.9rem; font-weight: 500; background: var(--fill); color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.id-pills .pill[aria-pressed='true'] { background: var(--accent); color: #fff; }
+
 /* Group headings inside the list when grouped by type or category. */
 .entries li.group-head { justify-content: space-between; padding: 14px 16px 6px; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); background: var(--bg, transparent); }
 .entries li.group-head::before, .entries li.group-head + li::before { display: none; }
@@ -767,5 +808,5 @@ input[type='password']::placeholder, input.masked::placeholder { font-family: va
 
 /* The Important star: a line icon like the others, in gold. */
 .star { display: inline-flex; color: var(--gold); }
-.important-bar .ico, .tag.important .ico, #imp-title .ico, .entries .empty .ico { display: inline-block; vertical-align: -0.12em; }
+.important-bar .ico, .tag.important .ico, #imp-title .ico, .entries .empty .ico, .archived-link .ico, .archived-bar .ico, .list-title .ico { display: inline-block; vertical-align: -0.12em; }
 .important-bar .ico, #imp-title .ico { color: var(--gold); }

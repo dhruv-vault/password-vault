@@ -32,7 +32,7 @@ function notesKey(notes: readonly Note[]): string {
 }
 
 function fingerprint(e: Entry): string {
-  return JSON.stringify([e.updatedAt, e.deleted ? 1 : 0, e.name, e.website, e.username, e.password, notesKey(e.notes), e.category, e.kind, e.fields, attachmentsKey(e.attachments)]);
+  return JSON.stringify([e.updatedAt, e.deleted ? 1 : 0, e.name, e.website, e.username, e.password, notesKey(e.notes), e.category, e.kind, e.fields, attachmentsKey(e.attachments), e.archivedAt ?? 0]);
 }
 
 function byId(x: { id: string }, y: { id: string }): number {

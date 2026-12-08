@@ -145,3 +145,79 @@ describe('syncing categories and item types', () => {
     expect(mergeDefs([a], [a])).toMatchObject({ localChanged: false, remoteChanged: false });
   });
 });
+
+describe('his saved login IDs', () => {
+  const OPTS = { limits: TEST_LIMITS, now: () => Date.UTC(2026, 11, 1) };
+  const dev = (store: MemoryStore) => VaultSession.open(MASTER, store, undefined, { ...FAST, onSaved: (t) => markUnsent(store, t) });
+  const sync = (s: VaultSession, d: FakeDrive, st: MemoryStore) => s.exclusive(() => syncOnce(s, d, st, OPTS));
+
+  it('adds, edits and removes login IDs; items that use one keep it', async () => {
+    const { store, s } = await fresh();
+    const a = await s.addLoginId('  pat.kowalski@example.com ');
+    expect(a.name).toBe('pat.kowalski@example.com');
+    await s.addLoginId('patk77');
+    expect(s.listDefs('login').map((d) => d.name)).toEqual(['pat.kowalski@example.com', 'patk77']);
+    const e = await s.add(fields({ name: 'Streaming', username: 'pat.kowalski@example.com' }));
+    await s.editLoginId(a.id, 'pat.k@example.net');
+    expect(s.get(e.id)!.username).toBe('pat.kowalski@example.com');
+    await s.removeLoginId(a.id);
+    expect(s.listDefs('login').map((d) => d.name)).toEqual(['patk77']);
+    // They don't show up as categories or item types.
+    expect(s.listDefs('category')).toEqual([]);
+    expect(allCategories()).not.toContain('patk77');
+    s.lock();
+    const again = await VaultSession.open(MASTER, store, undefined, FAST);
+    expect(again.listDefs('login').map((d) => d.name)).toEqual(['patk77']);
+  });
+
+  it('refuses empty and duplicate IDs (capitals ignored) and allows a long email', async () => {
+    const { s } = await fresh();
+    await s.addLoginId('Pat.K@example.com');
+    await expect(s.addLoginId('pat.k@EXAMPLE.com')).rejects.toThrow(/already saved/);
+    await expect(s.addLoginId('   ')).rejects.toThrow(/username or email/);
+    const long = `${'a'.repeat(80)}@example.com`;
+    expect((await s.addLoginId(long)).name).toBe(long);
+  });
+
+  it('is kept inside the locked vault, never readable in the saved file', async () => {
+    const { store, s } = await fresh();
+    await s.addLoginId('hidden.handle.fake@example.org');
+    expect(await store.get(VAULT_KEY)).not.toContain('hidden.handle.fake');
+  });
+
+  it('reads back from a saved file and drops broken ones', () => {
+    const defs = parseDefs([
+      { id: 'lid-123456', type: 'login', name: 'pat@example.com', updatedAt: 1 },
+      { id: 'lid-abcdef', type: 'login', name: '', updatedAt: 1 },
+      { id: 'lid-gone00', type: 'login', name: '', updatedAt: 2, deleted: true },
+    ]);
+    expect(defs.map((d) => [d.id, d.type, d.name, d.deleted ?? false])).toEqual([
+      ['lid-123456', 'login', 'pat@example.com', false],
+      ['lid-gone00', 'login', '', true],
+    ]);
+  });
+
+  it('syncs between two devices, including removals, without losing one', async () => {
+    const drive = new FakeDrive();
+    const macStore = new MemoryStore();
+    (await VaultSession.create(MASTER, macStore, FAST)).lock();
+    const mac = await dev(macStore);
+    await sync(mac, drive, macStore);
+    const phoneStore = new MemoryStore();
+    await downloadVaultToDevice(drive, phoneStore, VAULT_KEY, TEST_LIMITS);
+    const phone = await dev(phoneStore);
+
+    const work = await mac.addLoginId('pat@work.example.com');
+    await phone.addLoginId('patk77');
+    await sync(mac, drive, macStore);
+    await sync(phone, drive, phoneStore);
+    await sync(mac, drive, macStore);
+    expect(mac.listDefs('login').map((d) => d.name)).toEqual(['pat@work.example.com', 'patk77']);
+    expect(phone.listDefs('login').map((d) => d.name)).toEqual(['pat@work.example.com', 'patk77']);
+
+    await phone.removeLoginId(work.id);
+    await sync(phone, drive, phoneStore);
+    await sync(mac, drive, macStore);
+    expect(mac.listDefs('login').map((d) => d.name)).toEqual(['patk77']);
+  });
+});
