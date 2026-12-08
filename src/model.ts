@@ -134,11 +134,14 @@ export const KINDS: readonly KindInfo[] = [
 
 export const MAX_DEFS = 200;
 export const MAX_DEF_NAME = 60;
+/** Saved login IDs (usernames / emails) can be as long as an email address. */
+export const MAX_LOGIN_ID = 254;
 export const MAX_DEF_BOXES = 30;
 
 export interface Def {
   id: string;
-  type: 'category' | 'kind';
+  /** category, item type, or a saved login ID (username / email shown as a pill on new items). */
+  type: 'category' | 'kind' | 'login';
   name: string;
   /** Item types only: has the website / username / password boxes. */
   login?: boolean;
@@ -153,6 +156,7 @@ const CUSTOM_KIND_ID = /^c-[A-Za-z0-9-]{6,80}$/;
 const DEF_ID = /^[A-Za-z0-9-]{6,90}$/;
 
 export function newDefId(type: Def['type']): string {
+  if (type === 'login') return `lid-${crypto.randomUUID()}`;
   return type === 'kind' ? `c-${crypto.randomUUID()}` : `cat-${crypto.randomUUID()}`;
 }
 
@@ -164,11 +168,11 @@ export function parseDefs(value: unknown): Def[] {
   for (const raw of value.slice(0, MAX_DEFS * 3)) {
     if (!raw || typeof raw !== 'object') continue;
     const r = raw as Record<string, unknown>;
-    const type = r.type === 'kind' ? 'kind' : r.type === 'category' ? 'category' : null;
+    const type = r.type === 'kind' || r.type === 'category' || r.type === 'login' ? r.type : null;
     const id = str(r.id, 100);
     if (!type || seen.has(id) || !(type === 'kind' ? CUSTOM_KIND_ID : DEF_ID).test(id)) continue;
     seen.add(id);
-    const name = str(r.name, MAX_DEF_NAME).trim();
+    const name = str(r.name, type === 'login' ? MAX_LOGIN_ID : MAX_DEF_NAME).trim();
     const def: Def = { id, type, name, updatedAt: num(r.updatedAt, 0) };
     if (type === 'kind') {
       def.login = r.login === true;
@@ -269,6 +273,12 @@ export interface Entry {
   tier: Tier;
   createdAt: number;
   updatedAt: number;
+  /**
+   * When he archived it (put it away). Archived items stay locked and synced like
+   * any other, but are left out of the main list and search; they show under
+   * "Archived". Unarchiving clears it. Changing it counts as a change to the item.
+   */
+  archivedAt?: number;
   /** Deleted entries are kept as a marker (no details) so the deletion syncs to other devices. */
   deleted?: true;
 }
@@ -398,7 +408,7 @@ export function parseSection(data: unknown, tier: Tier): Entry[] {
       out.push(tombstone(id, tier, createdAt, updatedAt));
       continue;
     }
-    out.push({
+    const entry: Entry = {
       id,
       kind: isKind(r.kind) ? r.kind : 'login',
       name: str(r.name, 500),
@@ -412,7 +422,10 @@ export function parseSection(data: unknown, tier: Tier): Entry[] {
       tier,
       createdAt,
       updatedAt,
-    });
+    };
+    const archivedAt = num(r.archivedAt, 0);
+    if (archivedAt > 0) entry.archivedAt = archivedAt;
+    out.push(entry);
   }
   return out;
 }
@@ -454,11 +467,20 @@ export function cleanFields(fields: EntryFields): EntryFields & Pick<Entry, 'kin
   };
 }
 
-/** Live entries matching the search words (all words must match somewhere), best name matches first, then by name. */
-export function searchEntries(entries: readonly Entry[], query: string): Entry[] {
+/** True if he has archived (put away) this item. */
+export function isArchived(e: Pick<Entry, 'archivedAt'>): boolean {
+  return typeof e.archivedAt === 'number' && e.archivedAt > 0;
+}
+
+/**
+ * Live entries matching the search words (all words must match somewhere), best
+ * name matches first, then by name. Archived items are left out, unless
+ * `archived` is true, which gives only the archived ones.
+ */
+export function searchEntries(entries: readonly Entry[], query: string, archived = false): Entry[] {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   return entries
-    .filter((e) => !e.deleted)
+    .filter((e) => !e.deleted && isArchived(e) === archived)
     .filter((e) => {
       if (words.length === 0) return true;
       // Hidden fields (keys, secrets) are searched by their label only, like passwords.

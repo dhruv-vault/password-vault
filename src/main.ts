@@ -2,6 +2,7 @@ import './style.css';
 import { IndexedDbStore, requestPersistentStorage } from './storage/local-store';
 import { App } from './ui/app';
 import { applyTheme, savedTheme } from './ui/themes';
+import { stopPullToRefresh } from './ui/no-pull-refresh';
 
 // Wear the look chosen on this device before anything is drawn.
 applyTheme(savedTheme(), false);
@@ -11,6 +12,8 @@ const framed = window.top !== window.self;
 const root = framed ? null : document.getElementById('app');
 if (framed) document.body.textContent = 'Vault can only be opened directly, not inside another page.';
 if (root) {
+  // Scrolling to the top must never refresh the page: a refresh locks the vault.
+  stopPullToRefresh();
   void requestPersistentStorage();
   const app: App = new App({ root, store: new IndexedDbStore(), onLocked: () => updater.tryNow() });
   const updater = keepUpToDate(() => app.safeToReload);

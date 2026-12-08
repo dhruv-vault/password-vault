@@ -14,6 +14,7 @@ import {
   type Note,
   CATEGORIES,
   allCategories,
+  isArchived,
   pickableKinds,
   MAX_ATTACHMENT_BYTES,
   MAX_NOTE_LENGTH,
@@ -175,6 +176,8 @@ export class App {
   private session: VaultSession | null = null;
   private screen: Screen = { name: 'loading' };
   private query = '';
+  /** The list shows his archived items instead of the everyday ones. */
+  private listArchived = false;
   private autolock: AutoLock | null = null;
   private importantLock: AutoLock | null = null;
   private readonly clipboard: AutoClearClipboard;
@@ -419,6 +422,7 @@ export class App {
     this.session?.lock();
     this.session = null;
     this.query = '';
+    this.listArchived = false;
     void this.clipboard.clearNow();
     if (this.screen.name !== 'setup' && this.screen.name !== 'loading' && this.screen.name !== 'recover') {
       this.go({ name: 'unlock', message });
@@ -838,15 +842,36 @@ export class App {
         this.render();
       }
     };
+    const archivedView = this.listArchived;
+    const openArchived = () => {
+      this.listArchived = true;
+      this.go({ name: 'list' });
+    };
     const results = h('ul', { class: 'entries' });
     let top: Entry | undefined;
     const fill = () => {
       clear(results);
-      const items = session.list(this.query);
+      const items = session.list(this.query, archivedView);
       top = this.query.trim() ? items[0] : undefined;
       results.classList.toggle('none', items.length === 0);
+      if (items.length === 0 && archivedView) {
+        const name = this.query.trim();
+        results.append(
+          h(
+            'li',
+            { class: 'empty' },
+            h('p', {}, name ? `Nothing archived called “${name}”.` : 'Nothing archived.'),
+            name ? null : h('p', { class: 'muted' }, 'To put an item away without deleting it, open it and tap Archive.'),
+            !importantOpen && name
+              ? h('button', { type: 'button', onclick: unlockImportant }, icon('star'), ' Look in Important too')
+              : null,
+          ),
+        );
+        return;
+      }
       if (items.length === 0) {
         const name = this.query.trim();
+        const inArchive = name ? session.list(name, true).length : 0;
         results.append(
           h(
             'li',
@@ -854,6 +879,9 @@ export class App {
             h('p', {}, name ? `Nothing called “${name}”.` : 'Nothing saved yet.'),
             !importantOpen && name
               ? h('button', { type: 'button', onclick: unlockImportant }, icon('star'), ' Look in Important too')
+              : null,
+            inArchive
+              ? h('button', { type: 'button', onclick: openArchived }, `Look in Archived (${inArchive})`)
               : null,
             h(
               'button',
@@ -946,6 +974,7 @@ export class App {
       }) as EventListener,
     });
     fill();
+    const archivedCount = archivedView ? 0 : session.list('', true).length;
     const importantBar = importantOpen
       ? h(
           'div',
@@ -959,6 +988,24 @@ export class App {
           h('span', {}, icon('star'), ' Important entries are locked.'),
           h('span', { class: 'link' }, 'Unlock'),
         );
+    if (archivedView) {
+      return h(
+        'section',
+        { class: 'page archived-list' },
+        this.header({
+          label: 'All items',
+          onclick: () => {
+            this.listArchived = false;
+            this.go({ name: 'list' });
+          },
+        }),
+        h('h2', { class: 'list-title' }, icon('archive'), ' Archived'),
+        h('div', { class: 'toolbar' }, search),
+        this.renderOrderPills(),
+        importantOpen ? null : importantBar,
+        results,
+      );
+    }
     return h(
       'section',
       { class: 'page' },
@@ -973,6 +1020,14 @@ export class App {
       importantOpen ? null : importantBar,
       results,
       importantOpen && session.list('').length > 0 ? importantBar : null,
+      archivedCount
+        ? h(
+            'button',
+            { type: 'button', class: 'archived-link', onclick: openArchived },
+            h('span', {}, icon('archive'), ' Archived'),
+            h('span', { class: 'count' }, `${archivedCount} ›`),
+          )
+        : null,
       hasMouse() ? h('p', { class: 'hint' }, 'Tip: type a name and press Return to copy its password.') : null,
     );
   }
@@ -1040,7 +1095,15 @@ export class App {
     return h(
       'section',
       { class: 'page' },
-      embedded ? null : this.header({ label: 'All items', onclick: () => this.go({ name: 'list' }) }),
+      embedded ? null : this.header({ label: this.listArchived ? 'Archived' : 'All items', onclick: () => this.go({ name: 'list' }) }),
+      isArchived(entry)
+        ? h(
+            'div',
+            { class: 'archived-bar' },
+            h('span', {}, icon('archive'), ` Archived on ${formatWhen(entry.archivedAt!)}. It’s hidden from the list and search.`),
+            h('button', { type: 'button', class: 'link', onclick: () => void this.setArchived(entry, false) }, 'Unarchive'),
+          )
+        : null,
       h(
         'div',
         { class: 'entry-head' },
@@ -1081,6 +1144,7 @@ export class App {
         'div',
         { class: 'actions quiet' },
         h('button', { type: 'button', onclick: () => this.go({ name: 'edit', id }) }, 'Edit'),
+        h('button', { type: 'button', onclick: () => void this.setArchived(entry, !isArchived(entry)) }, isArchived(entry) ? 'Unarchive' : 'Archive'),
         h('button', { type: 'button', class: 'danger', onclick: () => this.confirmDelete(entry) }, 'Delete'),
       ),
     );
@@ -1428,6 +1492,8 @@ export class App {
         this.renderLockTimeSetting(),
         h('h3', {}, 'Face ID / Touch ID'),
         this.renderBiometricSetting(),
+        h('h3', {}, 'Login IDs'),
+        this.renderLoginIdSetting(),
         h('h3', {}, 'Categories'),
         this.renderCategorySetting(),
         h('h3', {}, 'Item types'),
@@ -1921,6 +1987,22 @@ export class App {
     );
   }
 
+  /** Archive (put away) or bring back an item. Archiving goes back to the list; it isn't deleted. */
+  private async setArchived(entry: Entry, archived: boolean): Promise<void> {
+    try {
+      await this.session!.setArchived(entry.id, archived);
+      if (archived) {
+        this.toast('Archived. Find it under “Archived” at the bottom of the list.');
+        this.go({ name: 'list' });
+      } else {
+        this.toast('Back in your list.');
+        this.render();
+      }
+    } catch (err) {
+      this.toast(friendlyError(err));
+    }
+  }
+
   private confirmDelete(entry: Entry): void {
     const dialog = h(
       'div',
@@ -2013,14 +2095,15 @@ export class App {
       type: 'text',
       id: 'f-password',
       name: 'secret-value',
-      class: 'masked',
+      // A new item shows the password as he types it, so he can check it; editing keeps it hidden.
+      class: existing ? 'masked' : '',
       value: existing?.password ?? '',
       ...NO_SAVE,
       autocapitalize: 'off',
       autocorrect: 'off',
       spellcheck: 'false',
     });
-    const showPw = h('button', { type: 'button', class: 'ghost small' }, 'Show');
+    const showPw = h('button', { type: 'button', class: 'ghost small' }, existing ? 'Show' : 'Hide');
     showPw.addEventListener('click', () => {
       const hidden = password.classList.toggle('masked');
       showPw.textContent = hidden ? 'Show' : 'Hide';
@@ -2119,6 +2202,7 @@ export class App {
         field('name', 'Name', name),
         showLogin ? field('website', 'Website', website) : null,
         showLogin ? field('username', 'Username or email', username) : null,
+        showLogin && !existing ? this.loginIdPills(username) : null,
         showLogin ? h('div', { class: 'field' }, h('label', { for: 'f-password' }, 'Password'), h('div', { class: 'inline' }, password, showPw)) : null,
         fieldEditor.element,
         h('div', { class: 'field' }, h('label', { for: 'f-category' }, 'Category'), Object.assign(category, { id: 'f-category', name: 'category' }), newCat),
@@ -2139,6 +2223,104 @@ export class App {
         ),
       ),
     );
+  }
+
+  /** New item: his saved login IDs as pills under the username box; a tap fills it in. */
+  private loginIdPills(username: HTMLInputElement): HTMLElement | null {
+    const ids = this.session!.listDefs('login');
+    if (!ids.length) return null;
+    const pills = ids.map((d) =>
+      h('button', { type: 'button', class: 'pill', 'aria-pressed': 'false', title: `Use ${d.name}` }, d.name),
+    );
+    const mark = () => {
+      for (const [i, p] of pills.entries()) p.setAttribute('aria-pressed', String(username.value === ids[i].name));
+    };
+    for (const [i, p] of pills.entries()) {
+      p.addEventListener('click', () => {
+        username.value = ids[i].name;
+        username.dispatchEvent(new Event('input', { bubbles: true }));
+        mark();
+      });
+    }
+    username.addEventListener('input', mark);
+    mark();
+    return h('div', { class: 'id-pills', role: 'group', 'aria-label': 'Your saved login IDs' }, ...pills);
+  }
+
+  /** Settings: usernames and emails he uses often, shown as pills on new items. */
+  private renderLoginIdSetting(): HTMLElement {
+    const session = this.session!;
+    const box = h('div', { class: 'defs' });
+    const error = h('p', { class: 'error', role: 'alert' });
+    const fill = () => {
+      clear(box);
+      const own = session.listDefs('login');
+      const list = h('ul', { class: 'def-list' });
+      for (const d of own) {
+        const nameEl = h('span', { class: 'def-name' }, d.name);
+        const edit = h('button', { type: 'button', class: 'small' }, 'Edit');
+        const remove = h('button', { type: 'button', class: 'small danger' }, 'Remove');
+        const row = h('li', {}, nameEl, h('span', { class: 'def-actions' }, edit, remove));
+        edit.addEventListener('click', () => {
+          const input = h('input', { type: 'text', value: d.name, maxlength: 254, ...NO_SAVE, autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', 'aria-label': `Change ${d.name}` });
+          const ok = h('button', { type: 'button', class: 'small primary' }, 'Save');
+          const cancel = h('button', { type: 'button', class: 'small' }, 'Cancel');
+          const done = async () => {
+            error.textContent = '';
+            try {
+              await session.editLoginId(d.id, input.value);
+              this.toast('Login ID changed.');
+              fill();
+            } catch (err) {
+              error.textContent = friendlyError(err);
+            }
+          };
+          ok.addEventListener('click', () => void done());
+          input.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') void done();
+            if (e.key === 'Escape') fill();
+          });
+          cancel.addEventListener('click', fill);
+          clear(row);
+          row.append(input, h('span', { class: 'def-actions' }, ok, cancel));
+          input.focus();
+          input.select();
+        });
+        remove.addEventListener('click', () =>
+          this.confirmRemoveDef(`Remove “${d.name}”?`, 'Items that already use it keep it. It just stops showing as a quick pick on new items.', async () => {
+            await session.removeLoginId(d.id);
+            this.toast('Login ID removed.');
+            fill();
+          }),
+        );
+        list.append(row);
+      }
+      const input = h('input', { type: 'text', id: 'new-login-id', placeholder: 'e.g. pat.kowalski@example.com', maxlength: 254, ...NO_SAVE, autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', 'aria-label': 'New login ID' });
+      const add = h('button', { type: 'button' }, 'Add');
+      const doAdd = async () => {
+        error.textContent = '';
+        try {
+          await session.addLoginId(input.value);
+          this.toast('Login ID saved.');
+          fill();
+          box.querySelector<HTMLInputElement>('#new-login-id')?.focus();
+        } catch (err) {
+          error.textContent = friendlyError(err);
+        }
+      };
+      add.addEventListener('click', () => void doAdd());
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') void doAdd();
+      });
+      box.append(
+        h('p', { class: 'muted' }, 'Usernames and emails you use a lot. Each shows as a button under the username box on a new item, so one tap fills it in. They sync to all your devices.'),
+        ...(own.length ? [list] : []),
+        h('div', { class: 'inline add-def' }, input, add),
+        error,
+      );
+    };
+    fill();
+    return box;
   }
 
   /** Settings: the starting categories, plus his own ones to add, rename and remove. */

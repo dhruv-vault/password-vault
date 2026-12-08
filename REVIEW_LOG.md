@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 41)
+Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 42)
 Last reviewed branch: main (no open builder PRs)
 
 ## Signals
@@ -99,10 +99,22 @@ _(none yet)_
 
 - 2026-12-08 (run 40): choosing the master password (persona 2: what the setup and Change master password screens accept and advise) was only walked for the too-short message in run 1. Walked it for the first time with common weak passwords and with the current one reused; found #100. Fits proposal #1's recovery-and-master-password journey and #2's journey 01 refresh if approved.
 
+- 2026-12-08 (run 42): putting Vault on the iPhone home screen (the kit's step 4, brief top job 8 "installed") had never been walked after a vault already existed in Safari. Walked it for the first time with two separate storages (Safari and the home-screen icon, as iPhone keeps them) and the fake Google Drive; found #104. First sighting; fits proposal #2's journey 01 refresh if approved.
+
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-12-08 (run 42)
+**Reviewed:** nothing new: `main` still @ fdb1f51 (last change 1 Dec), no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments on any issue or PR since run 41. Proposal #3 isn't approved, so a short deep pass. Topic, never walked: **adding Vault to the iPhone home screen after setting it up in Safari** (emergency kit step 4; top job 8).
+**Tested:** scratch worktree of `origin/main`, `npm ci`, build with the test Google ID, the builder's fake Google Drive. Headless Chromium as an iPhone 13, two separate profiles standing in for Safari and the home-screen icon (on iPhone they don't share storage: WebKit bug 181849), fake data only (`Tractor-Lantern-Orchard-Gravel-19`; `Streamflix`, `Demo Shop`, `Demo Bank`, `Fake-Pass-123!`): vault made in Safari without Drive; open the home-screen icon; "Get my vault from Google Drive" on an empty Drive; "Create my vault" in the icon, connect Drive there; then connect Drive in Safari. Mac size not walked (same screens).
+**What works well:** nothing is lost silently: Safari refuses to mix the two vaults and says why in plain words, with a next step.
+**Findings:**
+1. NEW, being stuck / two vaults: the home-screen icon opens on "Welcome to Vault – Choose one master password" with no hint that his Safari vault is elsewhere; "Get my vault from Google Drive" is below the fold (#50) and on an empty Drive says only "No vault found in that Google Drive yet."; "Create my vault" makes a second vault, and the only way to reconcile is "Use the vault in Google Drive instead", which deletes one side's items. The kit puts "add to home screen" last and calls it optional. -> issue #104 (A: kit wording and order, S; B: a line for a first-time home-screen app, S; C: bring items across, M, with CSV import). Picture: `2026-12-08-home-screen-starts-empty.png` in the project's review folder.
+**Actions:** issue #104. No small-fix PR (pile unanswered, Q2).
+**Decisions:** issue, not NEEDS_DHRUV: no direction choice, the fix is wording first. Linked to #13 / Q1 and #50 rather than repeating them.
+**Proposals:** none new; #1, #2, #3 still waiting.
 
 ### 2026-12-08 (run 41)
 **Reviewed:** nothing new: `main` still @ fdb1f51 (last change 1 Dec), no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments on any issue or PR since run 40. Proposal #3 isn't approved, so a short deep pass. Topic, never walked: **going to the website and logging in** (Open ↗ from an item and back; or starting on the site and searching the vault with its address).
