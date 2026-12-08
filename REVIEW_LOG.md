@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 42)
+Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 43)
 Last reviewed branch: main (no open builder PRs)
 
 ## Signals
@@ -101,10 +101,21 @@ _(none yet)_
 
 - 2026-12-08 (run 42): putting Vault on the iPhone home screen (the kit's step 4, brief top job 8 "installed") had never been walked after a vault already existed in Safari. Walked it for the first time with two separate storages (Safari and the home-screen icon, as iPhone keeps them) and the fake Google Drive; found #104. First sighting; fits proposal #2's journey 01 refresh if approved.
 
+- 2026-12-08 (run 43): unusual characters (accents, emoji, other alphabets, quotes and symbols, spaces at the ends, a 200-character password, an accented master password typed two ways) had no journey. Walked it for the first time; nothing broken. First sighting.
+
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-12-08 (run 43)
+**Reviewed:** nothing new: `main` still @ fdb1f51 (last change 1 Dec), no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments on any issue or PR since run 42. Proposal #3 isn't approved, so a short deep pass. Topic, never walked: **unusual characters in passwords, names and the master password** (losing a password by a quiet change to what he typed).
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `npm run build`, `vite preview`. Headless Chromium as an iPhone 13 (touch) and at 1280x800, clipboard read back, fake data only: master password `Café-Tractor-Lantern-19` set up with the accent typed as two keystrokes (e + accent) and unlocked with it typed as one; items `Café Délice 🍰`, `Müller Bäckerei`, `<b>Bold</b> & "Quotes"`, `東京 Shop`, `Long One`, with passwords holding spaces at both ends, German letters, quotes and `<script>`-looking text, Japanese characters, and 200 characters; Copy username / Copy password; tap to show large; search with and without accents; A–Z order.
+**What works well:** every password copied back exactly as typed, including spaces at the ends and 200 characters; the large view shows spaces as ␣ so he can see them; names with `<b>` or quotes show as plain text; search finds `café` with `cafe` and `Müller` with `muller`; the accented master password opens however the accent was typed; no errors on the page. Spaces at the ends of a username are dropped on save, which is what he'd want.
+**Findings:** none new. Category still missing from phone rows here (run 38, not worse).
+**Actions:** none beyond this log.
+**Decisions:** no issue: nothing a user would trip on.
+**Proposals:** none new; #1, #2, #3 still waiting.
 
 ### 2026-12-08 (run 42)
 **Reviewed:** nothing new: `main` still @ fdb1f51 (last change 1 Dec), no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments on any issue or PR since run 41. Proposal #3 isn't approved, so a short deep pass. Topic, never walked: **adding Vault to the iPhone home screen after setting it up in Safari** (emergency kit step 4; top job 8).
