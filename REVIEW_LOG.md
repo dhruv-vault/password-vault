@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 39)
+Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 40)
 Last reviewed branch: main (no open builder PRs)
 
 ## Signals
@@ -95,10 +95,23 @@ _(none yet)_
 
 - 2026-12-07 (run 39): changing the password on an existing item (the everyday "this website wants a new password" job) had never been walked; journey 03 only edits a username. Walked it for the first time; found #98. Fits proposal #2's journey 03 refresh if approved.
 
+- 2026-12-08 (run 40): choosing the master password (persona 2: what the setup and Change master password screens accept and advise) was only walked for the too-short message in run 1. Walked it for the first time with common weak passwords and with the current one reused; found #100. Fits proposal #1's recovery-and-master-password journey and #2's journey 01 refresh if approved.
+
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-12-08 (run 40)
+**Reviewed:** nothing new: `main` still @ fdb1f51 (last change 1 Dec), no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments on any issue or PR since run 39. Proposal #3 isn't approved, so a short deep pass. Topic, never walked beyond the too-short message: **choosing the master password** (top job 1, persona 2).
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `npm run build`, `vite preview`. Headless Chromium as an iPhone 13, fake data only (`short`, `password`, `12345678`, `aaaaaaaa`, `Tractor-Lantern-Orchard-Gravel-19`): setup with each; Skip recovery; kit; Settings → Change master password with the current password typed as the new one. Mac size not re-walked (same screen code). Also checked from code and Apple/WebKit notes whether the iPhone keyboard could turn a typed apostrophe or `--` into curly / long punctuation in the master password box (which would lock him out on the phone only): the boxes have spellcheck off, which WebKit uses to stop that, so likely fine; can only be proved on a real iPhone.
+**What works well:** the no-reset warning is plain and needs a tick; too-short gets a calm message with the "five or six random words" advice; no errors on the page.
+**Findings:**
+1. NEW, safety: `password`, `12345678`, `aaaaaaaa` are all accepted as the master password with no warning, and the "five or six random words" advice only shows after a too-short try. Typing the current password as the "new" one in Change master password is also accepted silently (sends him to the kit, and a master password change switches Face ID off). -> issue #100 (A: show the advice up front, S; B: refuse the most common passwords and "same as current", S-M). Picture: `2026-12-08-weak-master-password-accepted.png` in the project's review folder.
+2. Seen again, already filed (#29, not worse): after Change master password no "changed" message shows; it jumps straight to the kit.
+**Actions:** issue #100. No small-fix PR (pile unanswered, Q2).
+**Decisions:** filed as an issue, not a question: it doesn't reopen his 8-character choice, only stops a famously weak pick by accident. Kept the details general (nothing about how a copy would be attacked).
+**Proposals:** none new; #1, #2, #3 still waiting.
 
 ### 2026-12-07 (run 39)
 **Reviewed:** nothing new: `main` still @ fdb1f51 (last change 1 Dec), no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments on any issue or PR since run 38. Proposal #3 isn't approved, so a short deep pass. Topic: **changing the password on an existing item** (a website asks him for a new one).
