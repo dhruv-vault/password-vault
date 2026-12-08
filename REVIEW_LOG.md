@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 40)
+Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 41)
 Last reviewed branch: main (no open builder PRs)
 
 ## Signals
@@ -95,12 +95,25 @@ _(none yet)_
 
 - 2026-12-07 (run 39): changing the password on an existing item (the everyday "this website wants a new password" job) had never been walked; journey 03 only edits a username. Walked it for the first time; found #98. Fits proposal #2's journey 03 refresh if approved.
 
+- 2026-12-08 (run 41): the everyday "go to the website and log in" trip (Open ↗ from an item, come back, copy; or start on the site and search the vault with its address) had never been walked; journey 04 searches by name only. Walked it for the first time; found #102. Fits proposal #2's journey 04 refresh if approved.
+
 - 2026-12-08 (run 40): choosing the master password (persona 2: what the setup and Change master password screens accept and advise) was only walked for the too-short message in run 1. Walked it for the first time with common weak passwords and with the current one reused; found #100. Fits proposal #1's recovery-and-master-password journey and #2's journey 01 refresh if approved.
 
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-12-08 (run 41)
+**Reviewed:** nothing new: `main` still @ fdb1f51 (last change 1 Dec), no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments on any issue or PR since run 40. Proposal #3 isn't approved, so a short deep pass. Topic, never walked: **going to the website and logging in** (Open ↗ from an item and back; or starting on the site and searching the vault with its address).
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `npm run build`, `vite preview`. Headless Chromium, phone 390x844 (touch) and Mac 1280x800, clipboard read back, fake data only (`Tractor-Lantern-Orchard-Gravel-19`; `Demo Bank` (Important) `demobank.example`; `Streamflix` with a long login address; `Demo Shop` `shop.demo.example`; `Home router` `192.168.1.1`; `Old forum` `demo forum`; all `jane.doe@example.com` / `jdoe` / `admin` with `Fake-…!` passwords): each item page's Website row and Open link; tap Open, come back, copy username and password; search with the site name, the bare address and the full address from the address bar; "+ Add" from a missed address.
+**What works well:** Open ↗ opens the site in a new tab and the vault stays unlocked on the same item, so Copy password is one tap on return; the site isn't told where he came from; a long address is cut neatly with "…" on the phone; searching the bare site name or address finds the item.
+**Findings:**
+1. NEW, duplicate items: pasting the site's address from the address bar (`https://demobank.example/login`) finds nothing, though the item's website is `demobank.example`, and the big "+ Add “https://demobank.example/login”" button starts a second item named after the address with the website box empty. Easy path to two passwords for one bank. -> issue #102 (S, search only). Picture: `2026-12-08-pasted-address-finds-nothing.png` in the project's review folder.
+2. Minor, folded into #102: `demo forum` (not an address) still gets an Open link that goes nowhere; `192.168.1.1` opens as https, which most home routers don't answer; Open ↗ is 69x36 px (below 44).
+**Actions:** issue #102. No small-fix PR (pile unanswered, Q2).
+**Decisions:** one issue for the whole walk rather than three: only item 1 risks a password, the rest are small and share the same screen.
+**Proposals:** none new; #1, #2, #3 still waiting.
 
 ### 2026-12-08 (run 40)
 **Reviewed:** nothing new: `main` still @ fdb1f51 (last change 1 Dec), no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments on any issue or PR since run 39. Proposal #3 isn't approved, so a short deep pass. Topic, never walked beyond the too-short message: **choosing the master password** (top job 1, persona 2).
