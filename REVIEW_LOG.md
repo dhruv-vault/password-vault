@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 44)
+Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 45)
 Last reviewed branch: main (no open builder PRs)
 
 ## Signals
@@ -103,12 +103,24 @@ _(none yet)_
 
 - 2026-12-08 (run 43): unusual characters (accents, emoji, other alphabets, quotes and symbols, spaces at the ends, a 200-character password, an accented master password typed two ways) had no journey. Walked it for the first time; nothing broken. First sighting.
 
+- 2026-12-09 (run 45): the browser's own Back (Mac trackpad swipe or Back button, iPhone Safari edge swipe) while using Vault had never been walked; every journey uses the app's own buttons. Walked it for the first time; found #109. First sighting; fits proposal #2's journey 03 refresh if approved.
+
 - 2026-12-09 (run 44): a save that the device refuses (phone storage full) had never been walked; every journey assumes saving always works. Walked it for the first time with the failure simulated in the browser; found real data loss (#107). First sighting.
 
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-12-09 (run 45)
+**Reviewed:** nothing new: `main` still @ fdb1f51 (last change 1 Dec), no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments on any issue or PR since run 44. Proposal #3 isn't approved, so a short deep pass. Topic, never walked: **what's left on screen when it locks, and the browser's own Back** (job 7 trust; "never lose what he typed").
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `npm run build`, `vite preview`. Read the lock code paths (full lock, Important lock, return from background). Headless Chromium as an iPhone 13 (touch) and at 1280x800, fake data only (`Tractor-Lantern-Orchard-Gravel-19`; `Streamflix` / `jane.doe@example.com` / `Fake-Stream-123!`; `Demo Shop` / `jdoe` / `Fake-Shop-789!`): came to Vault from another page in the same tab, then pressed Back on the item page and on a half-filled new item, then Forward. Google Drive not connected.
+**What works well:** a full lock wipes the whole screen, pop-ups included, and empties the clipboard; on return from the background the screen is blanked and the lock check runs before anything is drawn; an Important item open on screen goes back to the list when Important locks.
+**Findings:**
+1. NEW, loses typing / doubt about why it locked: Back (trackpad swipe, Back button, Safari edge swipe) doesn't go back a screen in the app; it leaves Vault, which locks it. Forward shows the plain unlock screen with no reason, and a half-typed new item is gone. Not an issue from the home-screen icon or a fresh tab. -> issue #109 (A: Back moves between the app's screens, M; B: a "locked because you left the page" line, S). Picture: `2026-12-09-browser-back-locks-and-loses-typing.png` in the project's review folder.
+**Actions:** issue #109. No small-fix PR (pile unanswered, Q2).
+**Decisions:** issue, not NEEDS_DHRUV: no direction choice, and locking on leaving the page stays (off-limits; the issue says so).
+**Proposals:** none new; #1, #2, #3 still waiting.
 
 ### 2026-12-09 (run 44)
 **Reviewed:** nothing new: `main` still @ fdb1f51 (last change 1 Dec), no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments on any issue or PR since run 43. Proposal #3 isn't approved, so a short deep pass. Topic, never walked: **what happens when the device can't save** (phone storage full), straight from "losing a password from a failed save".
