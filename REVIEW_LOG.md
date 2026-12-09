@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 43)
+Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 44)
 Last reviewed branch: main (no open builder PRs)
 
 ## Signals
@@ -103,10 +103,22 @@ _(none yet)_
 
 - 2026-12-08 (run 43): unusual characters (accents, emoji, other alphabets, quotes and symbols, spaces at the ends, a 200-character password, an accented master password typed two ways) had no journey. Walked it for the first time; nothing broken. First sighting.
 
+- 2026-12-09 (run 44): a save that the device refuses (phone storage full) had never been walked; every journey assumes saving always works. Walked it for the first time with the failure simulated in the browser; found real data loss (#107). First sighting.
+
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-12-09 (run 44)
+**Reviewed:** nothing new: `main` still @ fdb1f51 (last change 1 Dec), no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments on any issue or PR since run 43. Proposal #3 isn't approved, so a short deep pass. Topic, never walked: **what happens when the device can't save** (phone storage full), straight from "losing a password from a failed save".
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `npm run build`, `vite preview`. Headless Chromium, phone 390x844 (touch) and Mac 1280x800, fake data only (`Tractor-Lantern-Orchard-Gravel-19`; `Streamflix` / `jane.doe@example.com` / `Fake-Stream-123!`, then `Demo Bank` / `jdoe` / `Fake-Bank-456!`). The device's refusal was simulated in the page both ways a browser reports it (refused straight away; accepted, then cancelled a moment later, which is how a full disk usually shows). Chrome's built-in "pretend the disk is small" switch had no effect here, so no real full disk. Google Drive not connected.
+**What works well:** nothing already saved was harmed: `Streamflix` survived every failed save and every lock.
+**Findings:**
+1. NEW, loses a password: accepted-then-cancelled save looks completely normal (item page, list, no message), and the item is gone after Lock. Refused-straight-away shows "The transaction was aborted, so the request cannot be fulfilled." but the item still appears in the list until Lock; tapping Save again adds a copy each time (three `Demo Bank` items once the space came back). Cause is in the saving code (off-limits): the screen changes before the device confirms. -> issue #107 (A: only count a save once the device confirms and put the screen back if not, S; B: plain "Couldn't save on this device, your phone may be out of space" message, S). Picture: `2026-12-09-save-fails-looks-saved.png` in the project's review folder.
+**Actions:** issue #107. No small-fix PR (pile unanswered, Q2; the message alone without A would still leave the ghost item).
+**Decisions:** issue, not NEEDS_DHRUV: no direction choice. Said plainly in the issue that the failure was simulated and Drive wasn't connected.
+**Proposals:** none new; #1, #2, #3 still waiting.
 
 ### 2026-12-08 (run 43)
 **Reviewed:** nothing new: `main` still @ fdb1f51 (last change 1 Dec), no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments on any issue or PR since run 42. Proposal #3 isn't approved, so a short deep pass. Topic, never walked: **unusual characters in passwords, names and the master password** (losing a password by a quiet change to what he typed).
