@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 45)
+Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 46)
 Last reviewed branch: main (no open builder PRs)
 
 ## Signals
@@ -107,10 +107,22 @@ _(none yet)_
 
 - 2026-12-09 (run 44): a save that the device refuses (phone storage full) had never been walked; every journey assumes saving always works. Walked it for the first time with the failure simulated in the browser; found real data loss (#107). First sighting.
 
+- 2026-12-09 (run 46): the six looks in light and dark (Plain is the only one that follows the phone's dark mode) had never been checked for how readable they are; run 26 measured Plain only. Walked all of them for the first time; new angle on #78. First sighting.
+
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-12-09 (run 46)
+**Reviewed:** nothing new: `main` still @ fdb1f51 (last change 1 Dec), no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments on any issue or PR since run 45. Proposal #3 isn't approved, so a short deep pass. Topic, never walked: **can he read everything in each of the six looks, light and dark** (everyday use in daylight; "doubt about safety": can he tell which items are Important?).
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `npm run build`, `vite preview`. Headless Chromium as an iPhone (390x844, touch) in light and dark mode, fake data only (`Tractor-Lantern-Orchard-Gravel-19`; `Demo Bank` Important / `jdoe` / `Fake-Bank-456!`; `Streamflix` / `jane.doe@example.com` / `Fake-Stream-123!`). For each look: unlock screen with a wrong password, list, an Everyday item, an Important item; measured the contrast of every visible word and icon against what's behind it. Mac size not walked (same colours).
+**What works well:** the dark looks (Brass, Signal, Plain in dark mode) read well throughout, star included; no errors on the page; changing look keeps everything working.
+**Findings:**
+1. NEW angle on #78, minor: the thin gold Important star is about 2:1 on white in Plain (light) and Harbour, the faintest thing on the list though it's the only sign an item guards money. The switched-on order pill in Brass and Signal is light-on-bright (2.2:1 / 2.6:1). Smaller: Plain's red wrong-password line 3.2:1, category tag 2.7:1. Most other grey/blue text in Plain is Apple's own standard colours (about 3:1); not raised again (already in #78). -> comment on #78 (S, colours only). Picture: `2026-12-09-important-star-faint.png` in the project's review folder.
+**Actions:** comment on #78. No new issue, no small-fix PR (pile unanswered, Q2).
+**Decisions:** a comment on the existing readability issue rather than a new issue, to keep the pile from growing.
+**Proposals:** none new; #1, #2, #3 still waiting.
 
 ### 2026-12-09 (run 45)
 **Reviewed:** nothing new: `main` still @ fdb1f51 (last change 1 Dec), no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments on any issue or PR since run 44. Proposal #3 isn't approved, so a short deep pass. Topic, never walked: **what's left on screen when it locks, and the browser's own Back** (job 7 trust; "never lose what he typed").
