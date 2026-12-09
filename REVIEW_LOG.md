@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 46)
+Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 47)
 Last reviewed branch: main (no open builder PRs)
 
 ## Signals
@@ -109,10 +109,22 @@ _(none yet)_
 
 - 2026-12-09 (run 46): the six looks in light and dark (Plain is the only one that follows the phone's dark mode) had never been checked for how readable they are; run 26 measured Plain only. Walked all of them for the first time; new angle on #78. First sighting.
 
+- 2026-12-09 (run 47): connecting Google Drive when Google's sign-in window doesn't finish (closed, cancelled, wrong account, Drive not allowed) had never been walked; run 14 and later used a pretend Google that always says yes. Walked it for the first time; found #112. First sighting.
+
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-12-09 (run 47)
+**Reviewed:** nothing new: `main` still @ fdb1f51 (last change 1 Dec), no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments on any issue or PR since run 46. Proposal #3 isn't approved, so a short deep pass. Topic, never walked: **connecting Google Drive when Google's window doesn't finish** (persona 3 on a new phone; "being stuck").
+**Tested:** scratch worktree of `origin/main`, `npm ci`, build with a test Google ID, served locally. Headless Chromium at 1280x800 (Mac) and 390x844 touch (new phone), with a pretend Google that can close its window, refuse, or hand back a pass without Drive access, and a pretend Drive. Fake data only (`Tractor-Lantern-Orchard-Gravel-19`). Real Google not used.
+**What works well:** nothing is lost on any failure; trying again with Google saying yes connects straight away on the Mac and copies the vault to the new phone with a clear "Unlock it with your master password".
+**Findings:**
+1. NEW, being stuck: on the list, every failed "Connect Google Drive" leaves the screen exactly as before ("Google Drive: not connected."), with no message. On a new phone, closing Google's window says "Tap 'Connect Google Drive' to sync." though that screen has no such button; Drive not allowed says "sign in again" right after he signed in. -> issue #112 (S, wording only). Pictures: `2026-12-09-google-connect-fails-silently-mac.png` and `...-phone.png` in the project's review folder.
+**Actions:** issue #112. No small-fix PR (pile unanswered, Q2; sync code is off-limits anyway).
+**Decisions:** issue rather than a fix: the messages live in the sync code, which is off-limits to me.
+**Proposals:** none new; #1, #2, #3 still waiting.
 
 ### 2026-12-09 (run 46)
 **Reviewed:** nothing new: `main` still @ fdb1f51 (last change 1 Dec), no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments on any issue or PR since run 45. Proposal #3 isn't approved, so a short deep pass. Topic, never walked: **can he read everything in each of the six looks, light and dark** (everyday use in daylight; "doubt about safety": can he tell which items are Important?).
