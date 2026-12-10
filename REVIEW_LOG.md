@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 47)
+Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 48)
 Last reviewed branch: main (no open builder PRs)
 
 ## Signals
@@ -111,10 +111,22 @@ _(none yet)_
 
 - 2026-12-09 (run 47): connecting Google Drive when Google's sign-in window doesn't finish (closed, cancelled, wrong account, Drive not allowed) had never been walked; run 14 and later used a pretend Google that always says yes. Walked it for the first time; found #112. First sighting.
 
+- 2026-12-10 (run 48): moving in a first batch of passwords by hand on the phone (the CLAUDE.md "start with the handful you use most" week, before CSV import) had never been walked as a run of items; journey 03 adds one. Walked five in a row plus a forgotten repeat; found #114. First sighting; fits proposal #2's journey 03 refresh if approved.
+
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-12-10 (run 48)
+**Reviewed:** nothing new: `main` still @ fdb1f51 (last change 1 Dec), no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments on any issue or PR since run 47. Proposal #3 isn't approved, so a short deep pass. Topic, never walked: **moving in a first batch of passwords by hand on the phone** (persona 1's first week; job 5; "never lose a password").
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `npm run build`, `vite preview`. Headless Chromium as an iPhone 13 (touch), fake data only (`Tractor-Lantern-Orchard-Gravel-19`; `Streamflix`, `Acme Hardware`, `Demo Power & Light`, `Prairie Co-op`, `Fake Weather`, all `jane.doe@example.com` / `jdoe`, passwords like `Fake-Acme-111!`): added five logins in a row counting taps, then added Acme again under another name with the same website. Mac size not walked (same screens). Phone keyboard judged from the boxes' settings, not a real iPhone.
+**What works well:** each item saves cleanly and lands on a page with big Copy buttons; the new-item password shows as typed; the website box gets the web-address keyboard; the list's row shows username and category, so the two Acme items can at least be told apart.
+**Findings:**
+1. NEW, chore + quiet duplicate: 9 taps per item plus typing (Save lands on the item page, so each next one is Back, + Add, Login again); the username box gets the plain keyboard, so every email needs the numbers keyboard for "@"; category starts at "—"; the same email typed four times never suggests a Login ID. The same website saved a second time under another name gives no hint, leaving two items with different passwords. -> issue #114 (A email keyboard, B "+ Add another", C "you already have this website", all S). Picture: `2026-12-10-same-website-saved-twice.png` in the project's review folder.
+**Actions:** issue #114. No small-fix PR (pile unanswered, Q2), though A is a one-line fix once that's answered.
+**Decisions:** one issue covering the whole "moving in" trip rather than four, to keep the pile from growing; referenced #48 and #102 instead of repeating them.
+**Proposals:** none new; #1, #2, #3 still waiting.
 
 ### 2026-12-09 (run 47)
 **Reviewed:** nothing new: `main` still @ fdb1f51 (last change 1 Dec), no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments on any issue or PR since run 46. Proposal #3 isn't approved, so a short deep pass. Topic, never walked: **connecting Google Drive when Google's window doesn't finish** (persona 3 on a new phone; "being stuck").
