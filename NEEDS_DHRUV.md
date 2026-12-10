@@ -31,5 +31,10 @@ Related (found 2026-12-03, issue #73): any of your devices that hasn't synced si
 
 Your answer:
 
+## Security notes (details kept out of the public issues)
+
+### For issue #116 (borrowed computer / old device)   (2026-12-10)
+No answer needed; this is just the "why". A locked copy left on a borrowed or sold device can be copied and guessed at offline for as long as someone likes, with no limit on tries. A long master password makes that hopeless; a weak one (issue #100) doesn't. The fix in #116 ("Remove the vault from this device") closes it. If you used Vault on anyone else's computer before then, clearing that browser's website data for the vault's address removes it.
+
 ## Feedback on the reviewer
 _(write anything here, e.g. "too picky about wording", "look harder at the phone")_
