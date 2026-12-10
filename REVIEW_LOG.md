@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 49)
+Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 50)
 Last reviewed branch: main (no open builder PRs)
 
 ## Signals
@@ -115,10 +115,22 @@ _(none yet)_
 
 - 2026-12-10 (run 49): using Vault once on someone else's computer, or retiring an old phone / Mac, had never been walked; every journey assumes his own device. Walked it for the first time with the fake Google Drive; found #116. First sighting.
 
+- 2026-12-10 (run 50): changes from the other device arriving while he's mid-task on the list (Important password box open, typing a search, about to tap Copy) had never been walked; run 16 checked a half-typed note only (#60). Walked it for the first time with the fake Google Drive; found #118. Second sighting for this redraw (run 16 was the first).
+
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-12-10 (run 50)
+**Reviewed:** nothing new: `main` still @ fdb1f51 (last change 1 Dec), no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments on any issue or PR since run 49. Proposal #3 isn't approved, so a short deep pass. Topic, never walked: **changes from the other device arriving mid-task** (persona 1 opening the app on the phone and grabbing a password while it catches up with Drive; jobs 3, 4, 7).
+**Tested:** scratch worktree of `origin/main`, `npm ci`, build with the test Google ID, the builder's fake Google Drive. Headless Chromium, a "Mac" (1280x800) and a "phone" (390x844, touch), separate profiles, fake data only (`Tractor-Lantern-Orchard-Gravel-19`; `Streamflix`, `Acme Hardware`, `Prairie Co-op`, `Fake Weather`, `Demo Bank` (Important), `Fake-…-123!` passwords). Mac added an item, then the phone caught up while: the Important password box was open and half typed; the search box was being typed in; a delete question was open; the list was showing. Also the Mac caught up while typing a search with an item open on the right. The catch-up was started by the "internet back" signal (same path as coming back to the app or the 5-minute timer).
+**What works well:** nothing is ever lost from the vault, nothing is deleted by a vanished question, and the "Synced" line updates straight away. When nothing new arrives, nothing moves.
+**Findings:**
+1. NEW, jumpy + wrong copy risk: when the other device's changes arrive, the screen is redrawn from scratch. The Important password box vanishes while he types in it; the search box lets go (phone keyboard drops; on the Mac with an item open the next letters go nowhere); an open delete question closes; and a new item makes every row below it move down a row (64 px on the phone), so a tap on Copy can copy the neighbouring item's password. Same cause as #60 (note wiped). -> issue #118 (A: don't redraw while he's typing or a pop-up is open, S-M; also fixes #60). Picture: `2026-12-10-sync-redraw-closes-important-ask.png` in the project's review folder.
+**Actions:** issue #118.
+**Decisions:** a new issue rather than a comment on #60: #60 is about notes on the item page, this is the list, search and pop-ups. The issue says they share one fix. No small-fix PR (pile unanswered, Q2).
+**Proposals:** none new; #1, #2, #3 still waiting.
 
 ### 2026-12-10 (run 49)
 **Reviewed:** nothing new: `main` still @ fdb1f51 (last change 1 Dec), no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments on any issue or PR since run 48. Proposal #3 isn't approved, so a short deep pass. Topic, never walked: **using Vault on a borrowed computer, and retiring an old device** (persona 3 with a dead phone; "doubt about safety").
