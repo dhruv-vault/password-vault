@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 50)
+Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 51)
 Last reviewed branch: main (no open builder PRs)
 
 ## Signals
@@ -117,10 +117,22 @@ _(none yet)_
 
 - 2026-12-10 (run 50): changes from the other device arriving while he's mid-task on the list (Important password box open, typing a search, about to tap Copy) had never been walked; run 16 checked a half-typed note only (#60). Walked it for the first time with the fake Google Drive; found #118. Second sighting for this redraw (run 16 was the first).
 
+- 2026-12-10 (run 51): reading a password off the screen to type it somewhere he can't paste (TV, console, another computer) had never been walked; journeys only copy. Walked it for the first time; found #120. First sighting; fits proposal #2's journey 04 refresh if approved.
+
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-12-10 (run 51)
+**Reviewed:** nothing new: `main` still @ fdb1f51 (last change 1 Dec), no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments on any issue or PR since run 50. Proposal #3 isn't approved, so a short deep pass. Topic, never walked: **reading a password off the screen to type it on a TV or another device** (persona 1; jobs 3 and 4).
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `npm run build`, `vite preview`. Headless Chromium at 1280x800 (Mac), 390x844 touch (phone) and 844x390 (phone on its side), fresh profile each, fake data only (`Tractor-Lantern-Orchard-Gravel-19`; `Streamflix` / `jane.doe@example.com` / a 32-character `Fake-lI1O0o-…` password full of look-alike letters). Tapped the dots, measured how the big view lays out, waited 70 s. Fonts here are Linux stand-ins; on his Apple devices the app uses Apple's own fixed-width font, which tells 0 from O and l from I better.
+**What works well:** the big view is large and fixed-width, numbers are blue and symbols orange (so 0 vs O and 1 vs l are told apart by colour too), spaces show as ␣; on the Mac the whole password fits on one line.
+**Findings:**
+1. NEW, everyday chore: on the phone the shown password is squeezed beside "Hide" and breaks over 3 lines (2 on its side) at random places, with no groups or position numbers to keep his place and nothing marking capitals; it stays shown until he leaves the item or the 5-minute auto-lock. -> issue #120 (A: full width, groups of 4 with position numbers, S; B: mark capitals; C: hide again after a minute or two). Picture: `2026-12-10-reading-password-for-tv.png` in the project's review folder.
+**Actions:** issue #120.
+**Decisions:** issue rather than a small-fix PR: the layout part is allowed, but my small-fix pile is still unanswered (Q2), and grouping/hiding changes how the screen behaves.
+**Proposals:** none new; #1, #2, #3 still waiting.
 
 ### 2026-12-10 (run 50)
 **Reviewed:** nothing new: `main` still @ fdb1f51 (last change 1 Dec), no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments on any issue or PR since run 49. Proposal #3 isn't approved, so a short deep pass. Topic, never walked: **changes from the other device arriving mid-task** (persona 1 opening the app on the phone and grabbing a password while it catches up with Drive; jobs 3, 4, 7).
