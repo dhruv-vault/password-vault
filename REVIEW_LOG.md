@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 48)
+Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 49)
 Last reviewed branch: main (no open builder PRs)
 
 ## Signals
@@ -113,10 +113,22 @@ _(none yet)_
 
 - 2026-12-10 (run 48): moving in a first batch of passwords by hand on the phone (the CLAUDE.md "start with the handful you use most" week, before CSV import) had never been walked as a run of items; journey 03 adds one. Walked five in a row plus a forgotten repeat; found #114. First sighting; fits proposal #2's journey 03 refresh if approved.
 
+- 2026-12-10 (run 49): using Vault once on someone else's computer, or retiring an old phone / Mac, had never been walked; every journey assumes his own device. Walked it for the first time with the fake Google Drive; found #116. First sighting.
+
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-12-10 (run 49)
+**Reviewed:** nothing new: `main` still @ fdb1f51 (last change 1 Dec), no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments on any issue or PR since run 48. Proposal #3 isn't approved, so a short deep pass. Topic, never walked: **using Vault on a borrowed computer, and retiring an old device** (persona 3 with a dead phone; "doubt about safety").
+**Tested:** scratch worktree of `origin/main`, `npm ci`, build with the test Google ID, the builder's fake Google Drive. Headless Chromium, three separate profiles: a "home Mac" (1280x800) made a vault, connected Drive, added `Streamflix` / `jane.doe@example.com` / `Fake-Stream-123!`; a "borrowed computer" (1280x800) and a "phone" (390x844, touch) used "Get my vault from Google Drive", unlocked with `Tractor-Lantern-Orchard-Gravel-19`, read Settings top to bottom, locked, reopened the address as the next person would. Real Google not used, so whether Google stays signed in is from how Google sign-in works, not seen here.
+**What works well:** fetching onto a fresh device is quick and the message after it is clear; locking leaves nothing readable on screen or in the page's own saved settings.
+**Findings:**
+1. NEW, safety / being stuck: there's no way in the app to take the vault off a device. Settings has no "remove from this device"; after locking, the locked box (plus the app's offline copy) stays on the borrowed computer, and the next person to open the address gets his vault's unlock screen. Google's sign-in stays behind in that browser with no reminder. The kit's "new phone or computer" steps never mention someone else's computer. -> issue #116 (A: "Remove the vault from this device" in Settings, S-M; B: one kit line, S). Details of why it matters in NEEDS_DHRUV (not in the public issue). Picture: `2026-12-10-borrowed-computer-keeps-vault.png` in the project's review folder.
+**Actions:** issue #116; short note for #116 in NEEDS_DHRUV (no new question).
+**Decisions:** issue rather than a fix: it's a new feature that deletes data, which is off-limits to me. Kept the "why it matters" out of the public issue, per the security rule.
+**Proposals:** none new; #1, #2, #3 still waiting.
 
 ### 2026-12-10 (run 48)
 **Reviewed:** nothing new: `main` still @ fdb1f51 (last change 1 Dec), no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments on any issue or PR since run 47. Proposal #3 isn't approved, so a short deep pass. Topic, never walked: **moving in a first batch of passwords by hand on the phone** (persona 1's first week; job 5; "never lose a password").
