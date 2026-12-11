@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 54)
+Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 55)
 Last reviewed branch: main (no open builder PRs)
 
 ## Signals
@@ -125,10 +125,22 @@ _(none yet)_
 
 - 2026-12-11 (run 54): Google storage full (Gmail + Photos + Drive share 15 GB on a free account) had never been walked; every sync run used a pretend Drive with endless room. Walked it for the first time; found #126. Fifth sync-related gap with no journey (runs 14, 28, 31, 53, 54); a sync journey proposal still waits on #1-#3.
 
+- 2026-12-11 (run 55): choosing Everyday or Important when adding a bank or email item (the moment that decides which lock guards his money passwords) had never been walked; runs 11 and 31 moved items that were already Important. Walked it for the first time; found #128. Fits proposal #2's journey 03 refresh and #1's Important journey if approved.
+
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-12-11 (run 55)
+**Reviewed:** nothing new: `main` still @ fdb1f51 (last change 1 Dec), no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments on any issue or PR since run 54. Proposal #3 isn't approved, so a short deep pass. Topic, never walked: **adding a bank and an email login, and whether they end up Important** (persona 1 moving in money passwords; jobs 5 and 7).
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `npm run build`, `vite preview`. Headless Chromium at 390x844 touch (phone) and 1280x800 (Mac), fresh profile each, fake data only (`Tractor-Lantern-Orchard-Gravel-19`; `Demo Bank` / `jdoe` / `Fake-Bank-456!` in Money; `Demo Mail` / `jane.doe@example.com` / `Fake-Mail-789!` in Email), filled the form top to bottom as he would, without touching Level.
+**What works well:** the Important option itself is well worded ("bank, email, anything with money"); the star on the list and the "Important" tag on the item page make it clear which items are Important once chosen.
+**Findings:**
+1. NEW, trust: both items saved as Everyday. Level is the last box, always starts on Everyday whatever the category, and on the phone reads "Everyday (shopping, streaming, f…" so the hint is cut off. Choosing Money or Email changes nothing. The list then shows "Important is open. It locks after 1 minute" right under them, which reads as if they're covered. -> issue #128 (A: Money/Email switch Level to Important as he picks, S; B: Level higher up and choices that fit a phone, S; C: one-time "Make it Important?" after save). Picture: `2026-12-11-bank-saved-as-everyday.png` in the project's review folder.
+**Actions:** issue #128.
+**Decisions:** issue rather than a small-fix PR: B alone is a layout fix I'm allowed to make, but A changes how the form behaves, they're best done together, and my small-fix pile is still unanswered (Q2).
+**Proposals:** none new; #1, #2, #3 still waiting.
 
 ### 2026-12-11 (run 54)
 **Reviewed:** nothing new: `main` still @ fdb1f51 (last change 1 Dec), no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments on any issue or PR since run 53. Proposal #3 isn't approved, so a short deep pass. Topic, never walked: **his Google storage is full** (persona 1; job 5 and top job 8, "is it in Drive?").
