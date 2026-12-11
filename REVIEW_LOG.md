@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 53)
+Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 54)
 Last reviewed branch: main (no open builder PRs)
 
 ## Signals
@@ -123,10 +123,22 @@ _(none yet)_
 
 - 2026-12-11 (run 53): Wi-Fi that's connected but not really working (hotel, café, airport, one bar of signal) had never been walked; run 7 and run 28 used "offline" (no connection at all), which the app handles. Walked it for the first time with Google's replies held back; found real data loss (#124). First sighting; with runs 14, 28 and 31 this is the fourth sync-related gap with no journey (a sync journey proposal still waits on #1-#3).
 
+- 2026-12-11 (run 54): Google storage full (Gmail + Photos + Drive share 15 GB on a free account) had never been walked; every sync run used a pretend Drive with endless room. Walked it for the first time; found #126. Fifth sync-related gap with no journey (runs 14, 28, 31, 53, 54); a sync journey proposal still waits on #1-#3.
+
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-12-11 (run 54)
+**Reviewed:** nothing new: `main` still @ fdb1f51 (last change 1 Dec), no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments on any issue or PR since run 53. Proposal #3 isn't approved, so a short deep pass. Topic, never walked: **his Google storage is full** (persona 1; job 5 and top job 8, "is it in Drive?").
+**Tested:** scratch worktree of `origin/main`, `npm ci`, build with a test Google client ID, pretend Google sign-in and pretend Google Drive that refuses uploads the way Google does when storage is full (403, `storageQuotaExceeded`). Headless Chromium at 390x844 touch (phone) and 1280x800 (Mac), fresh profile each, clipboard read back, fake data only (`Tractor-Lantern-Orchard-Gravel-19`; `Acme Hardware`, `Fake-Pass-123!` -> `Fake-Pass-NEW-456!`, a fake `warranty.pdf`). Two cases: storage fills up after Drive was working, and storage already full when he first connects.
+**What works well:** the change is saved on the device straight away and survives lock and unlock (clipboard held the new fake password); adding a document still works on the device; nothing freezes.
+**Findings:**
+1. NEW, doubt about saving + stuck: with Google storage full the top line says "Google Drive: not connected." with "Connect Google Drive". Tapping it signs in fine and goes straight back to "not connected" (3 taps, phone and Mac). Nothing says storage is full. Changes, documents and the monthly backup quietly stop reaching Drive, so his other devices and a new phone from the kit get the older copy. If Google storage is already full at first connect, the vault never reaches Drive at all. -> issue #126 (A: say "Your Google storage is full" with Try again, S). Picture: `2026-12-11-google-storage-full-says-not-connected.png` in the project's review folder.
+**Actions:** issue #126.
+**Decisions:** issue only: sync is off-limits to me. Kept it separate from #112 (Google's window doesn't finish) and #124 (weak Wi-Fi): here sign-in works and the connection is fine.
+**Proposals:** none new; #1, #2, #3 still waiting.
 
 ### 2026-12-11 (run 53)
 **Reviewed:** nothing new: `main` still @ fdb1f51 (last change 1 Dec), no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments on any issue or PR since run 52. Proposal #3 isn't approved, so a short deep pass. Topic, never walked: **changing a password on weak hotel / café Wi-Fi** (persona 1; job 5 and "never lose a password").
