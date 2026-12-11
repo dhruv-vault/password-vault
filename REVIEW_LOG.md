@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 51)
+Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 52)
 Last reviewed branch: main (no open builder PRs)
 
 ## Signals
@@ -119,10 +119,23 @@ _(none yet)_
 
 - 2026-12-10 (run 51): reading a password off the screen to type it somewhere he can't paste (TV, console, another computer) had never been walked; journeys only copy. Walked it for the first time; found #120. First sighting; fits proposal #2's journey 04 refresh if approved.
 
+- 2026-12-11 (run 52): searching when he misremembers or mistypes a name (one letter off, a nickname like "bank") had never been walked; journey 04 searches by the exact name, run 43 checked accents only. Walked it for the first time; found #122 and new evidence for #46. Fits proposal #2's journey 04 refresh if approved.
+
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-12-11 (run 52)
+**Reviewed:** nothing new: `main` still @ fdb1f51 (last change 1 Dec), no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments on any issue or PR since run 51. Proposal #3 isn't approved, so a short deep pass. Topic, never walked: **finding an item when he mistypes or misremembers its name** (persona 1; job 3, and job 4 through Return).
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `npm run build`, `vite preview`. Headless Chromium at 390x844 touch (phone) and 1280x800 (Mac), fresh profile each, clipboard read back, fake data only (`Tractor-Lantern-Orchard-Gravel-19`; `Acme Hardware`, `Streamflix`, `Prairie Co-op`, `T&R Mobile`, `Granite Savings` (Money), `Spotlite Music`, `Fake-Pass-…!` passwords). 21 searches: one letter missed, extra or missing spaces, punctuation, nicknames, 1-3 letter searches; Return on a miss and on short searches; "+ Add" from a miss.
+**What works well:** spaces are forgiven (`stream flix`, `acmehardware`), `coop` finds `Prairie Co-op`, `t&r` and `tr mobile` find `T&R Mobile`; Return on a search with no results does nothing (no wrong copy).
+**Findings:**
+1. NEW: one wrong letter (`streamflx`, `acme hardwre`, `spotlight`) gives "Nothing called…" and a big "+ Add" that opens a new item with the misspelled name and no hint the real one exists; `bank` doesn't find a bank saved in Money. -> issue #122 (A: "Did you mean…?" row, S-M; B: smaller Add when a close name exists; C: common words find their category). Picture: `2026-12-11-search-typo-dead-end.png` in the project's review folder.
+2. Worse than recorded in #46: search matches category names letter by letter, so `pin` (Sho*pping*) or `ho` (Shopping, Home) lists unrelated items and Return copies Acme Hardware's password. -> comment on #46, no new issue.
+**Actions:** issue #122; comment on #46.
+**Decisions:** issue rather than a small-fix PR: it changes how search behaves (propose-only), and my small-fix pile is still unanswered (Q2). Added the short-search copy to #46 rather than a new issue, since its option A fixes both.
+**Proposals:** none new; #1, #2, #3 still waiting.
 
 ### 2026-12-10 (run 51)
 **Reviewed:** nothing new: `main` still @ fdb1f51 (last change 1 Dec), no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments on any issue or PR since run 50. Proposal #3 isn't approved, so a short deep pass. Topic, never walked: **reading a password off the screen to type it on a TV or another device** (persona 1; jobs 3 and 4).
