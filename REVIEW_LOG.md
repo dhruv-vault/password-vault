@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 52)
+Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 53)
 Last reviewed branch: main (no open builder PRs)
 
 ## Signals
@@ -121,10 +121,22 @@ _(none yet)_
 
 - 2026-12-11 (run 52): searching when he misremembers or mistypes a name (one letter off, a nickname like "bank") had never been walked; journey 04 searches by the exact name, run 43 checked accents only. Walked it for the first time; found #122 and new evidence for #46. Fits proposal #2's journey 04 refresh if approved.
 
+- 2026-12-11 (run 53): Wi-Fi that's connected but not really working (hotel, café, airport, one bar of signal) had never been walked; run 7 and run 28 used "offline" (no connection at all), which the app handles. Walked it for the first time with Google's replies held back; found real data loss (#124). First sighting; with runs 14, 28 and 31 this is the fourth sync-related gap with no journey (a sync journey proposal still waits on #1-#3).
+
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-12-11 (run 53)
+**Reviewed:** nothing new: `main` still @ fdb1f51 (last change 1 Dec), no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments on any issue or PR since run 52. Proposal #3 isn't approved, so a short deep pass. Topic, never walked: **changing a password on weak hotel / café Wi-Fi** (persona 1; job 5 and "never lose a password").
+**Tested:** scratch worktree of `origin/main`, `npm ci`, build with a test Google client ID, pretend Google sign-in and pretend Google Drive (as in the builder's two-device test). Headless Chromium at 390x844 touch (phone) and 1280x800 (Mac), fresh profile each, fake data only (`Tractor-Lantern-Orchard-Gravel-19`; `Acme Hardware`, `Fake-Pass-123!` -> `Fake-Pass-NEW-456!`). Three kinds of bad Wi-Fi: Google's replies never arrive (then Lock; then wait it out), and a hotel sign-in page answering instead of Google.
+**What works well:** the hotel sign-in-page case is handled calmly: Save is instant and the top line says "Couldn't sync with Google Drive. Will try again shortly." Lock still works while stuck. Copy still works.
+**Findings:**
+1. NEW, data loss: when a Drive sync is waiting on a silent connection, Save goes pale and stays pale (45 s and counting) with only "Syncing with Google Drive…" on top. If he then locks, swipes the app away or auto-lock arrives, the new password is gone and the old one is back, with no message. If he waits until the phone gives up on the connection, it saves. -> issue #124 (A: time limit on Drive requests, S; B: never make a save wait for Drive, M; C: finish a waiting save before locking, S). Picture: `2026-12-11-save-stuck-on-bad-wifi.png` in the project's review folder.
+**Actions:** issue #124.
+**Decisions:** issue only: sync and locking are off-limits to me. Kept it separate from #107 (device refuses the save) and #12 / #109 (typing never saved): here he did tap Save.
+**Proposals:** none new; #1, #2, #3 still waiting.
 
 ### 2026-12-11 (run 52)
 **Reviewed:** nothing new: `main` still @ fdb1f51 (last change 1 Dec), no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments on any issue or PR since run 51. Proposal #3 isn't approved, so a short deep pass. Topic, never walked: **finding an item when he mistypes or misremembers its name** (persona 1; job 3, and job 4 through Return).
