@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 58)
+Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 59)
 Last reviewed branch: main (no open builder PRs)
 
 ## Signals
@@ -131,10 +131,22 @@ _(none yet)_
 
 - 2026-12-11 (run 55): choosing Everyday or Important when adding a bank or email item (the moment that decides which lock guards his money passwords) had never been walked; runs 11 and 31 moved items that were already Important. Walked it for the first time; found #128. Fits proposal #2's journey 03 refresh and #1's Important journey if approved.
 
+- 2026-12-12 (run 59): what happens after he taps "Skip for now" on the recovery questions at setup (persona 2) had only been walked as far as the kit (runs 1, 4, 34). Walked the days after for the first time; found #133. Fits proposal #2's journey 01 refresh and #1's recovery journey if approved.
+
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-12-12 (run 59)
+**Reviewed:** nothing new: `main` still @ fdb1f51 (last change 1 Dec), no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments on any issue or PR since run 58. Proposal #3 isn't approved, so a short pass. Topic, never walked past the kit: **after "Skip for now" on the recovery questions**, does the app ever bring them up again (persona 2, job 1).
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `npm run build`, `vite preview`. Headless Chromium as an iPhone 13 and at 1280x800, fresh profiles, fake data only (`Tractor-Lantern-Orchard-Gravel-19`): setup, Skip for now, the kit, empty list, lock, unlock, list, Settings (where the recovery section sits and what it says).
+**What works well:** the kit itself says plainly "You haven't set up recovery questions, so the master password below is the only way in", and Settings says "Not set up yet. Without them, forgetting the master password means losing the vault."
+**Findings:**
+1. NEW, being stuck later: "Skip for now" promises a later reminder that never comes. After the kit, nothing on the list, unlock or lock screens mentions it; the only place is Settings, 9th of 10 sections (about 3.5 screens down on the phone, below Look, Login IDs, Categories, Item types). -> issue #133 (A: small dismissible reminder on the list until set up, S). Picture: `2026-12-12-recovery-skipped-only-in-settings.png` in the project's review folder.
+**Actions:** issue #133 (label `reviewer`); this log.
+**Decisions:** issue, not a small-fix PR: a reminder line is a new piece of screen (propose only), and Q2 is still unanswered.
+**Proposals:** none new; #1, #2, #3 still open.
 
 ### 2026-12-12 (run 58)
 **Reviewed:** nothing new: `main` still @ fdb1f51 (last change 1 Dec; the publish to the live site succeeded on that same commit), no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments on any issue or PR since run 57. Proposal #3 isn't approved, so a short pass. Topic, never checked: **could the browser quietly clear the vault from a device** (Safari clears a website's saved data after about 7 days of not visiting it in a normal tab; other browsers clear it when the disk runs low).
