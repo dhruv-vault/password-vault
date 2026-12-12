@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 56)
+Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 57)
 Last reviewed branch: main (no open builder PRs)
 
 ## Signals
@@ -127,12 +127,25 @@ _(none yet)_
 
 - 2026-12-12 (run 56): logins with no password (a "Sign in with Google" site, or one saved before the password was pasted) had never been walked from the list and search side; run 11 (#48) saw the item page only. Walked it for the first time; more for #48. Fits proposal #2's journey 04 refresh if approved.
 
+- 2026-12-12 (run 57): Vault in a narrow or short window (Mac window beside the browser, tablet split screen, a foldable opening) had only been checked at fixed sizes (run 3, run 20). Walked it for the first time by resizing mid-task; nothing new, more evidence for #60. First sighting.
+
 - 2026-12-11 (run 55): choosing Everyday or Important when adding a bank or email item (the moment that decides which lock guards his money passwords) had never been walked; runs 11 and 31 moved items that were already Important. Walked it for the first time; found #128. Fits proposal #2's journey 03 refresh and #1's Important journey if approved.
 
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-12-12 (run 57)
+**Reviewed:** nothing new: `main` still @ fdb1f51 (last change 1 Dec), no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments on any issue or PR since run 56 except my own on #48. Proposal #3 isn't approved, so a short deep pass. Topic, never walked by resizing mid-task: **Vault in a narrow or short window beside the browser** (Mac side by side, tablet split screen, his foldable opening; jobs 3 and 4).
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `npm run build`, `vite preview`. Headless Chromium, fresh profile, fake data only (`Tractor-Lantern-Orchard-Gravel-19`; Streamflix, Acme Hardware, Prairie Co-op, Home Wi-Fi Everyday; Demo Bank, Demo Mail Important). Ten window sizes from 560x760 to 1280x800, including short ones (1000x460, 900x440, 1280x420): checked search, Lock, list Copy and the big Copy buttons are on screen without scrolling. Then resized across the two-column width while typing a search, while typing a note, and while editing a password.
+**What works well:** at every size the search box, Lock and Copy buttons show without scrolling; the switch between one and two columns at 760 px is clean; a typed search is kept (Back finds it); an edit in progress survives the resize.
+**Findings:**
+1. More for #60 (not worse, no comment): a half-typed note on an item page is wiped when the width crosses 760 px. #60 already lists resizing; worth knowing it's exactly what happens when he opens his foldable mid-note.
+2. Minor, log only: a short window (460 px tall or less, e.g. a laptop window squeezed under another) switches to the flip-phone layout: letter tiles go, text shrinks, "+ Add" becomes "+", Copy buttons stack the full width. Readable and nothing missing; looks odd on a wide screen.
+**Actions:** this log only.
+**Decisions:** no issue or comment (nothing new or worse); no PR (Q2 still unanswered and 8+ of mine are waiting).
+**Proposals:** none new; #1, #2, #3 still open.
 
 ### 2026-12-12 (run 56)
 **Reviewed:** nothing new: `main` still @ fdb1f51 (last change 1 Dec), no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments on any issue or PR since run 55. Proposal #3 isn't approved, so a short deep pass. Topic, never walked from the list side: **logins with no password** (job 4, copy).
