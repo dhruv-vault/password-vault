@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 57)
+Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 58)
 Last reviewed branch: main (no open builder PRs)
 
 ## Signals
@@ -135,6 +135,16 @@ _(none yet)_
 _(none yet)_
 
 ## Runs
+
+### 2026-12-12 (run 58)
+**Reviewed:** nothing new: `main` still @ fdb1f51 (last change 1 Dec; the publish to the live site succeeded on that same commit), no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments on any issue or PR since run 57. Proposal #3 isn't approved, so a short pass. Topic, never checked: **could the browser quietly clear the vault from a device** (Safari clears a website's saved data after about 7 days of not visiting it in a normal tab; other browsers clear it when the disk runs low).
+**Tested:** read the start-up and storage code; scratch worktree of `origin/main`, `npm ci`, `npm run build`, `vite preview`; headless Chromium at 1280x800 and 390x844, fresh profiles, reached the setup screen and asked the browser whether it had agreed to keep the app's storage. Read Apple's WebKit storage policy and MDN's storage page. The live site (dhruv-vault.github.io) can't be reached from this cloud session, so it wasn't opened; the publish record was checked instead.
+**What works well:** the app already asks the browser, every time it starts, to keep its storage and not clear it when space runs low. Apple's rules exempt home-screen / Dock apps from the 7-day clearing, which is how CLAUDE.md says he uses it.
+**Findings:**
+1. No finding. A fresh headless browser says "not kept for sure" yet, which is normal for a site never visited before; real browsers decide by how often he uses it. Residual risk only if he uses Vault in a plain Safari tab and leaves it for a week or more: then the copy on that device could be cleared, and with Drive connected he gets it back with "Get my vault from Google Drive" (changes not yet synced would be lost). Watch: if he ever says he uses it in a Safari tab rather than from the Dock / home screen, raise it.
+**Actions:** this log only.
+**Decisions:** no issue (no evidence of a real problem on his set-up); no PR (Q2 still unanswered and 8+ of mine are waiting).
+**Proposals:** none new; #1, #2, #3 still open.
 
 ### 2026-12-12 (run 57)
 **Reviewed:** nothing new: `main` still @ fdb1f51 (last change 1 Dec), no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments on any issue or PR since run 56 except my own on #48. Proposal #3 isn't approved, so a short deep pass. Topic, never walked by resizing mid-task: **Vault in a narrow or short window beside the browser** (Mac side by side, tablet split screen, his foldable opening; jobs 3 and 4).
