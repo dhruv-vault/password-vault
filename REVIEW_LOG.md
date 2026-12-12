@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 55)
+Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 56)
 Last reviewed branch: main (no open builder PRs)
 
 ## Signals
@@ -125,12 +125,24 @@ _(none yet)_
 
 - 2026-12-11 (run 54): Google storage full (Gmail + Photos + Drive share 15 GB on a free account) had never been walked; every sync run used a pretend Drive with endless room. Walked it for the first time; found #126. Fifth sync-related gap with no journey (runs 14, 28, 31, 53, 54); a sync journey proposal still waits on #1-#3.
 
+- 2026-12-12 (run 56): logins with no password (a "Sign in with Google" site, or one saved before the password was pasted) had never been walked from the list and search side; run 11 (#48) saw the item page only. Walked it for the first time; more for #48. Fits proposal #2's journey 04 refresh if approved.
+
 - 2026-12-11 (run 55): choosing Everyday or Important when adding a bank or email item (the moment that decides which lock guards his money passwords) had never been walked; runs 11 and 31 moved items that were already Important. Walked it for the first time; found #128. Fits proposal #2's journey 03 refresh and #1's Important journey if approved.
 
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-12-12 (run 56)
+**Reviewed:** nothing new: `main` still @ fdb1f51 (last change 1 Dec), no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments on any issue or PR since run 55. Proposal #3 isn't approved, so a short deep pass. Topic, never walked from the list side: **logins with no password** (job 4, copy).
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `npm run build`, `vite preview`. Headless Chromium at 390x844 touch (phone) and 1280x800 (Mac), fresh profile each, fake data only (`Tractor-Lantern-Orchard-Gravel-19`; `Demo Forum` / `jane.doe@example.com` / no password; `Home Wi-Fi` / no username / `Fake-Wifi-321!`). Read the clipboard after each copy.
+**What works well:** an item with only a password (Wi-Fi) copies fine from the list; Username shows "—" when empty; "Copy username" works on its own.
+**Findings:**
+1. More for #48 (not new): a login with no password shows eight dots on its page, its list Copy is pale with no reason, and Return in search does nothing and says nothing, right under the tip promising Return copies the password. Same on phone and Mac. -> comment on #48 (suggest "No password saved for …" and "—"). Picture: `2026-12-12-return-copies-nothing.png` in the project's review folder.
+**Actions:** comment on #48; this log.
+**Decisions:** no new issue (same root as #48); no new PR (Q2 still unanswered and 8+ of mine are waiting).
+**Proposals:** none new; #1, #2, #3 still open.
 
 ### 2026-12-11 (run 55)
 **Reviewed:** nothing new: `main` still @ fdb1f51 (last change 1 Dec), no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments on any issue or PR since run 54. Proposal #3 isn't approved, so a short deep pass. Topic, never walked: **adding a bank and an email login, and whether they end up Important** (persona 1 moving in money passwords; jobs 5 and 7).
