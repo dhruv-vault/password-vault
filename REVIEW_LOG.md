@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 59)
+Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 60)
 Last reviewed branch: main (no open builder PRs)
 
 ## Signals
@@ -133,10 +133,22 @@ _(none yet)_
 
 - 2026-12-12 (run 59): what happens after he taps "Skip for now" on the recovery questions at setup (persona 2) had only been walked as far as the kit (runs 1, 4, 34). Walked the days after for the first time; found #133. Fits proposal #2's journey 01 refresh and #1's recovery journey if approved.
 
+- 2026-12-13 (run 60): deleting an item on one device after the other device changed it (the reverse of run 18's edit-after-delete) had never been walked. Walked it for the first time with the fake Google Drive; the newer password is lost (more for #57). Sixth sync-related gap with no journey (runs 14, 28, 31, 53, 54, 60); a sync journey proposal still waits on #1-#3.
+
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-12-13 (run 60)
+**Reviewed:** nothing new: `main` still @ fdb1f51 (last change 1 Dec), no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments on any issue or PR since run 59. Proposal #3 isn't approved, so a short pass. Topic, least covered top job (6, delete), never walked across two devices in this order: **deleting on the phone an item the Mac had just changed**.
+**Tested:** scratch worktree of `origin/main`, `npm ci`, build with the test Google ID, the builder's fake Google Drive. Headless Chromium, a "Mac" (1280x800) and a "phone" (390x844, touch), separate profiles, fake data only (`Tractor-Lantern-Orchard-Gravel-19`; `Acme Hardware`, `Streamflix`, `jane.doe@example.com`, `Fake-Old-111!` -> `Fake-New-222!`). Twice: Mac offline for its change, and Mac online but the phone not yet caught up.
+**What works well:** the delete question is clear and names the item; the delete reaches every device cleanly; nothing errors.
+**Findings:**
+1. More for #57 (new way in, not a new root): the phone's delete wins over the Mac's newer password change, which it never saw. The item and the new password are gone on both devices, both say "Synced", and the monthly backup only has the old password. #57's option A wouldn't cover it; B (keep the loser) or #40's "Recently deleted" would. -> comment on #57. Picture: `2026-12-13-delete-beats-newer-change.png` in the project's review folder.
+**Actions:** comment on #57; this log.
+**Decisions:** comment rather than a new issue (same cause: one winner per item, newest time wins; keeps the pile from growing). Sync is off-limits to me, so no fix.
+**Proposals:** none new; #1, #2, #3 still open.
 
 ### 2026-12-12 (run 59)
 **Reviewed:** nothing new: `main` still @ fdb1f51 (last change 1 Dec), no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments on any issue or PR since run 58. Proposal #3 isn't approved, so a short pass. Topic, never walked past the kit: **after "Skip for now" on the recovery questions**, does the app ever bring them up again (persona 2, job 1).
