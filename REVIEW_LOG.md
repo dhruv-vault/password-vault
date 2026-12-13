@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 62)
+Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 63)
 Last reviewed branch: main (no open builder PRs)
 
 ## Signals
@@ -139,10 +139,22 @@ _(none yet)_
 
 - 2026-12-13 (run 62): copying several things in a row (a double tap on Copy, username then password a few seconds apart) had never been walked; journey 04 and run 27 copy once. Walked it for the first time; one small gap. First sighting; fits proposal #2's journey 04 refresh if approved.
 
+- 2026-12-13 (run 63): signing up for a brand-new website account with Vault's help (type the new password into Vault first, save, copy, paste into the site's two boxes; the site refuses it and he changes it) had never been walked; journey 03 adds an item for an account that already exists. Walked it for the first time; nothing broken. First sighting; fits proposal #2's journey 03 refresh if approved.
+
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-12-13 (run 63)
+**Reviewed:** nothing new: `main` still @ fdb1f51 (last change 1 Dec), no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments from Dhruv on any issue or PR since run 62 (the only new comments are my own). Proposal #3 isn't approved, so a short pass. Topic, never walked (jobs 4 and 5): **signing up for a brand-new website account**.
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `npm run build`, `vite preview`. Headless Chromium as an iPhone 13 (touch), fresh profiles, clipboard read back, browser clock moved for time away, fake data only (`Tractor-Lantern-Orchard-Gravel-19`; `Prairie Seed Co`, `prairieseed.example`, `jane.doe@example.com`, `Fake-Seed-2026` -> `Fake-Seed-2026!`): + Add, Login, saved login ID pill, type the new password (shown while typing), leave the app for 40 s, 70 s and 200 s with the form half done (to read the site's password rules), Save, Copy password, then "the site refused it": Edit, change, Save, Copy again.
+**What works well:** the half-filled new item survives leaving the app for over 3 minutes; the password is shown while he types a new one; Save lands on the item with the big Copy buttons; the website without "https" still opens correctly; after the change, Copy gives the new password. No errors.
+**Findings:**
+1. No new finding. Small notes, no action: nothing on the Add screen suggests typing the new password into Vault before the website (the order that never leaves a password only in Safari's own keychain), and the password maker that would help here is a Could Have (Phase 8) by plan. Changing it after the site refuses it throws the old one away with no trace (already #98); the username box still brings up the normal keyboard, not the email one (already #114).
+**Actions:** this log only.
+**Decisions:** no issue and no PR (nothing broken; pile limit, Q2). Run 62's "Copied ✓ stuck" fix is still first in line once the pile clears.
+**Proposals:** none new; #1, #2, #3 still open.
 
 ### 2026-12-13 (run 62)
 **Reviewed:** nothing new: `main` still @ fdb1f51 (last change 1 Dec), no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments from Dhruv on any issue or PR since run 61. Proposal #3 isn't approved, so a short pass. Topic, never walked (job 4): **copying several things in a row**.
