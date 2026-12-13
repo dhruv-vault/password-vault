@@ -15,6 +15,30 @@ Risk: runs take a few minutes longer (recovery setup runs 45 slow key checks).
 Decision: APPROVE / REJECT / PARK until <date or event>
 Reason (optional):
 
+### #2 Refresh the four oldest journeys to match the app as it is now   (opened 2026-12-01)
+Noticed: journeys 01-04 were written before the redesign and the new-device path, so I keep walking them "by hand" around steps that no longer exist, and I found a real gap each time I did.
+Evidence: REVIEW_LOG.md Signals > Drift: run 10 (journey 04, found #46), run 11 (journey 03, found #48), run 12 (journeys 01-02, found #50) (3 times).
+Change: e2e/journeys/ - edit four files, keeping every existing check that still applies:
+- `01-first-setup.md`: after "Create my vault" expect the recovery questions screen (try "Skip for now"), then the emergency kit with "Print" as the main button, then the empty list. Add: "Open with empty storage as a new phone would, and check 'Get my vault from Google Drive' can be found without scrolling."
+- `02-unlock.md`: remove "whether the show/hide control is there" (removed on purpose, his choice); add "type the right password in capitals: expect a calm refusal" and "if Face ID is set up, its button shows first".
+- `03-add-and-edit.md`: start with the kind picker; notes are added on the item page, not the form; add "move an item between Everyday and Important and check notes and documents stay"; add "press Return halfway through the form".
+- `04-search-and-copy.md`: replace Show/Hide with "tap the dots to see it large"; add "Return in search copies the best match (read the clipboard)", "Copy button on each row", "search a username shared by several items", "search an Important name while Important is locked".
+Expected effect: the journeys test the app he actually uses, so a regression in everyday copying, adding or getting back in on a new phone is caught every run, not only on deep-pass days.
+Risk: runs take a few minutes longer.
+Decision: APPROVE / REJECT / PARK until <date or event>
+Reason (optional):
+
+### #3 Quieter runs while nothing is changing   (opened 2026-12-04)
+Noticed: the app hasn't changed for three days and nothing I've raised has had an answer yet, but I still do a full deep pass and send a full digest every four hours. That piles up: a new issue most runs, and a log-only pull request each run that has to be merged in order (14 of them now). It's more to read than you can get to, and the important things get buried.
+Evidence: REVIEW_LOG.md Signals > Noise (run 8, run 26); runs 13-26 all "nothing new" (13 times).
+Change: .claude/agents/ux-reviewer.md - "Every run" step 2, before -> after:
+- Before: "If nothing changed, do a deeper pass on one top job you have covered least, and keep the digest to three lines."
+- After: "If nothing changed, do a deeper pass on one top job you have covered least, and keep the digest to three lines. If nothing has changed **and** Dhruv hasn't answered anything since the last deep pass, do at most one deep pass a day (the first run after 7 AM Central). On the other runs, only check for changes and answers, don't push anything, and make the digest one line ("Nothing new; waiting on you for: ...")."
+Expected effect: one useful digest a day instead of four while you're busy elsewhere; fewer pull requests and issues stacking up; full speed again the moment the app changes or you answer something.
+Risk: a quiet day finds fewer new problems (about one deep pass a day instead of four).
+Decision: APPROVE / REJECT / PARK until <date or event>
+Reason (optional):
+
 ## Applied
 _(none yet)_
 

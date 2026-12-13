@@ -14,5 +14,27 @@ Right after you create a vault, the app asks you to print the emergency kit. The
 
 Your answer:
 
+### 2. How do you want my small fixes?   (asked 2026-11-30)
+I've opened six small-fix suggestions (PRs #29, #30, #31, #39, #41, #42, plus one today). None has been looked at yet, which is fine, but they're starting to pile up, and the last four are chained so they have to go in order.
+- **A.** Keep going as now, and I'll stop at 8 waiting; after that I only describe new fixes here until some are merged. **(my pick: you keep the before/after pictures, without an endless pile)**
+- **B.** Merge them all in one go: say "merge reviewer fixes" to the builder and it can take them in order.
+- **C.** Stop opening PRs; just list fixes in the digest and the builder picks them up.
+
+Your answer:
+
+### 3. Your old master password still opens the older backup copies in Google Drive   (asked 2026-12-02)
+I changed a test vault's master password and then tried the old one on a backup copy from before the change: it opened, with everything that was in it at the time. The same goes for old recovery answers. So if you ever change your master password because you think someone saw it, anyone who also gets into your Google account could still open the older copies with the old password, until those copies are cleared out (the app keeps the last 12). The app doesn't tell you this. (Issue #66; the details are only here.)
+Related (found 2026-12-03, issue #73): any of your devices that hasn't synced since the change also still opens with the old password, until you next open it while online.
+- **A.** When you change the master password or recovery questions, the app also changes the lock on the backup copies in Drive, so the old one stops working everywhere, and says so in one line. **(my pick: it does what you'd expect when you change a password)**
+- **B.** Leave the backups as they are, but say it plainly on the Change master password screen, with a button to delete the older backups if you want to.
+- **C.** Leave it as it is (it's already noted as a known limit in the builder's notes).
+
+Your answer:
+
+## Security notes (details kept out of the public issues)
+
+### For issue #116 (borrowed computer / old device)   (2026-12-10)
+No answer needed; this is just the "why". A locked copy left on a borrowed or sold device can be copied and guessed at offline for as long as someone likes, with no limit on tries. A long master password makes that hopeless; a weak one (issue #100) doesn't. The fix in #116 ("Remove the vault from this device") closes it. If you used Vault on anyone else's computer before then, clearing that browser's website data for the vault's address removes it.
+
 ## Feedback on the reviewer
 _(write anything here, e.g. "too picky about wording", "look harder at the phone")_
