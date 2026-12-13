@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 60)
+Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 61)
 Last reviewed branch: main (no open builder PRs)
 
 ## Signals
@@ -135,10 +135,22 @@ _(none yet)_
 
 - 2026-12-13 (run 60): deleting an item on one device after the other device changed it (the reverse of run 18's edit-after-delete) had never been walked. Walked it for the first time with the fake Google Drive; the newer password is lost (more for #57). Sixth sync-related gap with no journey (runs 14, 28, 31, 53, 54, 60); a sync journey proposal still waits on #1-#3.
 
+- 2026-12-13 (run 61): the Mac going to sleep (lid closed) with the vault open, and what the first tap after waking does, had never been walked; journey 06 and run 30 checked idle time with the app awake or in the background. Walked it for the first time with a simulated sleep; one minor gap, no action. First sighting.
+
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-12-13 (run 61)
+**Reviewed:** nothing new: `main` still @ fdb1f51 (last change 1 Dec), no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments from Dhruv on any issue or PR since run 60. Proposal #3 isn't approved, so a short pass. Topic, never walked (job 7): **closing the Mac's lid with the vault open, and opening it hours later**.
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `npm run build`, `vite preview`. Headless Chromium at 1280x800, fresh profiles, fake data only (`Tractor-Lantern-Orchard-Gravel-19`; `Streamflix`, `jane.doe@example.com`, `Fake-Stream-123!`). "Sleep" simulated by moving the browser's clock forward 3 hours with no timers running and the page never told it was hidden, then on "waking": doing nothing, a click on Copy password, a scroll, a key press.
+**What works well:** left alone after waking, it locks within 5 seconds and says "Locked because nobody was using it."; a scroll also locks it.
+**Findings:**
+1. Minor, no action: in the simulation, if the very first thing after waking is a click or key press inside the app, that counts as "use" and the vault stays open (Copy password even works). In a real browser the 5-second check almost always runs the moment the Mac wakes, before he can click, and the Important hard limit would also fire, so the real-world chance is small. The builder's fix would be one line (check the time before counting a tap as use). Auto-lock is off-limits to me. Picture: `2026-12-13-first-tap-after-sleep-keeps-open.png` in the project's review folder.
+**Actions:** this log only.
+**Decisions:** no new issue: low real-world likelihood, it can't be confirmed on a real Mac from here, and 40+ issues are already waiting. If he ever says "it was still open when I opened my laptop", this is the cause.
+**Proposals:** none new; #1, #2, #3 still open.
 
 ### 2026-12-13 (run 60)
 **Reviewed:** nothing new: `main` still @ fdb1f51 (last change 1 Dec), no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments on any issue or PR since run 59. Proposal #3 isn't approved, so a short pass. Topic, least covered top job (6, delete), never walked across two devices in this order: **deleting on the phone an item the Mac had just changed**.
