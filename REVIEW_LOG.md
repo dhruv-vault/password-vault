@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 61)
+Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 62)
 Last reviewed branch: main (no open builder PRs)
 
 ## Signals
@@ -137,10 +137,22 @@ _(none yet)_
 
 - 2026-12-13 (run 61): the Mac going to sleep (lid closed) with the vault open, and what the first tap after waking does, had never been walked; journey 06 and run 30 checked idle time with the app awake or in the background. Walked it for the first time with a simulated sleep; one minor gap, no action. First sighting.
 
+- 2026-12-13 (run 62): copying several things in a row (a double tap on Copy, username then password a few seconds apart) had never been walked; journey 04 and run 27 copy once. Walked it for the first time; one small gap. First sighting; fits proposal #2's journey 04 refresh if approved.
+
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-12-13 (run 62)
+**Reviewed:** nothing new: `main` still @ fdb1f51 (last change 1 Dec), no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments from Dhruv on any issue or PR since run 61. Proposal #3 isn't approved, so a short pass. Topic, never walked (job 4): **copying several things in a row**.
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `npm run build`, `vite preview`. Headless Chromium as an iPhone 13 (touch) and at 1280x800, fresh profiles, clipboard read back, real 30 s waits, fake data only (`Tractor-Lantern-Orchard-Gravel-19`; `Streamflix`, `jane.doe@example.com`, `Fake-Stream-123!`): double tap on "Copy password" on the item page and on the list's Copy; Copy username, then Copy password 10 s later, clipboard read at 31 s and 41 s.
+**What works well:** each new copy restarts the 30 s count, so the password isn't wiped early after copying the username first, and it is gone 31 s after the last copy. No errors.
+**Findings:**
+1. NEW, small: tap Copy twice quickly (an easy double tap on a phone) and the button keeps saying "Copied ✓" for good, on the item page and on the list row, until he leaves the screen; still there after the clipboard has been wiped. It makes him think something is still copied when it isn't. Cause: the button remembers its text when tapped, and the second tap remembers "Copied ✓". Fix is a couple of lines in the copy button code (remember the original label once). Small-fix territory, but the PR pile is past the limit (Q2 A), so described here only. Picture: `2026-12-13-copied-label-stuck.png` in the project's review folder.
+**Actions:** this log only.
+**Decisions:** no PR (pile limit) and no issue (small, and 40+ issues already wait). First in line for a small-fix PR once the pile clears.
+**Proposals:** none new; #1, #2, #3 still open.
 
 ### 2026-12-13 (run 61)
 **Reviewed:** nothing new: `main` still @ fdb1f51 (last change 1 Dec), no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments from Dhruv on any issue or PR since run 60. Proposal #3 isn't approved, so a short pass. Topic, never walked (job 7): **closing the Mac's lid with the vault open, and opening it hours later**.
