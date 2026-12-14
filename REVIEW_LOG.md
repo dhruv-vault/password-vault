@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 66)
+Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 67)
 Last reviewed branch: main (no open builder PRs)
 
 ## Signals
@@ -145,10 +145,23 @@ _(none yet)_
 
 - 2026-12-14 (run 65): pasting long or multi-line things (a licence block, a long note) had never been walked; run 43 checked unusual characters and a 200-character password only. Walked it for the first time; found #140. First sighting; fits proposal #2's journey 03 refresh if approved.
 
+- 2026-12-14 (run 67): using Vault on the Mac with the keyboard only (Tab, Return, Escape) had never been walked; journeys use clicks, run 26 covered larger text and screen readers. Walked it for the first time; one small gap, no action. First sighting; fits proposal #2's journey 04 refresh if approved.
+
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-12-14 (run 67)
+**Reviewed:** nothing new: `main` still @ fdb1f51 (last change 1 Dec), no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments from Dhruv on any issue or PR since run 66. Proposal #3 isn't approved, so a short pass. Topic, never walked (jobs 1-5 on the Mac): **using Vault with the keyboard only** (Tab, Return, Escape), the way he might when his hands are already on the Mac keyboard.
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `npm run build`, `vite preview`. Headless Chromium at 1280x800 (side-by-side layout), plus one check at phone size, fresh profiles, fake data only (`Tractor-Lantern-Orchard-Gravel-19`; `Streamflix`, `Demo Bank` and 18 other made-up names, `jane.doe@example.com`, `Fake-Pass-123!`). Setup, recovery skip, kit, unlock, search, + Add, kind picker, Login form, Save, open an item from the list, Lock, all by keyboard; counted Tab presses.
+**What works well:** the master password box is ready to type in on load and after locking, and Return unlocks; the search box is ready straight after unlocking, and Return there copies the best match (the fastest way to get a password on the Mac); Return in the new item's password box saves it; every button and box shows a clear focus ring; Lock is easy to reach. No errors.
+**Findings:**
+1. Minor, no action: after opening an item (Return on a list row) or saving one, the keyboard "cursor" goes back to the top of the page, not into the item. On the Mac, where the list and the item sit side by side, reaching the item's big "Copy password" button then takes about 51 Tab presses with 20 items (it's after every row of the list); on the phone it takes 6. The same happens after choosing a kind under "+ Add" (Tab starts at Settings, not at the kinds). The builder's fix is small (put the cursor on the item's first Copy button when it opens). Unlikely to bite him day to day, since Return in search already copies, and he mostly clicks; it matters more for anyone using a screen reader (fits #78's area).
+2. Seen again, not repeated: Escape does nothing on pop-ups (PR #30, waiting); arrow keys don't move from the search box into the list (no expectation set either way).
+**Actions:** this log only.
+**Decisions:** no issue and no PR: low impact for how he works, the PR pile is past the limit (Q2), and 40+ issues already wait. First keyboard pass recorded so it doesn't get walked again.
+**Proposals:** none new; #1, #2, #3 still open.
 
 ### 2026-12-14 (run 66)
 **Reviewed:** nothing new: `main` still @ fdb1f51 (last change 1 Dec), no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments from Dhruv on any issue or PR since run 65. Proposal #3 isn't approved, so a short pass. Topic, never walked (jobs 6 and 7): **the vault locking itself while an "Are you sure?" question is still open** (he taps Delete, gets distracted, puts the phone down).
