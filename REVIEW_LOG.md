@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 65)
+Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 66)
 Last reviewed branch: main (no open builder PRs)
 
 ## Signals
@@ -149,6 +149,15 @@ _(none yet)_
 _(none yet)_
 
 ## Runs
+
+### 2026-12-14 (run 66)
+**Reviewed:** nothing new: `main` still @ fdb1f51 (last change 1 Dec), no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments from Dhruv on any issue or PR since run 65. Proposal #3 isn't approved, so a short pass. Topic, never walked (jobs 6 and 7): **the vault locking itself while an "Are you sure?" question is still open** (he taps Delete, gets distracted, puts the phone down).
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `npm run build`, `vite preview`. Headless Chromium as a phone (390x844, touch), fresh profile, browser clock moved forward, fake data only (`Tractor-Lantern-Orchard-Gravel-19`; `Streamflix` Everyday, `Demo Bank` Important). (1) Everyday item, Delete question left open, 5 minutes of no use. (2) Important item, Delete question left open, 1 minute of no use. (3) Unlock again and check both items. Document and note delete questions read in code (same mechanism).
+**What works well:** in both cases the question closes the moment the vault (or Important) locks, nothing is deleted, and the screen says why ("Locked because nobody was using it." / "Important entries locked again."). After unlocking, both items are still there. No errors. A tap on Delete in the same instant as the lock can't do harm: the vault is already closed, so it only shows a message.
+**Findings:** none new.
+**Actions:** this log only.
+**Decisions:** nothing to raise; recorded so this question doesn't get walked again.
+**Proposals:** none new; #1, #2, #3 still open.
 
 ### 2026-12-14 (run 65)
 **Reviewed:** nothing new: `main` still @ fdb1f51 (last change 1 Dec), no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments from Dhruv on any issue or PR since run 64. Proposal #3 isn't approved, so a short pass. Topic, never walked (job 5): **pasting something long or several lines long** (a software licence block, a long note).
