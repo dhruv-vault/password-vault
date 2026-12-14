@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 64)
+Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 65)
 Last reviewed branch: main (no open builder PRs)
 
 ## Signals
@@ -143,10 +143,23 @@ _(none yet)_
 
 - 2026-12-14 (run 64): Face ID / Touch ID unlock on a device that already syncs with Google Drive had never been walked with a Google window that really opens (run 17 used a pretend Google that never opens one). Walked it for the first time; one thing to check on his iPhone. Fits proposal #1's Important journey if approved.
 
+- 2026-12-14 (run 65): pasting long or multi-line things (a licence block, a long note) had never been walked; run 43 checked unusual characters and a 200-character password only. Walked it for the first time; found #140. First sighting; fits proposal #2's journey 03 refresh if approved.
+
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-12-14 (run 65)
+**Reviewed:** nothing new: `main` still @ fdb1f51 (last change 1 Dec), no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments from Dhruv on any issue or PR since run 64. Proposal #3 isn't approved, so a short pass. Topic, never walked (job 5): **pasting something long or several lines long** (a software licence block, a long note).
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `npm run build`, `vite preview`. Headless Chromium as a phone (390x844, touch), fresh profile, clipboard written and read back, fake data only (`Tractor-Lantern-Orchard-Gravel-19`; `Demo Photo Editor` with a fake 7-line licence block; `Demo House Notes` with a fake 300-line, 18,500-character note).
+**What works well:** the licence shows large with numbers coloured, copies with the 30-second wipe; a long note shows in full on the item page; no errors.
+**Findings:**
+1. NEW, quiet change to what he saved: a pasted multi-line licence block comes back as one line (boxes are one line only; Copy gives the joined text), and a note longer than 10,000 characters is cut with no message (164 of 300 lines kept). -> issue #140 (A: multi-line boxes + say when a note is too long, S). Picture: `2026-12-14-long-or-multiline-paste-changed.png` in the project's review folder.
+2. Seen again, not repeated: a Secure note's form has only a Name box (run 35).
+**Actions:** issue #140 (label `reviewer`); this log.
+**Decisions:** issue rather than a small-fix PR: changing a box from one line to several touches how items are edited and shown (propose only), and Q2 is still unanswered.
+**Proposals:** none new; #1, #2, #3 still open.
 
 ### 2026-12-14 (run 64)
 **Reviewed:** nothing new: `main` still @ fdb1f51 (last change 1 Dec), no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments from Dhruv on any issue or PR since run 63. Proposal #3 isn't approved, so a short pass. Topic, never walked (jobs 2 and 8): **Face ID / Touch ID unlock on a device that syncs with Google Drive**, the way he'll open it most days once Face ID is on.
