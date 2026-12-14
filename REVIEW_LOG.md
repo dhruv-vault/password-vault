@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 63)
+Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 64)
 Last reviewed branch: main (no open builder PRs)
 
 ## Signals
@@ -141,10 +141,22 @@ _(none yet)_
 
 - 2026-12-13 (run 63): signing up for a brand-new website account with Vault's help (type the new password into Vault first, save, copy, paste into the site's two boxes; the site refuses it and he changes it) had never been walked; journey 03 adds an item for an account that already exists. Walked it for the first time; nothing broken. First sighting; fits proposal #2's journey 03 refresh if approved.
 
+- 2026-12-14 (run 64): Face ID / Touch ID unlock on a device that already syncs with Google Drive had never been walked with a Google window that really opens (run 17 used a pretend Google that never opens one). Walked it for the first time; one thing to check on his iPhone. Fits proposal #1's Important journey if approved.
+
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-12-14 (run 64)
+**Reviewed:** nothing new: `main` still @ fdb1f51 (last change 1 Dec), no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments from Dhruv on any issue or PR since run 63. Proposal #3 isn't approved, so a short pass. Topic, never walked (jobs 2 and 8): **Face ID / Touch ID unlock on a device that syncs with Google Drive**, the way he'll open it most days once Face ID is on.
+**Tested:** scratch worktree of `origin/main`, `npm ci`, build with a test Google client ID. Headless Chrome as a phone (390x844, touch) with Chrome's pretend fingerprint reader, the builder's fake Google Drive, and a pretend Google sign-in that opens its own small window from the tap like the real one does. Fake data only (`Tractor-Lantern-Orchard-Gravel-19`; `Streamflix`, `Fake-Stream-123!`). Connect Drive, switch Face ID on, lock, unlock with Face ID; then the same with Drive never connected, to compare; then unlock with the master password.
+**What works well:** in Chrome, Face ID unlock works with Drive connected, and it syncs straight away ("Synced with Google Drive"); nothing errors.
+**Findings:**
+1. To check on a real iPhone / Mac Safari, no action: one tap on "Unlock with Face ID / Touch ID" now does two things that both normally need a fresh tap: it opens Google's sign-in window first, then asks for Face ID. Measured in Chrome: with Drive connected, by the time Face ID is asked for the tap's "fresh tap" permission has already been used up by Google's window (with Drive not connected, it's still there). Chrome doesn't mind. Safari used to insist on a fresh tap for Face ID and Apple's notes on whether it still does are mixed; on a phone the Google window may also cover the Face ID prompt. If he ever sees "Face ID / Touch ID didn't finish" right after tapping, or Google's window flashing up over Face ID, this is the likely cause. The builder's fix would be small (ask for Face ID first, ask Google after). Sync is off-limits to me.
+**Actions:** this log only.
+**Decisions:** no issue: it can't be confirmed from here (no Safari or real iPhone), and 40+ issues already wait. Recorded so a report from his phone has an explanation ready.
+**Proposals:** none new; #1, #2, #3 still open.
 
 ### 2026-12-13 (run 63)
 **Reviewed:** nothing new: `main` still @ fdb1f51 (last change 1 Dec), no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments from Dhruv on any issue or PR since run 62 (the only new comments are my own). Proposal #3 isn't approved, so a short pass. Topic, never walked (jobs 4 and 5): **signing up for a brand-new website account**.
