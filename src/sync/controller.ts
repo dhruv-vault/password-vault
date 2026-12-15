@@ -114,7 +114,9 @@ export class SyncController {
     if (this.timer) clearTimeout(this.timer);
     if (this.periodic) clearInterval(this.periodic);
     this.timer = this.periodic = null;
-    this.auth?.forget();
+    // The Google pass stays in memory (never saved) until it runs out, about an
+    // hour. A Face ID unlock can't open Google's window, so without this every
+    // Face ID unlock would need a tap on "Sync now". Locked, nothing syncs.
   }
 
   /** Hook for VaultSession.onSaved: remember the change, then sync soon. */

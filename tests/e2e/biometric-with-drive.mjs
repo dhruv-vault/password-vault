@@ -17,20 +17,27 @@ const server = createServer((req, res) => {
 }).listen(4181);
 
 // Fake Google: asking for a pass opens a window, like the real sign-in does.
-const fakeGis = `window.google={accounts:{oauth2:{initTokenClient:(c)=>({requestAccessToken:()=>{const w=window.open('about:blank','gsi');setTimeout(()=>{try{w&&w.close()}catch{};c.callback({access_token:'fake-token',expires_in:3600})},50)}}),revoke:()=>{}}}};`;
-// The iPhone's rule: Face ID refused unless it is the first thing a tap does.
+const fakeGis = `window.google={accounts:{oauth2:{initTokenClient:(c)=>({requestAccessToken:()=>{const w=window.open('about:blank','gsi');if(!w){c.error_callback&&c.error_callback({type:'popup_failed_to_open'});return;}setTimeout(()=>{try{w&&w.close()}catch{};c.callback({access_token:'fake-token',expires_in:3600})},50)}}),revoke:()=>{}}}};`;
+// The iPhone's rules: Face ID refused unless it is the first thing a tap does,
+// and once Face ID has finished the tap counts as used (no window may open).
 const phoneRule = `(() => {
-  let windowSinceTap = false;
-  addEventListener('pointerdown', () => { windowSinceTap = false; }, true);
+  let windowSinceTap = false, usedUp = false;
+  addEventListener('pointerdown', () => { windowSinceTap = false; usedUp = false; }, true);
+  const ua = navigator.userActivation;
+  const proto = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(ua), 'isActive');
+  Object.defineProperty(ua, 'isActive', { get: () => !usedUp && proto.get.call(ua) });
   const open = window.open;
-  window.open = function (...a) { windowSinceTap = true; return open.apply(this, a); };
+  window.open = function (...a) {
+    if (usedUp || !navigator.userActivation.isActive) { window.__blocked = (window.__blocked || 0) + 1; return null; }
+    windowSinceTap = true; return open.apply(this, a);
+  };
   const get = navigator.credentials.get.bind(navigator.credentials);
   navigator.credentials.get = (opts) => {
     if (windowSinceTap || !navigator.userActivation.isActive) {
       window.__refused = (window.__refused || 0) + 1;
       return Promise.reject(new DOMException('Not allowed', 'NotAllowedError'));
     }
-    return get(opts);
+    return get(opts).finally(() => { usedUp = true; });
   };
 })();`;
 
@@ -105,21 +112,42 @@ await page.waitForTimeout(800);
 if (await page.$('.overlay')) await page.click('.overlay button[type=submit]');
 await page.waitForSelector('.bio-setting button:has-text("Switch off")');
 
-// Lock (forgets the Google pass), then unlock with Face ID.
-await page.click('.bar .lock');
-await page.waitForSelector('.bio-btn');
-await page.waitForTimeout(300);
-await page.click('.bio-btn');
-const opened = await page.waitForSelector('input[type=search]', { timeout: 4000 }).then(() => true, () => false);
-const refused = await page.evaluate(() => window.__refused || 0);
-if (!opened) fail('Face ID unlock refused (' + refused + 'x): ' + (await page.textContent('.error').catch(() => '')));
-else console.log('unlocked with Face ID on the first tap; refusals:', refused);
-if (opened) {
-  await page.waitForSelector('#sync-status');
+const faceUnlock = async (label) => {
+  await page.waitForSelector('.bio-btn');
+  await page.waitForTimeout(500);
+  await page.click('.bio-btn');
+  const opened = await page.waitForSelector('input[type=search]', { timeout: 4000 }).then(() => true, () => false);
+  const refused = await page.evaluate(() => window.__refused || 0);
+  if (!opened) fail(label + ': Face ID unlock refused (' + refused + 'x): ' + (await page.textContent('.error').catch(() => '')));
+  else console.log(label + ': unlocked with Face ID on the first tap; refusals:', refused);
+  return opened;
+};
+const vaultRev = () => [...files.values()].find((f) => f.kind === 'vault')?.rev;
+
+// 1. Morning: the app starts fresh (no Google pass in memory), Face ID unlock.
+await page.reload();
+if (await faceUnlock('fresh start')) {
   await page.waitForTimeout(800);
   const s = await page.textContent('#sync-status');
-  console.log('sync after Face ID unlock:', s);
-  if (!/Synced|Connect Google Drive/.test(s)) fail('sync status unexpected: ' + s);
+  console.log('  status:', s);
+  if (!/Tap to sync with Google Drive/.test(s) || !/Sync now/.test(s)) fail('expected "Tap to sync" + "Sync now", got: ' + s);
+  // Saving an item is a tap, so it fetches Google's pass and the change goes up.
+  const before = vaultRev();
+  await page.click('text=+ Add'); await page.click('.kind-login'); await page.fill('#f-name', 'Phone Entry'); await page.fill('#f-password', 'Fake-Phone-Pass-7');
+  await page.click('button:has-text("Save")');
+  await page.waitForSelector('h2:has-text("Phone Entry")');
+  const synced = await page.waitForSelector('#sync-status:has-text("Synced")', { timeout: 6000 }).then(() => true, () => false);
+  console.log('  after Save:', await page.textContent('#sync-status'), '| Drive copy changed:', vaultRev() !== before);
+  if (!synced || vaultRev() === before) fail('saving after a Face ID unlock did not sync');
+  await page.click('.bar .back');
+}
+
+// 2. Lock and Face ID again in the same visit: the pass is still in memory, so it syncs by itself.
+await page.click('.bar .lock');
+if (await faceUnlock('same visit')) {
+  const synced = await page.waitForSelector('#sync-status:has-text("Synced")', { timeout: 6000 }).then(() => true, () => false);
+  console.log('  status:', await page.textContent('#sync-status'));
+  if (!synced) fail('second Face ID unlock in the same visit did not sync by itself');
 }
 if (problems.length) fail('page errors: ' + problems.join(' | '));
 await browser.close();
