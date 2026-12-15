@@ -597,7 +597,8 @@ export class App {
       case 'off':
         return '';
       case 'needs-sign-in':
-        return 'Google Drive: not connected.';
+        // Connected before, only the pass for this visit is missing (e.g. after Face ID).
+        return this.sync.connectedBefore ? 'Tap to sync with Google Drive.' : 'Google Drive: not connected.';
       case 'syncing':
         return 'Syncing with Google Drive…';
       case 'ok':
@@ -617,7 +618,7 @@ export class App {
     el.className = `sync ${s.kind}`;
     el.append(this.syncStatusText(s));
     if (s.kind === 'needs-sign-in' || s.kind === 'error') {
-      const btn = h('button', { type: 'button', class: 'small' }, s.kind === 'error' ? 'Try again' : 'Connect Google Drive');
+      const btn = h('button', { type: 'button', class: 'small' }, s.kind === 'error' ? 'Try again' : this.sync.connectedBefore ? 'Sync now' : 'Connect Google Drive');
       btn.addEventListener('click', () => {
         if (!this.sync.authReady) {
           void this.sync.prepare().then(() => this.toast('Ready. Tap “Connect Google Drive” again.'));
@@ -1301,6 +1302,7 @@ export class App {
         return;
       }
       addBtn.disabled = true;
+      this.sync.signInDuringTap();
       try {
         await this.session!.addNote(entry.id, box.value);
         this.toast('Note added.');
@@ -1348,6 +1350,7 @@ export class App {
       const save = h('button', { type: 'button', class: 'primary small' }, 'Save');
       save.addEventListener('click', async () => {
         save.disabled = true;
+        this.sync.signInDuringTap();
         try {
           await this.session!.editNote(entry.id, note.id, box.value);
           this.toast('Note saved.');
@@ -2103,6 +2106,8 @@ export class App {
     const save = h('button', { type: 'button', class: 'primary' }, 'Save');
     save.addEventListener('click', async () => {
       error.textContent = '';
+      // A Save tap can fetch Google's pass, so changes made after a Face ID unlock still sync.
+      this.sync.signInDuringTap();
       let chosenCategory = category.value;
       if (chosenCategory === NEW_CATEGORY) {
         const typed = newCat.value.trim().replace(/\s+/g, ' ');
