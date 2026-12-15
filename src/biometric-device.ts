@@ -97,3 +97,13 @@ export async function biometricPrf(credentialId: Bytes, prfSalt: Bytes): Promise
   if (!first) throw new BiometricUnsupportedError();
   return toBytes(first);
 }
+
+/**
+ * Does the browser still count us as inside the tap that started this? Used to
+ * decide whether Google's sign-in window may open after Face ID has finished.
+ * Browsers that can't say get "no", so a phone never shows a blocked-window warning.
+ */
+export function stillInTap(): boolean {
+  const ua = (navigator as Navigator & { userActivation?: { isActive?: boolean } }).userActivation;
+  return ua?.isActive === true;
+}

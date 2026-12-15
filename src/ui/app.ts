@@ -40,7 +40,7 @@ import { SyncController, type SyncStatus } from '../sync/controller';
 import { clear, h, icon } from './dom';
 import { BIOMETRIC_KEY, BiometricOutdatedError, newPrfSalt, openEverydayKey, openImportantKey, opensImportant, parseBiometricRecord, sealEverydayKey } from '../crypto/biometric';
 import { base64ToBytes } from '../crypto/encoding';
-import { BiometricCancelledError, BiometricUnsupportedError, biometricPrf, biometricsAvailable, createBiometricPasskey } from '../biometric-device';
+import { BiometricCancelledError, BiometricUnsupportedError, biometricPrf, biometricsAvailable, createBiometricPasskey, stillInTap } from '../biometric-device';
 import { THEMES, type Theme, applyTheme, savedTheme } from './themes';
 
 type Screen =
@@ -645,17 +645,25 @@ export class App {
       const btn = h('button', { type: 'button', class: 'primary bio-btn' }, 'Unlock with Face ID / Touch ID');
       btn.addEventListener('click', async () => {
         error.textContent = '';
-        this.sync.signInDuringTap();
         btn.disabled = true;
+        // Face ID must be the very first thing this tap does. Phones only allow it
+        // straight from a tap, and opening Google's sign-in window first (or waiting
+        // on storage) used it up, so iPhone refused Face ID every time.
+        const prfAsked = biometricPrf(base64ToBytes(record.credentialId), base64ToBytes(record.prfSalt));
+        const fileRead = VaultSession.savedFile(this.deps.store);
         try {
-          const file = await VaultSession.savedFile(this.deps.store);
+          const prf = await prfAsked;
+          const file = await fileRead;
           if (!file) throw new Error('No vault on this device yet.');
-          const prf = await biometricPrf(base64ToBytes(record.credentialId), base64ToBytes(record.prfSalt));
           const key = await openEverydayKey(prf, record, file);
           const session = await VaultSession.openWithEverydayKey(key, file, this.deps.store, this.sessionOptions);
           pw.value = '';
+          // Google's window only if the browser still counts this as the tap (Chrome
+          // often does). Otherwise "Connect Google Drive" shows for one more tap.
+          if (stillInTap()) this.sync.signInDuringTap();
           this.startSession(session);
         } catch (err) {
+          void fileRead.catch(() => undefined);
           if (err instanceof BiometricOutdatedError) {
             await this.deps.store.delete(BIOMETRIC_KEY);
             bio.remove();
