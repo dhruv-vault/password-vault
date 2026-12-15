@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 67)
+Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 68)
 Last reviewed branch: main (no open builder PRs)
 
 ## Signals
@@ -146,11 +146,23 @@ _(none yet)_
 - 2026-12-14 (run 65): pasting long or multi-line things (a licence block, a long note) had never been walked; run 43 checked unusual characters and a 200-character password only. Walked it for the first time; found #140. First sighting; fits proposal #2's journey 03 refresh if approved.
 
 - 2026-12-14 (run 67): using Vault on the Mac with the keyboard only (Tab, Return, Escape) had never been walked; journeys use clicks, run 26 covered larger text and screen readers. Walked it for the first time; one small gap, no action. First sighting; fits proposal #2's journey 04 refresh if approved.
+- 2026-12-15 (run 68): what "Open" on a document leaves behind on the device had never been looked at; run 18 checked that documents reach the other device and open. Walked it for the first time at Mac and phone size; found #144. Third sighting for documents (runs 4, 18); fits proposal #2's journey 03 refresh if approved.
 
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-12-15 (run 68)
+**Reviewed:** nothing new: `main` still @ fdb1f51 (last change 1 Dec), no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments from Dhruv on any issue or PR since run 67. Proposal #3 isn't approved, so a short pass. Topic, never walked (jobs 4 and 7, trust): **what tapping "Open" on a locked document leaves on the device**.
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `npm run build`, `vite preview`. Headless Chromium at 1280x800 (Mac) and 390x844 touch (phone), fresh profiles, downloads captured, fake data only (`Tractor-Lantern-Orchard-Gravel-19`; ID document `Demo Passport` with `fake-licence-photo.png` and `fake-passport-scan.txt`). Add two documents, Open one, read what's on screen, lock.
+**What works well:** adding documents is quick and they show size and date; Delete asks first; the readable copy is only made at the moment he taps Open. No errors.
+**Findings:**
+1. NEW, trust: "Open" hands an unlocked copy to the browser as a normal download, with no message. In Chrome it lands in Downloads with no question; on iPhone Safari it goes to Files > Downloads, which is in iCloud Drive by default. Locking doesn't (and can't) remove it. The builder lists this as a known limit, but the screen never tells him, and "Open" sounds like "look", not "save a copy". -> issue #144 (A: view pictures/PDFs inside the app, plus a clearly worded "Save a readable copy…", M; B: rename and warn, S). Picture: `2026-12-15-open-document-leaves-readable-copy.png` in the project's review folder.
+2. Seen again, not repeated: "Document added and locked." doesn't show (PR #29, waiting).
+**Actions:** issue #144 (label `reviewer`); this log.
+**Decisions:** issue, not a small-fix PR: even option B changes what the button does (adds a question before the download), and Q2 is unanswered. Described the symptom only; nothing here helps anyone get into the vault.
+**Proposals:** none new; #1, #2, #3 still open.
 
 ### 2026-12-14 (run 67)
 **Reviewed:** nothing new: `main` still @ fdb1f51 (last change 1 Dec), no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments from Dhruv on any issue or PR since run 66. Proposal #3 isn't approved, so a short pass. Topic, never walked (jobs 1-5 on the Mac): **using Vault with the keyboard only** (Tab, Return, Escape), the way he might when his hands are already on the Mac keyboard.
