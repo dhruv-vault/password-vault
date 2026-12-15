@@ -39,6 +39,17 @@ Risk: a quiet day finds fewer new problems (about one deep pass a day instead of
 Decision: APPROVE / REJECT / PARK until <date or event>
 Reason (optional):
 
+### #4 Raise likely iPhone-only breaks as issues, not just log notes   (opened 2026-12-15)
+Noticed: in run 64 I measured why Face ID unlock would fail on his iPhone once Google Drive was connected, but because I couldn't confirm it on a real iPhone I wrote it in the log only. He then hit exactly that on his phone, and the builder had to find it again (PR #148).
+Evidence: REVIEW_LOG.md run 64 and run 71; Signals > Missed (1 time, serious: a top job broken on his main device).
+Change: .claude/agents/ux-reviewer.md - "Every run" step 5, add one bullet after "Bigger ideas: ...":
+- Before: (no such bullet)
+- After: "- If you find a likely cause for a top job breaking on his real devices (iPhone / Safari) but can't confirm it here, still open a `reviewer` issue, titled "Check on your phone: ...", saying what to look for and what the builder would change. Don't leave it in the log only."
+Expected effect: a phone-only break reaches the builder before he runs into it, not after.
+Risk: a few issues that turn out fine on the real phone (they say up front they're unconfirmed).
+Decision: APPROVE / REJECT / PARK until <date or event>
+Reason (optional):
+
 ## Applied
 _(none yet)_
 

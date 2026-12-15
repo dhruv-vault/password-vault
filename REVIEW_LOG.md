@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: fdb1f51 (main, after PRs #52-#55 merged; unchanged through run 70)
+Last reviewed commit: bf5e807 (main, after PR #28 merged)
 Last reviewed branch: main (no open builder PRs)
 
 ## Signals
@@ -11,7 +11,7 @@ Last reviewed branch: main (no open builder PRs)
 _(none yet)_
 
 ### Missed
-_(none yet)_
+- 2026-12-15 (run 71): Face ID unlock failing every time on his iPhone once Drive was connected. Run 64 measured the cause (Google's window used up the tap before Face ID) but logged it as "check on his iPhone, no action" with no issue; he then hit it on his phone and the builder fixed it in PR #148. Not a pass, but a serious, top-job break I saw and didn't raise -> proposal #4.
 
 ### Overruled
 _(none yet)_
@@ -154,6 +154,16 @@ _(none yet)_
 _(none yet)_
 
 ## Runs
+
+### 2026-12-15 (run 71)
+**Reviewed:** `main` moved for the first time since 1 Dec: 52f5520, PR #148 "Ask for Face ID first when unlocking, before Google's sign-in window" (the cause run 64 measured). No open builder PRs; still no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3). Topic: the change itself (jobs 2 and 8): Face ID unlock on the iPhone with Drive connected, and what he sees right after.
+**Tested:** scratch worktree of `origin/main`, `npm ci`, all 215 unit tests pass, fake-Google build. Ran the builder's `biometric-with-drive.mjs` (passes), then a copy with one more iPhone rule: the tap counts as used once Face ID finishes. Headless Chrome as a phone (390x844), pretend fingerprint reader, fake Google Drive, fake data only (`Tractor-Lantern-Orchard-Gravel-19`; `Streamflix`, `jane.doe@example.com`, `Fake-Stream-123!`). Face ID unlock, read the top line, add an item, check Drive's copy, tap Connect, then lock and unlock with the master password to compare. Also read the two other Face ID buttons (Important box, Settings switch-on): both already ask Face ID first.
+**What works well:** Face ID now unlocks on the first tap with the iPhone rule played out (no refusals); the Important box and Settings were already right; one tap on Connect syncs at once and nothing is lost; master-password unlock still syncs by itself. No errors.
+**Findings:**
+1. NEW, doubt about saving: on the iPhone (where the tap is used up by Face ID), every Face ID unlock now lands on "Google Drive: not connected." and nothing syncs until he taps Connect Google Drive: Mac changes don't arrive and a new phone password stays on the phone. "Not connected" reads as if Drive setup broke. -> issue #149 (A: say "Tap to sync with Google Drive", S; B: catch his next tap to ask Google, S-M; C: keep a short-lived Google pass, a decision for him). Picture: `2026-12-15-face-id-unlock-drive-not-connected.png` in the project's review folder. Can't confirm on a real iPhone from here.
+**Actions:** issue #149 (label `reviewer`); proposal #4; this log.
+**Decisions:** issue, not a small-fix PR: A is wording I'm allowed to change, but it sits in the sync status code (off-limits area) and Q2 is unanswered. Raised it as an issue straight away rather than "check on his phone", because run 64 did that and he hit the bug.
+**Proposals:** #4 opened (raise likely phone-only breaks as issues). #1, #2, #3 still open.
 
 ### 2026-12-15 (run 70)
 **Reviewed:** nothing new: `main` still @ fdb1f51 (last change 1 Dec), no open builder PRs, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3), no comments from Dhruv on any issue or PR since run 69 (the only new comment is my own on #46). Proposal #3 isn't approved, so a short pass. Topic, never measured (job 2): **how long unlocking takes on a slower phone, and what he sees while he waits**.
