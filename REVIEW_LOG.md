@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 91aa1b4 (PR #151, branch claude/project-thread-nrmsqp)
+Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72)
 Last reviewed branch: claude/project-thread-nrmsqp (PR #151)
 
 ## Signals
@@ -148,12 +148,23 @@ _(none yet)_
 - 2026-12-14 (run 67): using Vault on the Mac with the keyboard only (Tab, Return, Escape) had never been walked; journeys use clicks, run 26 covered larger text and screen readers. Walked it for the first time; one small gap, no action. First sighting; fits proposal #2's journey 04 refresh if approved.
 - 2026-12-15 (run 68): what "Open" on a document leaves behind on the device had never been looked at; run 18 checked that documents reach the other device and open. Walked it for the first time at Mac and phone size; found #144. Third sighting for documents (runs 4, 18); fits proposal #2's journey 03 refresh if approved.
 - 2026-12-15 (run 69): searching for something written in a note (a gate code, the wifi name) had never been walked; journey 04 and run 52 search by name. Walked it for the first time; more for #46. Fits proposal #2's journey 04 refresh if approved.
+- 2026-12-16 (run 73): saving a credit or debit card to pay online had never been walked; run 35 tried a rewards card and an expiry only. Walked it for the first time; found #153. Second sighting for item kinds not fitting their real use (run 35); fits proposal #2's journey 03 refresh if approved.
 - 2026-12-15 (run 70): how long unlocking takes on a slower phone, and what he sees while he waits, had never been measured; run 36 slowed the phone for the recovery-questions wait only. Walked it for the first time; nothing broken. First sighting; fits proposal #2's journey 02 refresh if approved.
 
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-12-16 (run 73)
+**Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 still @ 91aa1b4 (reviewed in run 72), no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1-#4), no new comments from Dhruv. Short pass. Topic, never walked (jobs 4 and 5): **saving a credit card to pay online**.
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `npm run build`, `vite preview`. Headless Chromium as a phone (390x844, touch), fresh profile, clipboard read back, fake data only (`Tractor-Lantern-Orchard-Gravel-19`; `Demo Visa (fake)`, test number `4111 1111 1111 1111`, `JANE DOE`, expiry 2029-08-31, made-up security code). + Add → Card or membership, added a Hidden "Security code" box, Save, every Copy, list row Copy, search by name, number with and without spaces.
+**What works well:** every Copy works and clears in 30 s; the list's Copy and the big button copy the number; the added Hidden box shows dots; searching "visa" or part of the number finds it. No errors.
+**Findings:**
+1. NEW, trust + gap: the full card number shows in large type on the item page (Number is a Text box); no security-code box; expiry has no Copy and shows "August 31, 2029" (checkout wants 08/29); starts Everyday with no category (like #128); the number without spaces isn't found. -> issue #153 (A: a "Payment card" kind with hidden number, month/year expiry, security code, Money + Important to start, S). Picture: `2026-12-16-credit-card-shown-in-full.png` in the project's review folder.
+**Actions:** issue #153 (label `reviewer`); this log.
+**Decisions:** one issue, not comments on #32 / #128: the user problem (paying with a card) is new and the fix is one new kind. No small-fix PR (Q2 unanswered, pile past the limit).
+**Proposals:** none new; #1-#4 still open.
 
 ### 2026-12-16 (run 72)
 **Reviewed:** new builder PR #151 "Keep Google Drive syncing after a Face ID unlock" (branch `claude/project-thread-nrmsqp` @ 91aa1b4, on `main` 52f5520), the fix for my #149. Still no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1-#4). Topic: the change itself (jobs 2 and 8).
