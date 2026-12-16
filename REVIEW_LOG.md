@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 74)
+Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 75)
 Last reviewed branch: claude/project-thread-nrmsqp (PR #151)
 
 ## Signals
@@ -20,6 +20,8 @@ _(none yet)_
 - 2026-11-30 (run 8): no reply yet to anything since run 1: proposal #1, NEEDS_DHRUV Q1, PRs #29, #30, #31, #39, #41, #42 and seven issues. Not proof he's ignoring them (he may just be busy), but my small-fix PRs now form a long chain. Asked him in NEEDS_DHRUV Q2 how he wants them.
 
 - 2026-12-04 (run 26): main hasn't changed since run 13 (3 days, 13 runs in a row), and nothing I've raised has had a reply: 3 questions, 2 proposals, 26 issues, 25+ PRs, now a chain of 14 log-only PRs that each has to go in order. Every run still does a full deep pass and a full digest. Pattern seen 3+ times -> proposal #3.
+
+- 2026-12-16 (run 75): two quiet runs in a row (74, 75) picked a topic an earlier run had already walked (57, 42). After 75 runs the never-walked list is nearly used up. One more and I'll propose a covered-topics list in the brief, or proposal #3's quieter runs.
 
 ### Drift
 - 2026-11-28: Google Drive sync ("Get my vault from Google Drive", sync status line) and the Important-entries unlock bar/dialog exist in code but no journey covers them. Drive can't be walked until it's switched on (no client ID in the build). Journey 06 step 3 covers Important only lightly. Watch: if this still holds after Phase 4 setup, propose a sync journey.
@@ -155,6 +157,17 @@ _(none yet)_
 _(none yet)_
 
 ## Runs
+
+### 2026-12-16 (run 75)
+**Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 still @ 91aa1b4, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1-#4), no new comments from Dhruv. Short pass. Topic (persona 3, job 8): **on a new phone he taps "Create my vault" by mistake, adds an item, then connects Google Drive**, where his Mac's vault already is.
+**Tested:** scratch worktree of `origin/main`, `npm ci`, build with the test Google ID, the builder's fake Google Drive. Headless Chromium, a "Mac" at 1280x800 and a "phone" at 390x844 (touch), separate profiles, fake data only (`Tractor-Lantern-Orchard-Gravel-19` / `Fake-Phone-Pass-77`; `Streamflix`, `Acme Hardware` on the Mac, `Phone Only Shop` on the phone): Mac makes a vault and syncs; phone makes its own, adds one item, taps Connect Google Drive, locks, taps "Use the vault in Google Drive instead".
+**What works well:** nothing is overwritten: Drive keeps the Mac's vault, and the phone says in plain words "The vault in your Google Drive is a different one from the vault on this device, so they can't be combined. Nothing was changed. To use the Drive one here, lock the app and tap “Use the vault in Google Drive instead”." The button is there after locking, and its warning says plainly that anything saved only on this device is lost. No page errors.
+**Findings:**
+1. Already known, not worse: the phone's own item can't be carried across; Replace drops it (#104 option C; same as run 42). I picked a topic run 42 had largely walked, again (see Noise).
+2. Minor, log only: the "different vault" message comes with a "Try again" button, which only shows the same message again. "Lock now" would be the useful button there.
+**Actions:** this log only.
+**Decisions:** no issue or comment (nothing new or worse); no PR (Q2 unanswered, pile past the limit).
+**Proposals:** none new; #1-#4 still open.
 
 ### 2026-12-16 (run 74)
 **Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 still @ 91aa1b4, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1-#4), no new comments from Dhruv. Short pass. Topic (job 5, tablet / foldable): **turning a tablet or opening a foldable while adding a note or editing an item**.
