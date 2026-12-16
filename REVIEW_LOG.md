@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72)
+Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 74)
 Last reviewed branch: claude/project-thread-nrmsqp (PR #151)
 
 ## Signals
@@ -155,6 +155,17 @@ _(none yet)_
 _(none yet)_
 
 ## Runs
+
+### 2026-12-16 (run 74)
+**Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 still @ 91aa1b4, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1-#4), no new comments from Dhruv. Short pass. Topic (job 5, tablet / foldable): **turning a tablet or opening a foldable while adding a note or editing an item**.
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `npm run build`, `vite preview`. Headless Chromium with touch, fresh profile, 1024x768 turned to 700x1024 and back, fake data only (`Tractor-Lantern-Orchard-Gravel-19`; `Streamflix`, `jane.doe@example.com`, `Fake-Stream-123!` / `Fake-Stream-456!`). Typed a note then turned; edited the password then turned and saved; edited the username then turned the other way and cancelled.
+**What works well:** an edit in progress survives turning both ways and saves correctly; the item page redraws cleanly in one or two columns. No errors.
+**Findings:**
+1. Already known, not worse: the half-typed note is wiped when the tablet turns (#60, seen in run 57). I should have checked run 57 before choosing the topic.
+2. Minor, log only: turning to one column while editing leaves the whole list above the edit form (no Back button), so the form he was typing in drops below the fold. Turning back fixes it; nothing is lost.
+**Actions:** this log only.
+**Decisions:** no issue or comment (nothing new or worse); no PR (Q2 unanswered, pile past the limit).
+**Proposals:** none new; #1-#4 still open.
 
 ### 2026-12-16 (run 73)
 **Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 still @ 91aa1b4 (reviewed in run 72), no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1-#4), no new comments from Dhruv. Short pass. Topic, never walked (jobs 4 and 5): **saving a credit card to pay online**.
