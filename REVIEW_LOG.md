@@ -2,8 +2,8 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: bf5e807 (main, after PR #28 merged)
-Last reviewed branch: main (no open builder PRs)
+Last reviewed commit: 91aa1b4 (PR #151, branch claude/project-thread-nrmsqp)
+Last reviewed branch: claude/project-thread-nrmsqp (PR #151)
 
 ## Signals
 
@@ -154,6 +154,19 @@ _(none yet)_
 _(none yet)_
 
 ## Runs
+
+### 2026-12-16 (run 72)
+**Reviewed:** new builder PR #151 "Keep Google Drive syncing after a Face ID unlock" (branch `claude/project-thread-nrmsqp` @ 91aa1b4, on `main` 52f5520), the fix for my #149. Still no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1-#4). Topic: the change itself (jobs 2 and 8).
+**Tested:** scratch worktree of the PR branch, `npm ci`, all 215 unit tests pass, fake-Google build. Ran the builder's `biometric-with-drive.mjs` (passes), then a copy with the same iPhone rule plus a count of Google windows: Face ID fresh start, delete an item, Save while offline (app loaded online first), and a Save refused for a missing category name. Headless Chromium as a phone (390x844), pretend fingerprint reader, fake Google Drive, fake data only (`Tractor-Lantern-Orchard-Gravel-19`; `Streamflix`, `Offline Entry`, `Half Done`, `Fake-Pass-123!`).
+**What works well:** after a Face ID unlock the line now says "Tap to sync with Google Drive." with "Sync now" (no more "not connected"); saving an item syncs it to Drive straight away; a second Face ID unlock in the same visit syncs by itself. No page errors. Fixes #149 for everyday use.
+**Findings (all small, on the PR):**
+1. Offline, Save still opens Google's sign-in window (if the app was opened online first): on an iPhone that's a "can't connect" page over the app.
+2. A Save that's refused (new category with no name) still opens Google's window.
+3. Leftover wording: "Ready. Tap “Connect Google Drive” again." after "Sync now".
+Noted only: Delete, Archive and Settings changes wait for the next Save or "Sync now"; the line says so honestly. The Google pass now lasts through a lock (memory only, about an hour); a fair trade, recorded by the builder.
+**Actions:** one comment on PR #151 (https://github.com/dhruv-vault/password-vault/pull/151#issuecomment-7755549748); this log.
+**Decisions:** a PR comment, not new issues: all three are small follow-ups to an open PR and the builder can fold them in. Can't confirm on a real iPhone from here.
+**Proposals:** none new; #1-#4 still open.
 
 ### 2026-12-15 (run 71)
 **Reviewed:** `main` moved for the first time since 1 Dec: 52f5520, PR #148 "Ask for Face ID first when unlocking, before Google's sign-in window" (the cause run 64 measured). No open builder PRs; still no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1, #2, #3). Topic: the change itself (jobs 2 and 8): Face ID unlock on the iPhone with Drive connected, and what he sees right after.
