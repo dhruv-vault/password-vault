@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 76)
+Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 78)
 Last reviewed branch: claude/project-thread-nrmsqp (PR #151)
 
 ## Signals
@@ -157,6 +157,17 @@ _(none yet)_
 _(none yet)_
 
 ## Runs
+
+### 2026-12-17 (run 78)
+**Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 still @ 91aa1b4, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1-#4), no new comments from Dhruv. Short pass. Topic, never walked (searched the log for "archiv" first: run 13 and run 38 checked Archive on one device only) (jobs 6 and 8): **archiving on one device an item the other device has just changed, and the other way round**.
+**Tested:** scratch worktree of `origin/main`, `npm ci`, fake-Google build, the builder's fake Google Drive. Headless Chromium, a "Mac" and a "phone" (390x844), separate profiles, fake data only (`Tractor-Lantern-Orchard-Gravel-19`; `Streamflix` and `Acme Hardware`, `jane.doe@example.com`, `Fake-Stream-123!` -> `Fake-Stream-NEW-456!`). A: phone changes Streamflix's password and syncs; the Mac, which hasn't fetched it yet, archives Streamflix; both lock and unlock, then read the password back from the Archived page. B: phone archives Acme and syncs; the Mac, not yet caught up, fixes Acme's username.
+**What works well:** both devices agree in the end, every step says "✓ Synced", the archived item shows on the Archived page with "Archived on <date>", and nothing vanishes from both lists. No page errors.
+**Findings:**
+1. Already known, not worse: in A the phone's new password is gone on both devices; Streamflix comes back archived with the old password `Fake-Stream-123!`. Archiving an old item feels like tidying, not editing, so he'd have no reason to suspect it. #57 already names archiving as one of the triggers, and its option A (merge each detail on its own) fixes it.
+2. Already known, not worse: in B the archive is quietly undone (Acme is back in the main list on both devices, with the Mac's username fix). Mild: nothing lost, he just archives it again. Same cause, same fix (#57).
+**Actions:** this log only.
+**Decisions:** no comment on #57: its description already lists archiving, and adding the same evidence again would be noise. No PR (Q2 unanswered, pile past the limit).
+**Proposals:** none new; #1-#4 still open. Noise note from run 75 not triggered: the topic was a new walk, though #57 had predicted the result.
 
 ### 2026-12-17 (run 77)
 **Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 still @ 91aa1b4, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1-#4), no new comments from Dhruv. Short pass. Topic, never walked (searched the log first: run 23 changed the password with the other device **locked**; "both devices changed" had no hits) (jobs 1 and 8): **changing the master password on the Mac while the phone is open and in use**, then both devices changing it, one of them offline.
