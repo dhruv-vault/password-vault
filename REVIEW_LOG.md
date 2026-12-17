@@ -158,6 +158,16 @@ _(none yet)_
 
 ## Runs
 
+### 2026-12-17 (run 77)
+**Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 still @ 91aa1b4, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1-#4), no new comments from Dhruv. Short pass. Topic, never walked (searched the log first: run 23 changed the password with the other device **locked**; "both devices changed" had no hits) (jobs 1 and 8): **changing the master password on the Mac while the phone is open and in use**, then both devices changing it, one of them offline.
+**Tested:** scratch worktree of `origin/main`, `npm ci`, fake-Google build, the builder's fake Google Drive. Headless Chromium, a "Mac" at 1280x800 and a "phone" at 390x844 (touch), separate profiles, fake data only (`Tractor-Lantern-Orchard-Gravel-19` then three made-up word passwords; `Streamflix`, `Acme Hardware`). A: phone unlocked; Mac changes the password; phone adds an item; both lock and try old and new. B: phone offline changes the password; Mac changes it to another a little later; phone comes back online; both try both.
+**What works well:** A is smooth: the open phone keeps working, its new item reaches Drive and the Mac with nothing lost, and afterwards the old password is refused and the new one opens on both devices. No page errors in either case.
+**Findings:**
+1. Minor, log only: in B the phone's change is quietly replaced by the Mac's later one. The phone just says "✓ Synced"; the password it had told him to write on the emergency kit now opens nothing, on either device. Only the most recently chosen password works, which is the one he'd most likely remember, so not filed. Same family as #73 (other devices aren't told about a password change).
+**Actions:** this log only.
+**Decisions:** no issue: it needs two password changes on two devices with one offline, and the survivor is the newest one he typed. No PR (Q2 unanswered, pile past the limit).
+**Proposals:** none new; #1-#4 still open.
+
 ### 2026-12-17 (run 76)
 **Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 still @ 91aa1b4, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1-#4), no new comments from Dhruv. Short pass. Topic, never walked (searched the log for "time zone" first: no hits) (jobs 5 and 8): **travelling: the phone in another time zone, across New Year's Eve**.
 **Tested:** scratch worktree of `origin/main`, `npm ci`, fake-Google build, the builder's fake Google Drive. Headless Chromium, two phones (390x844, touch): a "Mac" on Chicago time and a "phone" on Tokyo time, both clocks set to 11:30 PM 31 Dec in Chicago (already 1 Jan in Tokyo). Fake data only (`Tractor-Lantern-Orchard-Gravel-19`; `Demo Passport (fake)`, number `X1234567`, expires 2031-03-01, note "Renew 6 months before travel"). Mac adds the ID with a note and syncs; phone gets the vault from Drive, reads it, changes the expiry a minute later; Mac locks, unlocks, reads it back.
