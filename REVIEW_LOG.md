@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 78)
+Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 79)
 Last reviewed branch: claude/project-thread-nrmsqp (PR #151)
 
 ## Signals
@@ -157,6 +157,16 @@ _(none yet)_
 _(none yet)_
 
 ## Runs
+
+### 2026-12-17 (run 79)
+**Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 still @ 91aa1b4, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1-#4), no new comments from Dhruv. Short pass. Topic, never walked (searched the log for "private", "incognito", "second window" first: only run 22's two normal windows) (jobs 5 and 8, persona 3 on a borrowed computer): **using Vault in a private window**.
+**Tested:** scratch worktree of `origin/main`, `npm ci`, fake-Google build, the builder's fake Google Drive. Headless Chromium at 1280x800; a "Mac" in a normal profile plus three throwaway profiles standing in for private windows, fake data only (`Tractor-Lantern-Orchard-Gravel-19`; `Streamflix`, `Demo Garage`, `Demo Pharmacy`, `Demo Dentist`, `Fake-...` passwords). A: private window, Get my vault from Google Drive, add an item, wait. B: same, close the window straight after Save. C: same, Wi-Fi off, add, lock, close. D: a fresh private window afterwards.
+**What works well:** the private window starts at the welcome screen with "Get my vault from Google Drive" in view; fetching and unlocking work; a change given a couple of seconds reaches Drive and the Mac; closing leaves nothing behind (D starts fresh). No page errors.
+**Findings:**
+1. NEW angle on #116, loses a password: after Save the line keeps saying "✓ Synced with Google Drive." for about 1.5 s before sending (run 28 noted the gap as harmless, and in a normal window it is). In a private window, closing in that gap loses the new item (`Demo Pharmacy` never reached Drive). Offline, the line says "Changes are saved here and will sync later", which a private window can't keep: `Demo Dentist` was gone after closing. Picture `review/2026-12-17-private-window-offline-lost.png`. -> comment on #116 (borrowed computer is exactly when he'd use a private window), suggestion: say "Not in Google Drive yet" until it is, and have the browser ask "Leave this page?" while a change hasn't reached Drive.
+**Actions:** comment on #116; this log.
+**Decisions:** a comment, not a new issue: the trigger is a borrowed computer, which #116 owns, and the fix is small and fits there. No PR (Q2 unanswered, pile past the limit; and the sync status line is next to sync code, which is off-limits).
+**Proposals:** none new; #1-#4 still open. Run 75's noise note not triggered: the topic was new.
 
 ### 2026-12-17 (run 78)
 **Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 still @ 91aa1b4, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1-#4), no new comments from Dhruv. Short pass. Topic, never walked (searched the log for "archiv" first: run 13 and run 38 checked Archive on one device only) (jobs 6 and 8): **archiving on one device an item the other device has just changed, and the other way round**.
