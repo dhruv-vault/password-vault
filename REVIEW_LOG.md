@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 75)
+Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 76)
 Last reviewed branch: claude/project-thread-nrmsqp (PR #151)
 
 ## Signals
@@ -157,6 +157,15 @@ _(none yet)_
 _(none yet)_
 
 ## Runs
+
+### 2026-12-17 (run 76)
+**Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 still @ 91aa1b4, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1-#4), no new comments from Dhruv. Short pass. Topic, never walked (searched the log for "time zone" first: no hits) (jobs 5 and 8): **travelling: the phone in another time zone, across New Year's Eve**.
+**Tested:** scratch worktree of `origin/main`, `npm ci`, fake-Google build, the builder's fake Google Drive. Headless Chromium, two phones (390x844, touch): a "Mac" on Chicago time and a "phone" on Tokyo time, both clocks set to 11:30 PM 31 Dec in Chicago (already 1 Jan in Tokyo). Fake data only (`Tractor-Lantern-Orchard-Gravel-19`; `Demo Passport (fake)`, number `X1234567`, expires 2031-03-01, note "Renew 6 months before travel"). Mac adds the ID with a note and syncs; phone gets the vault from Drive, reads it, changes the expiry a minute later; Mac locks, unlocks, reads it back.
+**What works well:** the expiry date reads "March 1, 2031" on both devices (no day lost to the time difference), and the phone's change to March 2 arrives on the Mac correctly. Note times show in each device's own local time (11:30 PM 31 Dec on the Mac, 2:30 PM 1 Jan on the phone), as you'd expect. Monthly backups: the Mac made "2026-12", the phone made "2027-01" because it was already January there; harmless, nothing doubled or lost. No page errors.
+**Findings:** none.
+**Actions:** this log only.
+**Decisions:** no issue, comment or PR (nothing found; Q2 unanswered, pile past the limit).
+**Proposals:** none new; #1-#4 still open. Noise note from run 75 not triggered: this topic was new.
 
 ### 2026-12-16 (run 75)
 **Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 still @ 91aa1b4, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1-#4), no new comments from Dhruv. Short pass. Topic (persona 3, job 8): **on a new phone he taps "Create my vault" by mistake, adds an item, then connects Google Drive**, where his Mac's vault already is.
