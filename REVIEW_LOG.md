@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 79)
+Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 80)
 Last reviewed branch: claude/project-thread-nrmsqp (PR #151)
 
 ## Signals
@@ -157,6 +157,17 @@ _(none yet)_
 _(none yet)_
 
 ## Runs
+
+### 2026-12-18 (run 80)
+**Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 still @ 91aa1b4, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1-#4), no new comments from Dhruv. Short pass. Topic, never walked (searched the log for "remov" with "categor" first: run 5 did add / rename only, run 33 duplicates across devices) (Settings, tidying up): **removing one of his own categories while items still use it, then using that name again**.
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `vite build`, `vite preview`. Headless Chromium, phone 390x844 (touch), fake data only (`Tractor-Lantern-Orchard-Gravel-19`; categories `Boat`, `Hobbies`; items `Demo Marina`, `Demo Boat Insurance` (Important), `Demo Tackle Shop`, `Demo Boat Show`). Add two categories, file items in them, try renaming one onto another and onto "Home", remove "Boat", check the list "By category" and a new item's category list, then type "boat" under "+ New category…".
+**What works well:** the remove question is plain and "Keep it" is offered; items keep their category as promised; a removed category leaves the new-item list; renaming onto a name that exists gets a calm "There's already a category called ..." message. No page errors.
+**Findings:**
+1. NEW angle on #38 (same split groups, new trigger): after removing "Boat", typing "boat" under "+ New category…" is accepted as a new category (the check ignores names items still use), and "By category" then shows the heading BOAT three times (2, 1, 2) with the items split between them, because sorting ignores capitals but grouping doesn't. Picture `review/2026-12-18-category-heading-three-times.png`. -> comment on #38.
+2. Minor, in the same comment: removing a category that items still use changes nothing he can see ("By category" still shows it), so Remove looks broken; and categories can't be merged (rename onto an existing name is refused), so moving items means editing each one.
+**Actions:** comment on #38; this log.
+**Decisions:** a comment, not a new issue: same symptom and fix family as #38, and a separate issue would add to a pile he hasn't reached yet. No PR (Q2 unanswered, pile past the limit; the check lives next to vault data code).
+**Proposals:** none new; #1-#4 still open. Run 75's noise note not triggered: the topic was new.
 
 ### 2026-12-17 (run 79)
 **Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 still @ 91aa1b4, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1-#4), no new comments from Dhruv. Short pass. Topic, never walked (searched the log for "private", "incognito", "second window" first: only run 22's two normal windows) (jobs 5 and 8, persona 3 on a borrowed computer): **using Vault in a private window**.
