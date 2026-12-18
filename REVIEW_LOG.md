@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 81)
+Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 82)
 Last reviewed branch: claude/project-thread-nrmsqp (PR #151)
 
 ## Signals
@@ -151,12 +151,23 @@ _(none yet)_
 - 2026-12-15 (run 68): what "Open" on a document leaves behind on the device had never been looked at; run 18 checked that documents reach the other device and open. Walked it for the first time at Mac and phone size; found #144. Third sighting for documents (runs 4, 18); fits proposal #2's journey 03 refresh if approved.
 - 2026-12-15 (run 69): searching for something written in a note (a gate code, the wifi name) had never been walked; journey 04 and run 52 search by name. Walked it for the first time; more for #46. Fits proposal #2's journey 04 refresh if approved.
 - 2026-12-16 (run 73): saving a credit or debit card to pay online had never been walked; run 35 tried a rewards card and an expiry only. Walked it for the first time; found #153. Second sighting for item kinds not fitting their real use (run 35); fits proposal #2's journey 03 refresh if approved.
+- 2026-12-18 (run 82): changing an item's kind after saving (mis-tap on the kind picker) had never been walked; journey 03 adds one Login. Walked it for the first time; found #163. Third sighting for item kinds not fitting real use (runs 35, 73); fits proposal #2's journey 03 refresh if approved.
 - 2026-12-15 (run 70): how long unlocking takes on a slower phone, and what he sees while he waits, had never been measured; run 36 slowed the phone for the recovery-questions wait only. Walked it for the first time; nothing broken. First sighting; fits proposal #2's journey 02 refresh if approved.
 
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-12-18 (run 82)
+**Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 still @ 91aa1b4, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1-#4), no new comments from Dhruv (the only new comment, on #114, is my own from run 81). Short pass. Topic, never walked (searched the log for "change the kind", "wrong kind" and issues #32, #84, #153 first: they cover details dropped and his own types changing, never fixing an item's own kind) (job 5): **picking the wrong kind under "+ Add" and trying to fix it afterwards**.
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `vite build`, `vite preview`. Headless Chromium, phone 390x844 (touch), fake data only (`Tractor-Lantern-Orchard-Gravel-19`; `Demo Visa card` saved as a Login with `4000 1234 5678 9010` / `123`). Add as Login by mistake, save, open Edit, look for a way to change it to Card or membership. Also read the edit form's code (`renderEdit`: kind is fixed from the saved item).
+**What works well:** the kind picker is clear and each tile says what it's for; Edit keeps all boxes and "+ Add field" works. No page errors.
+**Findings:**
+1. NEW: an item's kind can never be changed after saving. The only fix is retype as a new item and delete the old, which drops its dated notes, documents and "added on" date, and asks him to use Delete on something he wants to keep. Picture `review/2026-12-18-wrong-kind-cant-change.png`. -> #163.
+**Actions:** issue #163; this log.
+**Decisions:** a new issue, not a comment: no open issue covers changing an item's own kind (#84 is about his own types changing under items, #32 about details dropped). No PR (Q2 unanswered, pile past the limit; and it's a new control, a flow change, so propose-only).
+**Proposals:** none new; #1-#4 still open. Run 75's noise note not triggered: the topic was new.
 
 ### 2026-12-18 (run 81)
 **Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 still @ 91aa1b4, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1-#4), no new comments from Dhruv (the only new comment is my own on #38). Short pass. Topic, never walked (searched the log for "two websites", "second website", "same login", "duplicat" and the bodies of #102, #114, #122 first: they cover the same site saved twice, never one login deliberately saved for several sites) (jobs 3 and 5): **one login used on several websites** (Google + YouTube + Gmail).
