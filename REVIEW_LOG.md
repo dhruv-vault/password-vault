@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 82)
+Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 83)
 Last reviewed branch: claude/project-thread-nrmsqp (PR #151)
 
 ## Signals
@@ -153,11 +153,22 @@ _(none yet)_
 - 2026-12-16 (run 73): saving a credit or debit card to pay online had never been walked; run 35 tried a rewards card and an expiry only. Walked it for the first time; found #153. Second sighting for item kinds not fitting their real use (run 35); fits proposal #2's journey 03 refresh if approved.
 - 2026-12-18 (run 82): changing an item's kind after saving (mis-tap on the kind picker) had never been walked; journey 03 adds one Login. Walked it for the first time; found #163. Third sighting for item kinds not fitting real use (runs 35, 73); fits proposal #2's journey 03 refresh if approved.
 - 2026-12-15 (run 70): how long unlocking takes on a slower phone, and what he sees while he waits, had never been measured; run 36 slowed the phone for the recovery-questions wait only. Walked it for the first time; nothing broken. First sighting; fits proposal #2's journey 02 refresh if approved.
+- 2026-12-18 (run 83): getting to the few items he uses every day in a full vault (pinning, recently used) had never been looked at; run 24 checked speed with 250 items, not the daily path. Walked it for the first time; nothing broken, one idea. First sighting.
 
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-12-18 (run 83)
+**Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 still @ 91aa1b4, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1-#4), no new comments from Dhruv (the only new comments, on #38 and #114, are my own from runs 80-81). Short pass. Topic, never walked (searched the log and issue titles for "favourite", "recent", "pinned", "most used" first: none) (jobs 3 and 4, persona 1 with a full vault): **getting to the handful of passwords he uses every day once the vault is full**.
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `vite build`, `vite preview`. Headless Chromium, phone 390x844 (touch), fake data only (`Tractor-Lantern-Orchard-Gravel-19`; 45 fake logins, `jane.doe@example.com`, `Fake-<name>-1!`). Lock, unlock, see what's on the first screen, find four "daily" items (Demo Bank, Home Wi-Fi, Streamflix, Work Email) by scrolling and by search + Return, read the clipboard, leave the app and come back.
+**What works well:** search + Return is quick: tap the box, type "work", Go, and Work Email's password is on the clipboard (checked); the search stays when he comes back from another app, so the username can be copied next. No page errors.
+**Findings:**
+1. Idea, no action: with 45 items the first phone screen shows 9 (Acme to Cloud Photos); his daily ones sit 1 to 4 screens down (Work Email about 3,000 px). There's no favourites, pinned or recently used row, so every daily grab needs the keyboard. A "Pinned" group at the top, or the last few used, would make it one tap with no typing. Search + Return already gets there in a few seconds, so this is a nice-to-have, not a gap.
+**Actions:** this log only.
+**Decisions:** no issue: the current route works and is quick, and 40+ open issues are still waiting; raise it once the pile moves or if he mentions scrolling for the same items. No PR (Q2 unanswered, pile past the limit; and it's a new feature, propose-only).
+**Proposals:** none new; #1-#4 still open. Run 75's noise note not triggered: the topic was new.
 
 ### 2026-12-18 (run 82)
 **Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 still @ 91aa1b4, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1-#4), no new comments from Dhruv (the only new comment, on #114, is my own from run 81). Short pass. Topic, never walked (searched the log for "change the kind", "wrong kind" and issues #32, #84, #153 first: they cover details dropped and his own types changing, never fixing an item's own kind) (job 5): **picking the wrong kind under "+ Add" and trying to fix it afterwards**.
