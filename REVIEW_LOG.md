@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 80)
+Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 81)
 Last reviewed branch: claude/project-thread-nrmsqp (PR #151)
 
 ## Signals
@@ -157,6 +157,16 @@ _(none yet)_
 _(none yet)_
 
 ## Runs
+
+### 2026-12-18 (run 81)
+**Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 still @ 91aa1b4, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1-#4), no new comments from Dhruv (the only new comment is my own on #38). Short pass. Topic, never walked (searched the log for "two websites", "second website", "same login", "duplicat" and the bodies of #102, #114, #122 first: they cover the same site saved twice, never one login deliberately saved for several sites) (jobs 3 and 5): **one login used on several websites** (Google + YouTube + Gmail).
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `vite build`, `vite preview`. Headless Chromium, phone 390x844 (touch), fake data only (`Tractor-Lantern-Orchard-Gravel-19`; `Google` and `YouTube`, `jane.doe@example.com`, `Fake-Google-111!` -> `Fake-Google-222!`). Save Google, save YouTube with the same login, change Google's password, read YouTube back; then add a Link box "Also used on: gmail.com" to Google and search "gmail" + Return.
+**What works well:** the Link-box route works: searching "gmail" finds Google and Return copies the current password. Link boxes are searched (hidden boxes aren't, as intended). No page errors.
+**Findings:**
+1. NEW angle on #114 (duplicates family): saving a second item with the same username and password gives no hint, and changing the password on one leaves the other with the old one, silently. The working route (a Link box on the first item) is invisible: the box hint says "Application link" and a search miss offers only "+ Add". Picture `review/2026-12-18-same-login-two-items-goes-stale.png`. -> comment on #114.
+**Actions:** comment on #114; this log.
+**Decisions:** a comment, not a new issue: same outcome (two copies, one goes stale) and same fix family as #114 / #102 / #122. No PR (Q2 unanswered, pile past the limit; the hint would sit in the save path next to vault data).
+**Proposals:** none new; #1-#4 still open. Run 75's noise note not triggered: the topic was new.
 
 ### 2026-12-18 (run 80)
 **Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 still @ 91aa1b4, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1-#4), no new comments from Dhruv. Short pass. Topic, never walked (searched the log for "remov" with "categor" first: run 5 did add / rename only, run 33 duplicates across devices) (Settings, tidying up): **removing one of his own categories while items still use it, then using that name again**.
