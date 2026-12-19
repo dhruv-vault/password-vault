@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 83)
+Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 86)
 Last reviewed branch: claude/project-thread-nrmsqp (PR #151)
 
 ## Signals
@@ -161,6 +161,16 @@ _(none yet)_
 _(none yet)_
 
 ## Runs
+
+### 2026-12-19 (run 86)
+**Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 still @ 91aa1b4, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1-#4), no new comments from anyone since run 85. Short pass. Topic, never walked (searched the log for "punctuation", "apostrophe", "curly", "accent" and issue #44 first: run 43 checked accents in the master password and search only; #44 is about typos at setup and checking answers): **recovery answers he remembers right but types a bit differently years later** (dots, dashes, accents, apostrophes) (persona 3; job 1's "no recovery" promise).
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `vite build`, `vite preview`. Headless Chromium as an iPhone 13, fake data only (`Tractor-Lantern-Orchard-Gravel-19`; answers such as `Rusty`, `Ford F-150`, `Maple St.`, `Mr. O'Neil`, `Mrs. Peña`). Set up the 10 questions (about 15 s), locked, "Forgot it?" three times: 7 exact plus `Ford F150`, `Maple St`, `Mrs. Pena`; one curly apostrophe only; all exact. Mac size not walked (same screen).
+**What works well:** the wait shows a clear "Checking your answers… n of 45"; the refusal message is calm and says 8 of 10 must match; all exact opens and offers a new master password. No page errors.
+**Findings:**
+1. NEW, could lock him out: only capitals and spaces are evened out. Dots, dashes, accents and apostrophes must match exactly, and several suggested questions (first car, childhood street, teacher) invite them. Three answers he remembers right but types without the dot, dash or accent were refused. The screen's "Capitals and extra spaces don't matter" makes this easy to assume away. A curly apostrophe (iPhone) counts as different from a straight one (Mac), from the code; my single-mismatch try still opened because 9 of 10 matched. -> #170 (A: ignore punctuation and accents too, S-M, recovery code so builder only; B: say it on screen, S).
+**Actions:** issue #170; picture `review/2026-12-19-recovery-answer-punctuation-refused.png` in the project files.
+**Decisions:** issue, not a PR: the matching lives in `src/crypto/` (off-limits) and changing it needs care for vaults already set up. Kept separate from #44 (that one is about checking answers; this one is about what counts as the same answer).
+**Proposals:** none new; #1-#4 still open. Run 75's noise note not triggered: the topic was new.
 
 ### 2026-12-19 (run 85)
 **Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 still @ 91aa1b4, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1-#4), no new comments from anyone since run 84. Short pass. Topic, never walked (searched the log for "zoom", "16 px", "font-size", "sideways" and issues for "zoom", "sideways", "font size" first: only #78, which is about the iPhone's Text Size setting): **does iPhone Safari jump-zoom when he taps a typing box** (Safari zooms in on any box whose text is under 16 px) ("slow or fiddly on the phone"; jobs 2, 3, 5).
