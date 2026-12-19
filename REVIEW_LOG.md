@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 86)
+Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 87)
 Last reviewed branch: claude/project-thread-nrmsqp (PR #151)
 
 ## Signals
@@ -161,6 +161,16 @@ _(none yet)_
 _(none yet)_
 
 ## Runs
+
+### 2026-12-19 (run 87)
+**Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 still @ 91aa1b4, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1-#4), no new comments from anyone since run 86. Short pass. Topic, never walked (searched the log for "trash", "Drive folder", "Drive.*deleted", "disconnect" and issues #64, #112 first: #64 strands a document through a sync clash, not through Drive): **Dhruv tidies his Google Drive and deletes Vault's files there** (persona 3; top job 8; "never lose a password").
+**Tested:** scratch worktree of `origin/main`, `npm ci`, fake-Google build, headless Chromium (phone size), the builder's pretend Drive, fake data only (`Tractor-Lantern-Orchard-Gravel-19`; `Lake Skiff`, `Demo Insurance`, `Passport (demo)` each with a fake document). Deleted the three document files from Drive, kept using the Mac, then got the vault on a new phone; then deleted the main vault file and backup too. Mac size not walked (same sync code).
+**What works well:** deleting the main vault file or the backup heals itself: the next sync on either device puts a fresh copy back, nothing lost, both say Synced.
+**Findings:**
+1. NEW, could lose documents: Drive shows several files all named `Vault document (locked).pwdoc`, easy to delete as clutter. Once deleted, the Mac (which still has them) says Synced and never puts them back; a new phone lists them but Open says "still on its way… Try again in a moment" forever. Lost for good if the Mac goes too. -> #172 (A: put missing documents back, S/M, sync code so builder only; B: clearer Drive names / folder, S).
+**Actions:** issue #172; picture `review/2026-12-19-drive-tidy-documents-gone.png` in the project files.
+**Decisions:** issue, not a PR: the fix is in sync (off-limits). Kept separate from #64 and linked: same symptom, different and likelier cause.
+**Proposals:** none new; #1-#4 still open.
 
 ### 2026-12-19 (run 86)
 **Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 still @ 91aa1b4, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1-#4), no new comments from anyone since run 85. Short pass. Topic, never walked (searched the log for "punctuation", "apostrophe", "curly", "accent" and issue #44 first: run 43 checked accents in the master password and search only; #44 is about typos at setup and checking answers): **recovery answers he remembers right but types a bit differently years later** (dots, dashes, accents, apostrophes) (persona 3; job 1's "no recovery" promise).
