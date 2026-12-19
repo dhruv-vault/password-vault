@@ -13,6 +13,8 @@ _(none yet)_
 ### Missed
 - 2026-12-15 (run 71): Face ID unlock failing every time on his iPhone once Drive was connected. Run 64 measured the cause (Google's window used up the tap before Face ID) but logged it as "check on his iPhone, no action" with no issue; he then hit it on his phone and the builder fixed it in PR #148. Not a pass, but a serious, top-job break I saw and didn't raise -> proposal #4.
 
+- 2026-12-19 (run 84): searching without accents (`cafe` for `Café`, `muller` for `Müller`) finds nothing, issue #166. Run 43 walked this and logged it as working; that was wrong, most likely because its test items matched on their website, not their name. Lesson: when checking search, use items whose only text that could match is the name. Not a regression (search code unchanged since 1 Dec). Would go into journey 04 if proposal #2 is approved.
+
 ### Overruled
 _(none yet)_
 
@@ -159,6 +161,17 @@ _(none yet)_
 _(none yet)_
 
 ## Runs
+
+### 2026-12-19 (run 84)
+**Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 still @ 91aa1b4, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1-#4), no new comments from anyone since run 83. Short pass. Topic, never walked as its own subject (searched the Topic lines and Findings for "sort", "A–Z", "number", "accent"): **how the list sorts and finds names that start with a small letter, a number, a symbol, an emoji or an accented letter** (job 3).
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `vite build`, `vite preview`. Headless Chromium, phone 390x844 (touch) and Mac 1280x800, fake data only (`Tractor-Lantern-Orchard-Gravel-19`; 17 fake logins such as `amazon`, `eBay`, `iCloud`, `2nd Street Gym`, `10th Ave Parking`, `Élan Credit Union`, `Ørsted Energy`, `Übermarkt`, `#Hashtag Forum`, an emoji name; `jane.doe@example.com` / `Fake-Pass-123!`; no websites, so search could only match names). A–Z order, then searches with and without accents.
+**What works well:** A–Z ignores capitals (`amazon` next to `Apple ID`, `zillow` next to `Zoom`) and accents (`Élan` among the E's, `Übermarkt` among the U's); a name typed with leading spaces is trimmed and sorts under S; symbols, emoji and numbers sit together at the top. Searching with the accent works. No page errors.
+**Findings:**
+1. NEW, job 3: search without the accent finds nothing: `cafe` (Café Délice), `muller` / `mueller` (Müller Bäckerei), `elan` (Élan Credit Union), `orsted` (Ørsted Energy). The screen says "Nothing called…" with the big "+ Add" button, the same dead end as #122. Phone and Mac. Opened #166 (effort S). Corrects run 43 (see Signals > Missed).
+2. Minor, log only: `10th Ave Parking` sorts before `2nd Street Gym` (numbers compared letter by letter). Nobody looks for those by scrolling; not worth an issue.
+**Actions:** issue #166; picture `review/2026-12-19-accent-search-finds-nothing.png` in the project files.
+**Decisions:** issue, not a PR: it changes how search matches (propose-only), and Q2's PR limit is still unanswered.
+**Proposals:** none new; #1-#4 still open. The run 43 miss is noted; it belongs in journey 04, which proposal #2 already covers, so no separate proposal.
 
 ### 2026-12-18 (run 83)
 **Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 still @ 91aa1b4, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1-#4), no new comments from Dhruv (the only new comments, on #38 and #114, are my own from runs 80-81). Short pass. Topic, never walked (searched the log and issue titles for "favourite", "recent", "pinned", "most used" first: none) (jobs 3 and 4, persona 1 with a full vault): **getting to the handful of passwords he uses every day once the vault is full**.
