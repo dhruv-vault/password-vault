@@ -162,6 +162,16 @@ _(none yet)_
 
 ## Runs
 
+### 2026-12-19 (run 85)
+**Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 still @ 91aa1b4, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1-#4), no new comments from anyone since run 84. Short pass. Topic, never walked (searched the log for "zoom", "16 px", "font-size", "sideways" and issues for "zoom", "sideways", "font size" first: only #78, which is about the iPhone's Text Size setting): **does iPhone Safari jump-zoom when he taps a typing box** (Safari zooms in on any box whose text is under 16 px) ("slow or fiddly on the phone"; jobs 2, 3, 5).
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `vite build`, `vite preview`. Headless Chromium at 390x844 (phone), 844x390 (phone on its side), 260x400 (flip cover) and 1280x800 (Mac), all six looks, fake data only (`Tractor-Lantern-Orchard-Gravel-19`; `Demo Shop`, `jane.doe@example.com`, `Fake-Pass-123!`). Measured the text size of every visible typing box on setup, recovery questions, unlock, list, new item and item page (notes).
+**What works well:** upright on the phone and on the Mac every box is 17 px in every look, so no jump-zoom there; pinch-zoom isn't blocked (good: he can still zoom on purpose). No page errors.
+**Findings:**
+1. NEW, fiddly on the phone: in the compact layout (phone on its side, flip cover) every typing box drops to 14 px, under Safari's 16 px line, so on an iPhone each tap on the master password, Search or a new-item box should zoom the page in and leave it zoomed. Same in all six looks. Not watched on a real iPhone (can't here); it's Safari's documented behaviour. -> #168 (effort S: keep boxes at 16 px in compact mode).
+**Actions:** issue #168; picture `review/2026-12-19-phone-sideways-boxes-zoom.png` in the project files.
+**Decisions:** issue, not a PR: it's a one-line style fix the charter allows, but Q2 (PR pile) is still unanswered and the pile is past the limit. Raised as an issue rather than a log note because it's a likely iPhone-only break (the lesson behind proposal #4 and run 64's miss).
+**Proposals:** none new; #1-#4 still open. Run 75's noise note not triggered: the topic was new.
+
 ### 2026-12-19 (run 84)
 **Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 still @ 91aa1b4, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1-#4), no new comments from anyone since run 83. Short pass. Topic, never walked as its own subject (searched the Topic lines and Findings for "sort", "A–Z", "number", "accent"): **how the list sorts and finds names that start with a small letter, a number, a symbol, an emoji or an accented letter** (job 3).
 **Tested:** scratch worktree of `origin/main`, `npm ci`, `vite build`, `vite preview`. Headless Chromium, phone 390x844 (touch) and Mac 1280x800, fake data only (`Tractor-Lantern-Orchard-Gravel-19`; 17 fake logins such as `amazon`, `eBay`, `iCloud`, `2nd Street Gym`, `10th Ave Parking`, `Élan Credit Union`, `Ørsted Energy`, `Übermarkt`, `#Hashtag Forum`, an emoji name; `jane.doe@example.com` / `Fake-Pass-123!`; no websites, so search could only match names). A–Z order, then searches with and without accents.
