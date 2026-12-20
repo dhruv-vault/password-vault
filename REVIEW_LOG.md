@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 87)
+Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 88)
 Last reviewed branch: claude/project-thread-nrmsqp (PR #151)
 
 ## Signals
@@ -161,6 +161,17 @@ _(none yet)_
 _(none yet)_
 
 ## Runs
+
+### 2026-12-20 (run 88)
+**Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1 to #4), no comments on any issue or PR since run 87. Short deep pass. Topic, never walked: **his email address changes, so he finds and updates every login that still uses the old one.**
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `vite build`, `vite preview`. Headless Chromium as an iPhone (390x844, touch), and the search step again at 1280x800; fake data only (`Tractor-Lantern-Orchard-Gravel-19`; old `jane.doe@oldmail.example`, new `jane.doe@example.com`; `Streamflix`, `Demo Shop`, `Acme Hardware` (archived), `Demo Bank` (Important, locked), `Fake Forum` (username `jdoe`, extra box "Recovery email" = old address), `Garden Club` (already new)). Searched "oldmail", edited one, came back, searched the new address.
+**What works well:** searching part of the old address finds every open Everyday login using it, including one where it's only in an extra box; the search stays in the box after editing an item and coming back, and the fixed item drops out of the list, so it works as a to-do list. The "Important entries are locked" bar is on screen the whole time. No errors on the page.
+**Findings:**
+1. Minor, new: the archived `Acme Hardware` also uses the old address, but while other items match, nothing says so; "Look in Archived (1)" only appears once every other match is fixed and the list is empty. The Archived row underneath shows a plain count. Small fix idea (S): when searching, show "Archived: 1 match" on that row. Picture: `2026-12-20-old-email-archived-match-hidden.png` in the project's review folder. Logged, not opened (small-fix pile unanswered, Q2).
+2. Seen before, no action: `Fake Forum` shows only `jdoe`, with no hint why it matched (same as the note-match picture of 15 Dec).
+**Actions:** none beyond this log, which goes up stacked on PR #173 as a log-only PR.
+**Decisions:** No issue: the Important bar is always shown and the archived item turns up in the end, so it isn't a dead end. Mac-size edit step not finished (my script's Back click didn't fit the side-by-side layout); the search itself behaved the same.
+**Proposals:** none new; #1 to #4 still open.
 
 ### 2026-12-19 (run 87)
 **Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 still @ 91aa1b4, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1-#4), no new comments from anyone since run 86. Short pass. Topic, never walked (searched the log for "trash", "Drive folder", "Drive.*deleted", "disconnect" and issues #64, #112 first: #64 strands a document through a sync clash, not through Drive): **Dhruv tidies his Google Drive and deletes Vault's files there** (persona 3; top job 8; "never lose a password").
