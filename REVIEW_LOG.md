@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 90)
+Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 91)
 Last reviewed branch: claude/project-thread-nrmsqp (PR #151)
 
 ## Signals
@@ -158,11 +158,22 @@ _(none yet)_
 - 2026-12-18 (run 82): changing an item's kind after saving (mis-tap on the kind picker) had never been walked; journey 03 adds one Login. Walked it for the first time; found #163. Third sighting for item kinds not fitting real use (runs 35, 73); fits proposal #2's journey 03 refresh if approved.
 - 2026-12-15 (run 70): how long unlocking takes on a slower phone, and what he sees while he waits, had never been measured; run 36 slowed the phone for the recovery-questions wait only. Walked it for the first time; nothing broken. First sighting; fits proposal #2's journey 02 refresh if approved.
 - 2026-12-18 (run 83): getting to the few items he uses every day in a full vault (pinning, recently used) had never been looked at; run 24 checked speed with 250 items, not the daily path. Walked it for the first time; nothing broken, one idea. First sighting.
+- 2026-12-20 (run 91): lending the unlocked phone to someone to read one password (a guest and the Wi-Fi) had never been walked; every journey assumes only he holds the phone. Walked it for the first time; found #177. First sighting.
 
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-12-20 (run 91)
+**Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1 to #5), no new comments on any issue or PR since run 90. Short deep pass. Topic, never walked (searched the whole log for "someone else", "hand.*phone", "shoulder", "guest", "family" and issue #120 first): **he hands the unlocked phone to someone to read one password** (a guest and the Home Wi-Fi; jobs 4 and 7).
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `vite build`, `vite preview`. Headless Chromium as an iPhone 13, fake data only (`Tractor-Lantern-Orchard-Gravel-19`; `Streamflix`, `Home Wi-Fi`, `Demo Bank` (Important)). Locked, unlocked, opened Home Wi-Fi, tapped Show, waited 20 s, then as the guest tapped "‹ All items" and opened Demo Bank. Mac size not walked (lending the phone is a phone job).
+**What works well:** the shown password is big, spaced, with numbers and symbols coloured: easy for a guest to read. No page errors.
+**Findings:**
+1. NEW, trust: right after unlocking, Important is open too (his choice of 28 Nov), so the guest is one tap ("‹ All items") from the bank item and one more from its password, with nothing asking again; the shown Wi-Fi password also stays up until the 5-minute lock (same family as #120). "Lock now" on the Important bar avoids it, but nothing suggests it. Issue #177 with three ideas (my pick: tapping Show on an Everyday item also locks Important). Picture: `2026-12-20-handing-phone-reaches-bank.png` in the project's review folder.
+**Actions:** issue #177. This log, stacked on PR #176 as a log-only PR.
+**Decisions:** an issue, not a NEEDS_DHRUV question: it doesn't undo his 28 Nov choice, only adds a guard for the lending moment. Didn't add to #120 since this is about the rest of the vault, not reading one password.
+**Proposals:** none new; #1 to #5 still open.
 
 ### 2026-12-20 (run 90)
 **Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1 to #4), no new comments on any issue or PR since run 89. Short deep pass that turned into a repeat.
