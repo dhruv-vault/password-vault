@@ -50,6 +50,16 @@ Risk: a few issues that turn out fine on the real phone (they say up front they'
 Decision: APPROVE / REJECT / PARK until <date or event>
 Reason (optional):
 
+### #5 Check the whole log before picking a quiet-run topic, and stop after two repeats   (opened 2026-12-20)
+Noticed: on quiet runs I pick a "never walked" topic, but three times now I walked something an earlier run had already covered, because I only checked the topic headings. After 90 runs almost every everyday job has been walked.
+Evidence: REVIEW_LOG.md Signals > Noise (run 75, run 90); run 74 repeated run 57, run 75 repeated run 42, run 90 repeated run 41 (3 times).
+Change: .claude/agents/ux-reviewer.md - "Every run" step 2, add after "...keep the digest to three lines.":
+- After: "Before picking that topic, search all of REVIEW_LOG.md (Findings and What works well too, not only the Topic lines) and the open `reviewer` issues for its key words. If two candidate topics turn out to be already walked, skip the deep pass and say so in the digest."
+Expected effect: no more repeated walks dressed up as new; quiet runs get shorter and say honestly that there's nothing new to look at.
+Risk: a quiet run may end with no deep pass at all. If the app changes, full reviews resume straight away.
+Decision: APPROVE / REJECT / PARK until <date or event>
+Reason (optional):
+
 ## Applied
 _(none yet)_
 
