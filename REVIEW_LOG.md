@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 88)
+Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 89)
 Last reviewed branch: claude/project-thread-nrmsqp (PR #151)
 
 ## Signals
@@ -161,6 +161,16 @@ _(none yet)_
 _(none yet)_
 
 ## Runs
+
+### 2026-12-20 (run 89)
+**Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1 to #4), no comments on any issue or PR since run 88. Short deep pass. Topic, never walked (searched the log for "start over", "start fresh", "test items", "clear out", "bulk"): **he's finished trying Vault with test items and clears them out before moving in his real passwords** (build plan's "moving in his real passwords"; jobs 3, 5).
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `vite build`, `vite preview`. Headless Chromium as an iPhone 13 and at 1280x800; fake data only (`Test-Pass-Trial-1`; eight `Test ...` logins, two of them Important, all `jane.doe@example.com` / `Fake-Pass-123!`). Looked through Settings, reloaded, unlocked, searched "test" and deleted every item.
+**What works well:** deleting is three taps per item (item, Delete, confirm) and the search stays in the box after each delete, so the list shrinks in place: 8 items gone in 24 taps at both sizes, Important ones included, with no extra password. The empty list then reads "Nothing saved yet" with "+ Add your first item", as on day one. No page errors.
+**Findings:**
+1. Idea only, no issue: there's no "start fresh" in Settings, and nothing tells him that deleting the test items plus "Change master password" (and setting real recovery questions) is all a clean start needs. A one-line tip in Settings or the kit could say so. Not a gap: every step exists and works.
+**Actions:** none beyond this log, stacked on PR #174 as a log-only PR.
+**Decisions:** No issue and no picture (nothing went wrong). Archived and saved login IDs not covered in the clear-out (walked before).
+**Proposals:** none new; #1 to #4 still open.
 
 ### 2026-12-20 (run 88)
 **Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1 to #4), no comments on any issue or PR since run 87. Short deep pass. Topic, never walked: **his email address changes, so he finds and updates every login that still uses the old one.**
