@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 89)
+Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 90)
 Last reviewed branch: claude/project-thread-nrmsqp (PR #151)
 
 ## Signals
@@ -24,6 +24,8 @@ _(none yet)_
 - 2026-12-04 (run 26): main hasn't changed since run 13 (3 days, 13 runs in a row), and nothing I've raised has had a reply: 3 questions, 2 proposals, 26 issues, 25+ PRs, now a chain of 14 log-only PRs that each has to go in order. Every run still does a full deep pass and a full digest. Pattern seen 3+ times -> proposal #3.
 
 - 2026-12-16 (run 75): two quiet runs in a row (74, 75) picked a topic an earlier run had already walked (57, 42). After 75 runs the never-walked list is nearly used up. One more and I'll propose a covered-topics list in the brief, or proposal #3's quieter runs.
+
+- 2026-12-20 (run 90): third repeat of a quiet-run topic (run 90 repeated run 41; runs 74, 75 repeated 57, 42), and the next candidate was walked too (run 35). The never-walked list is used up -> proposal #5.
 
 ### Drift
 - 2026-11-28: Google Drive sync ("Get my vault from Google Drive", sync status line) and the Important-entries unlock bar/dialog exist in code but no journey covers them. Drive can't be walked until it's switched on (no client ID in the build). Journey 06 step 3 covers Important only lightly. Watch: if this still holds after Phase 4 setup, propose a sync journey.
@@ -161,6 +163,16 @@ _(none yet)_
 _(none yet)_
 
 ## Runs
+
+### 2026-12-20 (run 90)
+**Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1 to #4), no new comments on any issue or PR since run 89. Short deep pass that turned into a repeat.
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `vite build`, `vite preview`; headless Chromium at 1280x800 and iPhone 13, fake data only: six logins with different things typed in Website (`examplebank.co.uk`, a full address with `/login?ref=app`, `Example Bank`, `examplebank`, a trailing space, capitals), then Open ↗ from the item page and back.
+**Findings:**
+1. Repeat, not new: going to the website from an item was already walked in run 41 (#102, its item 2 covers a non-address still getting an Open link). Today's walk agrees with run 41: Open ↗ opens the site in a new tab, the site isn't told where he came from, the vault stays unlocked on the same item; `Example Bank` and `examplebank` still get an Open ↗ that leads to a "can't reach this site" page. Nothing to add to #102.
+2. Second candidate (Date boxes on his own fields) was also already walked (run 35). I caught both by searching the whole log, not just the Topic lines.
+**Actions:** none on the app. Proposal #5 in IMPROVEMENTS.md (see Signals > Noise).
+**Decisions:** didn't comment on #102, since nothing changed. Stopped the deep pass after two walked topics instead of hunting for a third, to keep the run short.
+**Proposals:** #5 new: search the whole log before picking a quiet-run topic, and stop after two walked ones.
 
 ### 2026-12-20 (run 89)
 **Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1 to #4), no comments on any issue or PR since run 88. Short deep pass. Topic, never walked (searched the log for "start over", "start fresh", "test items", "clear out", "bulk"): **he's finished trying Vault with test items and clears them out before moving in his real passwords** (build plan's "moving in his real passwords"; jobs 3, 5).
