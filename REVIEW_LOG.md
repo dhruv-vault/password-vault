@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 92)
+Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 93)
 Last reviewed branch: claude/project-thread-nrmsqp (PR #151)
 
 ## Signals
@@ -158,12 +158,23 @@ _(none yet)_
 - 2026-12-18 (run 82): changing an item's kind after saving (mis-tap on the kind picker) had never been walked; journey 03 adds one Login. Walked it for the first time; found #163. Third sighting for item kinds not fitting real use (runs 35, 73); fits proposal #2's journey 03 refresh if approved.
 - 2026-12-15 (run 70): how long unlocking takes on a slower phone, and what he sees while he waits, had never been measured; run 36 slowed the phone for the recovery-questions wait only. Walked it for the first time; nothing broken. First sighting; fits proposal #2's journey 02 refresh if approved.
 - 2026-12-18 (run 83): getting to the few items he uses every day in a full vault (pinning, recently used) had never been looked at; run 24 checked speed with 250 items, not the daily path. Walked it for the first time; nothing broken, one idea. First sighting.
+- 2026-12-21 (run 93): the keyboard's autocorrect and learning in note boxes (where a Secure note's content goes) had never been looked at; run 43 checked unusual characters, not the keyboard. Found #181. First sighting; fits proposal #2's journey 03 refresh if approved.
 - 2026-12-20 (run 91): lending the unlocked phone to someone to read one password (a guest and the Wi-Fi) had never been walked; every journey assumes only he holds the phone. Walked it for the first time; found #177. First sighting.
 
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-12-21 (run 93)
+**Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1 to #5), no new comments on any issue or PR since run 92. Short deep pass. Topic, never walked (searched the whole log for "spellcheck", "autocorrect", "predictive", "keyboard learn", and issues for "keyboard" / "autocorrect" first): **does the keyboard learn or change what he types into a Secure note or a note** (job 5, "never lose a password" by a quiet change, and trust).
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `vite build`, `vite preview`. Headless Chromium as an iPhone 13 and at 1280x800, fake data only (`Fake-Master-Pass-2026`; Secure note `Garage and gate` with a made-up gate code and `Barn-Pickup-Maple-42`). Read the keyboard settings of every box on the Secure note form and the item page.
+**What works well:** every other secret box (master password, item password, Hidden boxes, username, search, login IDs) turns autocorrect, auto-capitals and spell check off. No page errors.
+**Findings:**
+1. NEW, trust + quiet change: the "Add a note…" and "Edit note" boxes leave autocorrect, auto-capitals and spell check on, and a Secure note's whole content goes there. On an iPhone the keyboard can learn what's typed and can change a code or capitalise a password without him noticing. Not confirmed on a real iPhone. Issue #181, titled "Check on your phone" in the spirit of proposal #4 (my pick: switch them off like the other secret boxes; trade-off: ordinary notes lose autocorrect). Picture: `2026-12-21-secure-note-keyboard-learns.png` in the project's review folder.
+**Actions:** issue #181. This log, stacked on PR #180 as a log-only PR.
+**Decisions:** an issue, not a small-fix PR: it changes how notes behave for him (losing autocorrect), so it's his trade-off, and three of my small-fix PRs are still waiting.
+**Proposals:** none new; #1 to #5 still open.
 
 ### 2026-12-21 (run 92)
 **Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1 to #5), no new comments on any issue or PR since run 91. Short deep pass. Topic, never walked (searched the whole log for "long-press", "long press", "select", "Cmd+C", and issue #80's body first): **copying a shown password with the phone's or Mac's own Copy instead of the app's button** (job 4, "trust it gets wiped").
