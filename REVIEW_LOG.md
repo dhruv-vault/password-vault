@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 94)
+Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 95)
 Last reviewed branch: claude/project-thread-nrmsqp (PR #151)
 
 ## Signals
@@ -165,6 +165,17 @@ _(none yet)_
 _(none yet)_
 
 ## Runs
+
+### 2026-12-21 (run 95)
+**Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1 to #5), no new comments on any issue or PR since run 94. Short deep pass. Topic, never walked (whole log searched first; only run 94's suggestion mentions it): **the app with the phone's or Mac's "Reduce Motion" setting on** (jobs 2, 4, 5, 6).
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `vite build`, `npm test` (215/215), `vite preview`. Headless Chromium as an iPhone 13 and at 1280x800, each with Reduce Motion on and off, fake data only (`Fake-Master-Pass-2026`; `Streamflix` / `jane.doe@example.com` / `Fake-Pass-123!`). Set up, added a login, copied its password (clipboard read back), opened the delete question and kept the item, locked, then unlocked with the processor slowed 6x. The real iPhone setting wasn't tested.
+**What works well:** with the setting on, nothing moves and nothing goes missing. The "Password copied · clears in 30 s" message appears at once and goes away by itself; the delete question appears at once; while unlocking, the icon stays still but the button still says "Unlocking…" and can't be pressed twice, so he can tell it's working. No page errors.
+**Findings:**
+1. Nothing new.
+2. Seen before, no action: "Saved." doesn't show after adding an item, with the setting on or off. PR #29 (waiting since 28 Nov) fixes it.
+**Actions:** this log only, stacked on PR #183 as a log-only PR.
+**Decisions:** no issue. Other candidates were dropped before walking because the log already covers them: router addresses (part of #102) and cut-off pop-up messages (small fix waiting).
+**Proposals:** none new; #1 to #5 still open.
 
 ### 2026-12-21 (run 94)
 **Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1 to #5), no new comments on any issue or PR since run 93 (only my own #181 / #182).
