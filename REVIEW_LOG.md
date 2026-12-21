@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 91)
+Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 92)
 Last reviewed branch: claude/project-thread-nrmsqp (PR #151)
 
 ## Signals
@@ -164,6 +164,17 @@ _(none yet)_
 _(none yet)_
 
 ## Runs
+
+### 2026-12-21 (run 92)
+**Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1 to #5), no new comments on any issue or PR since run 91. Short deep pass. Topic, never walked (searched the whole log for "long-press", "long press", "select", "Cmd+C", and issue #80's body first): **copying a shown password with the phone's or Mac's own Copy instead of the app's button** (job 4, "trust it gets wiped").
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `vite build`, `vite preview`. Headless Chromium at iPhone size (390x844, touch) and 1280x800, clipboard read back, fake data only (`Fake-Master-Pass-2026`; `Streamflix` / `jane.doe@example.com` / `Fake-Pass-123!`). Show, selected the shown password, used the browser's own copy, read the clipboard at once, after 35 s and after Lock. Also copied from the dotted password box on the Edit screen.
+**What works well:** the shown password selects cleanly as one piece (no stray spaces from the coloured characters), so if he does copy it this way, it pastes right. No page errors.
+**Findings:**
+1. NEW, trust: a password copied with the device's own Copy after Show stays on the clipboard past 30 s and after locking, on both sizes. The app's wipe only covers its own buttons, and nothing says so. Shown Hidden boxes use the same drawing, so the same is expected there (from code). Issue #179 (my pick: arm the same 30 s wipe on any copy from a shown secret). Not the same as #80 (the app's own Copy losing its wipe when the app closes). Picture: `2026-12-21-own-copy-not-wiped.png` in the project's review folder.
+2. Minor, log only: copying from the dotted password box on the Edit screen gives dots in Chrome, not the password. Harmless, but Safari wasn't checked; noted in #179.
+**Actions:** issue #179. This log, stacked on PR #178 as a log-only PR.
+**Decisions:** an issue, not a small-fix PR: clipboard behaviour is off-limits to me. Followed proposal #5's way of picking a topic (whole-log search) though it isn't approved yet, since it only changes how I choose, not what I'm allowed to do.
+**Proposals:** none new; #1 to #5 still open.
 
 ### 2026-12-20 (run 91)
 **Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1 to #5), no new comments on any issue or PR since run 90. Short deep pass. Topic, never walked (searched the whole log for "someone else", "hand.*phone", "shoulder", "guest", "family" and issue #120 first): **he hands the unlocked phone to someone to read one password** (a guest and the Home Wi-Fi; jobs 4 and 7).
