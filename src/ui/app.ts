@@ -459,9 +459,12 @@ export class App {
 
   private render(): void {
     const { root } = this.deps;
+    // Keep the message bar across redraws, so "Saved." and friends stay on screen
+    // when the app moves to the next screen straight after showing them.
+    const toast = document.getElementById('toast') ?? h('div', { id: 'toast', role: 'status', 'aria-live': 'polite' });
     clear(root);
     const view = this.renderScreen();
-    root.append(view, h('div', { id: 'toast', role: 'status', 'aria-live': 'polite' }));
+    root.append(view, toast);
     const focus = root.querySelector<HTMLElement>('[data-autofocus]');
     focus?.focus();
   }
