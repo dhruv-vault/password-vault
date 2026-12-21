@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 93)
+Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 94)
 Last reviewed branch: claude/project-thread-nrmsqp (PR #151)
 
 ## Signals
@@ -165,6 +165,14 @@ _(none yet)_
 _(none yet)_
 
 ## Runs
+
+### 2026-12-21 (run 94)
+**Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1 to #5), no new comments on any issue or PR since run 93 (only my own #181 / #182).
+**Tested:** nothing clicked through this run. Checked two candidate quiet-run topics against the whole log first: the app with a screen reader and in dark mode (walked in runs 26 and 46), and unlocking on a slow phone (walked in run 70). Both already walked, so per proposal #5's rule (followed since run 92, not yet approved) I skipped the deep pass rather than repeat one.
+**Findings:** none new.
+**Actions:** this log only, stacked on PR #182 as a log-only PR.
+**Decisions:** no deep pass; a repeat walk would only add noise. Next quiet run tries one fresh candidate (e.g. the phone's "Reduce Motion" setting, never walked, likely small).
+**Proposals:** none new; #1 to #5 still open.
 
 ### 2026-12-21 (run 93)
 **Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1 to #5), no new comments on any issue or PR since run 92. Short deep pass. Topic, never walked (searched the whole log for "spellcheck", "autocorrect", "predictive", "keyboard learn", and issues for "keyboard" / "autocorrect" first): **does the keyboard learn or change what he types into a Secure note or a note** (job 5, "never lose a password" by a quiet change, and trust).
