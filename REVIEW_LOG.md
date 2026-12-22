@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 98)
+Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 99)
 Last reviewed branch: claude/project-thread-nrmsqp (PR #151)
 
 ## Signals
@@ -165,6 +165,17 @@ _(none yet)_
 _(none yet)_
 
 ## Runs
+
+### 2026-12-22 (run 99)
+**Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1 to #5), no new comments on any issue or PR since run 98. Short deep pass. Topic, never walked (whole log searched for "spaces", "handwrit", "by hand", "exact" first; run 12 only tried capitals once): **typing the master password back in from the handwritten emergency kit** (persona 3, job 2).
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `vite build`, `npm test`, `vite preview`. Headless Chromium as an iPhone 13 and at 1280x800, fake data only (`Tractor Lantern Orchard Gravel Maple`). Unlocked with nine versions: exact, lower case, dashes, no spaces, extra space (start, middle, end), ". " for a space, ". " at the end. Read the kit with recovery questions skipped (phone) and set up (phone). Real iPhone keyboard not tested.
+**What works well:** only the exact password opens it; a stray space in one box at setup is caught ("The two passwords don't match."); the refused text stays selected so he can retype. No page errors.
+**Findings:**
+1. NEW, being stuck: the kit never says capitals and spaces count in the master password. Its only words on the subject are "Capitals don't matter" (meant for the recovery answers), just above the master password line. A refused password gets no hint either. Issue #189. Picture: `2026-12-22-kit-doesnt-say-exact.png` in the project's review folder.
+2. Unconfirmed, in #189: the iPhone's double-tap-space shortcut could put ". " behind the dots.
+**Actions:** issue #189. This log, stacked on PR #188 as a log-only PR.
+**Decisions:** an issue, not a small-fix PR, though it's wording: NEEDS_DHRUV Q2 (how he wants small fixes) is unanswered and the pile is at its limit.
+**Proposals:** none new; #1 to #5 still open.
 
 ### 2026-12-22 (run 98)
 **Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1 to #5), no new comments on any issue or PR since run 97. Short deep pass. Topic, never walked (whole log and issue text searched for "clock" first: only test notes and time zones, run 76, where both clocks were right): **one device's clock is wrong** (jobs 7 and 8, "never lose a password").
