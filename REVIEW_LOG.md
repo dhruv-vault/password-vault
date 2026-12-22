@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 95)
+Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 96)
 Last reviewed branch: claude/project-thread-nrmsqp (PR #151)
 
 ## Signals
@@ -165,6 +165,16 @@ _(none yet)_
 _(none yet)_
 
 ## Runs
+
+### 2026-12-21 (run 96)
+**Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1 to #5), no new comments on any issue or PR since run 95. Short deep pass. Topic, never walked (whole log and issues searched for "translat": no hits): **the browser's own "Translate this page" while the vault is open** (job 7, trust that nothing readable leaves the device).
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `vite build`, `npm test` (215/215), `vite preview`. Headless Chromium as an iPhone 13 and at 1280x800, fake data only (`Fake-Master-Pass-2026`; `Streamflix` / `jane.doe@example.com` / `Fake-Pass-123!`). Set up, added a login, read the page's text and translate settings before and after Show. A real translation wasn't triggered, and real Safari / Chrome weren't tested.
+**What works well:** while the password is dots it isn't in the page's text at all, only after Show. No page errors.
+**Findings:**
+1. NEW, small, trust: nothing marks the app "don't translate". Apple says Safari sends the page's full text to its servers when a translation is accepted. Unlikely for him (English app), tiny fix. Issue #185. Picture: `2026-12-21-page-translate-not-blocked.png` in the project's review folder.
+**Actions:** issue #185, a short security note in NEEDS_DHRUV. This log, stacked on PR #184 as a log-only PR.
+**Decisions:** an issue, not a small-fix PR: it's a safety setting rather than wording or layout, and needs a check in real browsers. Dropped before walking: the browser clearing the vault after a week unused (already walked in run 58).
+**Proposals:** none new; #1 to #5 still open.
 
 ### 2026-12-21 (run 95)
 **Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1 to #5), no new comments on any issue or PR since run 94. Short deep pass. Topic, never walked (whole log searched first; only run 94's suggestion mentions it): **the app with the phone's or Mac's "Reduce Motion" setting on** (jobs 2, 4, 5, 6).
