@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 96)
+Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 97)
 Last reviewed branch: claude/project-thread-nrmsqp (PR #151)
 
 ## Signals
@@ -165,6 +165,17 @@ _(none yet)_
 _(none yet)_
 
 ## Runs
+
+### 2026-12-22 (run 97)
+**Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1 to #5), no new comments on any issue or PR since run 96. Short deep pass. Topic, never walked (whole log and issue titles searched for "print", "Cmd+P" first: only the emergency kit, run 20): **printing from the browser's own menu with the list or an item open** (jobs 3, 4, 7).
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `vite build`, `npm test` (215/215), `vite preview`. Headless Chromium at 1280x800 and as a phone (390x844, touch), fake data only (`Fake-Master-Pass-2026`; `Demo Shop 01`-`30`, `Streamflix` / `jane.doe@example.com` / `Fake-Pass-123!`). Saved pages as Letter PDFs with 0.4 in margins and with none: the list, an item with dots, an item after Show, a half-typed note, a half-typed edit. Real print windows, Safari and real printers weren't tested.
+**What works well:** a hidden password prints as dots and isn't in the PDF's text. With normal margins an item prints alone, without the rest of the list. A half-typed edit survives. No page errors.
+**Findings:**
+1. More for #60 (not worse): on the Mac size, printing wipes a half-typed note. The paper is narrower than the window, so the page redraws, the same cause as turning a tablet (runs 57, 74).
+2. Minor, no action: same redraw on the Mac size means an item after Show prints as dots and is hidden again afterwards, and "print the list" prints the last item instead. On the phone size a shown password prints as shown, as expected. With margins set to none on the Mac size, an item's printout also includes the whole list of names and usernames. Buttons (Edit, Delete, Copy) print too.
+**Actions:** this log only, stacked on PR #186 as a log-only PR.
+**Decisions:** no issue: printing an item isn't a job in the brief, and no password prints unless he tapped Show. My first try used no margins and looked worse (the whole list printed); I re-ran with normal margins before judging. No comment on #60, since it adds a trigger but not a new cause.
+**Proposals:** none new; #1 to #5 still open.
 
 ### 2026-12-21 (run 96)
 **Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1 to #5), no new comments on any issue or PR since run 95. Short deep pass. Topic, never walked (whole log and issues searched for "translat": no hits): **the browser's own "Translate this page" while the vault is open** (job 7, trust that nothing readable leaves the device).
