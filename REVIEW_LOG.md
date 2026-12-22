@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 97)
+Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 98)
 Last reviewed branch: claude/project-thread-nrmsqp (PR #151)
 
 ## Signals
@@ -165,6 +165,17 @@ _(none yet)_
 _(none yet)_
 
 ## Runs
+
+### 2026-12-22 (run 98)
+**Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1 to #5), no new comments on any issue or PR since run 97. Short deep pass. Topic, never walked (whole log and issue text searched for "clock" first: only test notes and time zones, run 76, where both clocks were right): **one device's clock is wrong** (jobs 7 and 8, "never lose a password").
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `npm test` (215/215), fake-Google build, the builder's fake Google Drive. Headless Chromium, two phone-size windows (390x844) as "Mac" (right time) and "phone" (0, 3 and 30 minutes fast), fake data only (`Streamflix`, `Acme Hardware`, `Fake-...` passwords). Took turns changing and deleting an item; changed the same item on the Mac before it had synced the phone's change; moved the clock while the vault was open. Mac-size window, real devices and real Google Drive weren't tested.
+**What works well:** taking turns is safe even at 30 minutes out: each device syncs first, then the later change or delete wins. No page errors.
+**Findings:**
+1. Known limit (builder's Decisions log, 28 Nov), now seen from his side: phone 3 minutes fast (same at 30), phone changes a password, then the Mac changes the same one before it has synced. The Mac's later password is replaced by the phone's older one within about 2 seconds, on both devices, with "Synced with Google Drive" and no message. With both clocks right, the Mac's password stays. Same harm as #57 and #98 (a change undone, no way back).
+2. Minor, no action: if the clock is moved back while the vault is open, auto-lock waits that much longer. 30 minutes back: still open after 5.5 minutes idle, and still open after 30.5. (Control, clock untouched: locked at 5.5.) Moving the clock forward only locks sooner.
+**Actions:** this log only, stacked on PR #187 as a log-only PR.
+**Decisions:** no issue: phones and Macs set their own time, so it needs a clock set by hand plus both devices changing one item within minutes, and the builder already recorded finding 1 as an accepted limit. An undo for changed passwords (#98) would also cover finding 1.
+**Proposals:** none new; #1 to #5 still open.
 
 ### 2026-12-22 (run 97)
 **Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1 to #5), no new comments on any issue or PR since run 96. Short deep pass. Topic, never walked (whole log and issue titles searched for "print", "Cmd+P" first: only the emergency kit, run 20): **printing from the browser's own menu with the list or an item open** (jobs 3, 4, 7).
