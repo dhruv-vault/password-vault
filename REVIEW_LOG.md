@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 101)
+Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 102)
 Last reviewed branch: claude/project-thread-nrmsqp (PR #151)
 
 ## Signals
@@ -161,11 +161,24 @@ _(none yet)_
 - 2026-12-21 (run 93): the keyboard's autocorrect and learning in note boxes (where a Secure note's content goes) had never been looked at; run 43 checked unusual characters, not the keyboard. Found #181. First sighting; fits proposal #2's journey 03 refresh if approved.
 - 2026-12-20 (run 91): lending the unlocked phone to someone to read one password (a guest and the Wi-Fi) had never been walked; every journey assumes only he holds the phone. Walked it for the first time; found #177. First sighting.
 - 2026-12-22 (run 100): dragging a document onto an item on the Mac had never been walked; run 18 only used "+ Add document". Found #191. Third sighting for documents (runs 4, 18); fits proposal #2's journey 03 refresh if approved.
+- 2026-12-23 (run 102): keeping phone photos of an ID (front and back) on an item had never been walked; run 18 used differently named files. Found #195. Fourth sighting for documents (runs 4, 18, 100); fits proposal #2's journey 03 refresh if approved.
 
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-12-23 (run 102)
+**Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1 to #5), no new comments on any issue or PR since run 101. Short deep pass. Topic, never walked (whole log searched for "photo", "camera", "same name", "image.jpg", and issues for "photo", "camera", "rename" first): **keeping phone photos of an ID, front and back, on an item** (job 5, item kinds and documents).
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `vite build`, `npm test`, `vite preview`. Headless Chromium as an iPhone 13 and at 1280x800, fake data only (`Fake-Master-Pass-2026`; `Demo Driving Licence`; two made-up pictures both named `image.jpg`; a 12 MB fake PDF). Added both, opened each, opened the delete question (kept it), then picked the too-big file alone and with a small one. A real iPhone camera and Google Drive sync weren't tested.
+**What works well:** two documents with the same name are both kept, and each opens the right picture. No page errors.
+**Findings:**
+1. NEW, doubt and a costly slip: the list shows `image.jpg` twice with the same minute, with no picture and no rename, and the delete question can't say which one it means. Issue #195. Picture: `2026-12-23-id-photos-same-name.png` in the project's review folder.
+2. Unconfirmed, in #195: that the iPhone names every "Take Photo" picture `image.jpg`. I named the test files that way myself.
+3. Known from run 18, not worse: a file over 10 MB is left out with no message. It had no issue of its own, so it's now noted in #195.
+**Actions:** issue #195. This log, stacked on PR #194 as a log-only PR.
+**Decisions:** an issue, not a small-fix PR: renaming is new behaviour and touches syncing (off-limits). The too-big message would be a small fix, but the pile is at its limit (Q2).
+**Proposals:** none new; #1 to #5 still open.
 
 ### 2026-12-23 (run 101)
 **Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1 to #5), no new comments on any issue or PR since run 100. Short deep pass. Topic, never walked (whole log searched for "remove box", "×", "kind of box", and issues for "remove this box" first): **removing or changing one of his own boxes on an item that already has something in it** (job 5, "never lose a password").
