@@ -39,5 +39,8 @@ No answer needed; this is just the "why". A locked copy left on a borrowed or so
 ### For issue #185 (Translate this page)   (2026-12-21)
 No answer needed; this is just the "why". Apple says that when you accept a translation, Safari sends the page's full text to Apple's servers. With an item open, that would include the username, notes and any password you've tapped "Show" on (not one still shown as dots). Until it's fixed, just don't use "Translate" while Vault is open.
 
+### For issue #197 (easy recovery answers)   (2026-12-23)
+No answer needed; this is just the "why". The questions can be read by anyone who has a copy of your locked vault, and they can try answers for as long as they like. Ten different, hard-to-guess answers make that slow going; ten easy or repeated ones would fall quickly, however good your master password is. If you rushed your own answers, you can redo them now under Settings, "Change recovery questions".
+
 ## Feedback on the reviewer
 _(write anything here, e.g. "too picky about wording", "look harder at the phone")_
