@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 100)
+Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 101)
 Last reviewed branch: claude/project-thread-nrmsqp (PR #151)
 
 ## Signals
@@ -166,6 +166,17 @@ _(none yet)_
 _(none yet)_
 
 ## Runs
+
+### 2026-12-23 (run 101)
+**Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1 to #5), no new comments on any issue or PR since run 100. Short deep pass. Topic, never walked (whole log searched for "remove box", "×", "kind of box", and issues for "remove this box" first): **removing or changing one of his own boxes on an item that already has something in it** (job 5, "never lose a password").
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `vite build`, `npm test` (215/215), `vite preview`. Headless Chromium at 390x844 (touch) and 1280x800, fake data only (`Fake-Master-Pass-2026`; `Acme Hardware` with a made-up PIN, backup code and renewal dates). Tapped × once, and twice quickly (phone size only); switched boxes Text to Date and back; Ctrl+Z; Save; Cancel. Real devices weren't tested.
+**What works well:** Cancel puts a removed box back. A value already written as a full date (`2027-08-31`) survives the switch to Date. No page errors.
+**Findings:**
+1. NEW, losing something he saved: × removes a filled box at once, with no question and no undo, and the next box slides under his finger, so a double tap removes two. After Save it's gone for good. Issue #193. Picture: `2026-12-23-box-removed-no-warning.png` in the project's review folder.
+2. NEW, same issue: switching a box from Text to Date blanks a value like `08/27`; switching back doesn't restore it, and Save then drops the box (the drop itself is #32).
+**Actions:** issue #193. This log, stacked on PR #192 as a log-only PR.
+**Decisions:** an issue, not a small-fix PR: it changes how the edit form behaves. Dropped before walking: something else he copied being wiped by the 30-second timer (already in #80).
+**Proposals:** none new; #1 to #5 still open.
 
 ### 2026-12-22 (run 100)
 **Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1 to #5), no new comments on any issue or PR since run 99. Short deep pass. Topic, never walked (whole log and issues searched for "drag", "drop file" first): **dragging a document from the Mac's desktop onto an item** (job 5, "doubt about saving").
