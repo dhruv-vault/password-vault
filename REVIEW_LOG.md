@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 99)
+Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 100)
 Last reviewed branch: claude/project-thread-nrmsqp (PR #151)
 
 ## Signals
@@ -160,11 +160,23 @@ _(none yet)_
 - 2026-12-18 (run 83): getting to the few items he uses every day in a full vault (pinning, recently used) had never been looked at; run 24 checked speed with 250 items, not the daily path. Walked it for the first time; nothing broken, one idea. First sighting.
 - 2026-12-21 (run 93): the keyboard's autocorrect and learning in note boxes (where a Secure note's content goes) had never been looked at; run 43 checked unusual characters, not the keyboard. Found #181. First sighting; fits proposal #2's journey 03 refresh if approved.
 - 2026-12-20 (run 91): lending the unlocked phone to someone to read one password (a guest and the Wi-Fi) had never been walked; every journey assumes only he holds the phone. Walked it for the first time; found #177. First sighting.
+- 2026-12-22 (run 100): dragging a document onto an item on the Mac had never been walked; run 18 only used "+ Add document". Found #191. Third sighting for documents (runs 4, 18); fits proposal #2's journey 03 refresh if approved.
 
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-12-22 (run 100)
+**Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1 to #5), no new comments on any issue or PR since run 99. Short deep pass. Topic, never walked (whole log and issues searched for "drag", "drop file" first): **dragging a document from the Mac's desktop onto an item** (job 5, "doubt about saving").
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `vite build`, `npm test` (215/215), `vite preview`. Headless Chromium at 1280x800, fake data only (`Fake-Master-Pass-2026`; `Acme Hardware` / `jane.doe@example.com` / `Fake-Pass-123!`; a made-up text file). Simulated file drops on the item page, the note box, the edit form and beside "+ Add document". Phone size not walked (dragging from the desktop is a Mac job). Safari, the installed Mac app and a real mouse drag weren't tested.
+**What works well:** in Chromium the vault stays open and a half-typed note or edit survives the drop. No page errors.
+**Findings:**
+1. NEW, doubt about saving: Vault ignores the drop, so the browser opens the file in a new tab. Nothing is added and nothing says so, though he sees his document open. Same in all four places. Issue #191. Picture: `2026-12-22-dropped-document-not-added.png` in the project's review folder.
+2. Unconfirmed, in #191: Safari or the installed app may open the file in place of Vault, which would lock it and lose typing (like #12).
+**Actions:** issue #191. This log, stacked on PR #190 as a log-only PR.
+**Decisions:** an issue, not a small-fix PR: it's new behaviour, not wording or layout.
+**Proposals:** none new; #1 to #5 still open.
 
 ### 2026-12-22 (run 99)
 **Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1 to #5), no new comments on any issue or PR since run 98. Short deep pass. Topic, never walked (whole log searched for "spaces", "handwrit", "by hand", "exact" first; run 12 only tried capitals once): **typing the master password back in from the handwritten emergency kit** (persona 3, job 2).
