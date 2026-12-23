@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 102)
+Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 103)
 Last reviewed branch: claude/project-thread-nrmsqp (PR #151)
 
 ## Signals
@@ -167,6 +167,17 @@ _(none yet)_
 _(none yet)_
 
 ## Runs
+
+### 2026-12-23 (run 103)
+**Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1 to #5), no activity on any issue since run 102. Short deep pass. Topic, never walked (whole log searched for "same answer", "weak answer", "short answer", "guess", and the recovery issues #44, #94, #133, #170 first): **setting up recovery questions with hurried answers** (persona 2, jobs 1 and 2).
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `vite build`, `npm test` (215/215), `vite preview`. Headless Chromium as an iPhone 13 and at 1280x800, fake data only (`Fake-Master-Pass-2026`). Three vaults: `x` for all ten answers (phone), `blue` for all ten (wide), ten different two-character answers (phone); each time saved, checked Settings, locked, and opened with eight answers in capitals. Changing one question later wasn't clicked through (from the code it has the same gap). Real devices weren't tested.
+**What works well:** the warning above the questions is plain and says what to avoid; two identical questions are refused (read in the code, not clicked); capitals really don't matter. No page errors.
+**Findings:**
+1. NEW, trust: all three sets were accepted without a word, Settings says "Set up", and eight of the answers opened the vault. Issue #197; why it matters is in NEEDS_DHRUV's security notes. Picture: `2026-12-23-recovery-easy-answers-accepted.png` in the project's review folder.
+2. Seen again, not repeated: question 2 is cut off on the phone (PR #45, waiting).
+**Actions:** issue #197, a security note in NEEDS_DHRUV. This log, stacked on PR #196 as a log-only PR.
+**Decisions:** an issue, not a small-fix PR: the check sits next to the lock code (`src/crypto/`, off-limits) and changes what the screen accepts. Kept separate from #100, which is about the master password only.
+**Proposals:** none new; #1 to #5 still open.
 
 ### 2026-12-23 (run 102)
 **Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1 to #5), no new comments on any issue or PR since run 101. Short deep pass. Topic, never walked (whole log searched for "photo", "camera", "same name", "image.jpg", and issues for "photo", "camera", "rename" first): **keeping phone photos of an ID, front and back, on an item** (job 5, item kinds and documents).
