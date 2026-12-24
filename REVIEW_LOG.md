@@ -162,11 +162,24 @@ _(none yet)_
 - 2026-12-20 (run 91): lending the unlocked phone to someone to read one password (a guest and the Wi-Fi) had never been walked; every journey assumes only he holds the phone. Walked it for the first time; found #177. First sighting.
 - 2026-12-22 (run 100): dragging a document onto an item on the Mac had never been walked; run 18 only used "+ Add document". Found #191. Third sighting for documents (runs 4, 18); fits proposal #2's journey 03 refresh if approved.
 - 2026-12-23 (run 102): keeping phone photos of an ID (front and back) on an item had never been walked; run 18 used differently named files. Found #195. Fourth sighting for documents (runs 4, 18, 100); fits proposal #2's journey 03 refresh if approved.
+- 2026-12-23 (run 104): two accounts at the same website under one name (personal and business) had never been walked; run 81 covered one login on several websites. Found #199. First sighting; fits proposal #2's journey 04 refresh if approved.
 
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-12-23 (run 104)
+**Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 unchanged since run 72, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1 to #5), no activity on any issue since run 103. Short deep pass. Topic, never walked (whole log and issue texts searched for "same name", "two accounts", "business", "household" first): **two accounts at the same website under the same name** (jobs 3, 4 and 6).
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `vite build`, `npm test`, `vite preview`. Headless Chromium as an iPhone 13 and at 1280x800, fake data only (`Fake-Master-Pass-2026`; two Important `Demo Bank` logins, two `Demo Stream` logins). Five searches with Return, reading the clipboard each time; opened the delete question (not confirmed). On the phone only: four `Demo Mail` logins with long emails, changed one password, locked and unlocked. Real devices weren't tested.
+**What works well:** same-name logins are all kept; rows show the username and can be told apart even when long emails are cut short; adding a word from the username to the search finds the right one; the order stays put after an edit and after locking. No page errors.
+**Findings:**
+1. NEW, wrong password / wrong delete: Return copies the first of the two with no hint there's another, and neither the "copied" message nor the delete question says which account. Issue #199. Picture: `2026-12-23-two-accounts-same-website.png` in the project's review folder.
+2. Seen again, not repeated: the "copied" message is cut off on the phone (runs 8, 18).
+3. Dropped before walking, already covered: router addresses (run 41). Read in code only, fine: an app update can't wipe half-typed recovery answers.
+**Actions:** issue #199. This log, stacked on PR #198 as a log-only PR.
+**Decisions:** a new issue rather than a comment on #46, because #46's preferred fix wouldn't cover it and the delete question is separate. Not a small-fix PR: the pile is at its limit (Q2), and Return's behaviour is a flow change.
+**Proposals:** none new; #1 to #5 still open.
 
 ### 2026-12-23 (run 103)
 **Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1 to #5), no activity on any issue since run 102. Short deep pass. Topic, never walked (whole log searched for "same answer", "weak answer", "short answer", "guess", and the recovery issues #44, #94, #133, #170 first): **setting up recovery questions with hurried answers** (persona 2, jobs 1 and 2).
