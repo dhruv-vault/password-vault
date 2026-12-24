@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 103)
+Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 105)
 Last reviewed branch: claude/project-thread-nrmsqp (PR #151)
 
 ## Signals
@@ -168,6 +168,16 @@ _(none yet)_
 _(none yet)_
 
 ## Runs
+
+### 2026-12-24 (run 105)
+**Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1 to #5), no activity on any issue since run 104. Short deep pass. Topic, never walked (whole log searched for "trailing", "extra space", "invisible", "paste", and issues for "paste", "space" first): **pasting a password that picked up a stray space** (job 5, moving in passwords).
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `npm test` (215/215), `vite build`, `vite preview`. Headless Chromium as an iPhone 13 and at 1280x800, fake data only (`Fake-Master-Pass-2026`; `Fake-Pass-123!` with an ordinary space at the end or start, a non-breaking space, a zero-width character, and a line break). Pasted each with the keyboard, saved, copied it back and read the clipboard, then tapped Show. Real devices and a real website's login weren't tested.
+**What works well:** a line break picked up with the password is dropped; the username's stray space is removed; Show marks an ordinary space with a small sign. No page errors.
+**Findings:**
+1. NEW, he could be refused by a website with no idea why: the stray space is saved and copied back out with no message. Show marks an ordinary space but not a non-breaking or zero-width one. A password of only spaces is accepted too. Issue #201. Picture: `2026-12-24-pasted-password-extra-space.png` in the project's review folder.
+**Actions:** issue #201. This log, stacked on PR #200 as a log-only PR.
+**Decisions:** an issue, not a small-fix PR: the pile is at its limit (Q2), and asking about the space is new behaviour. Suggested asking rather than trimming, because a space can be a real part of a password.
+**Proposals:** none new; #1 to #5 still open.
 
 ### 2026-12-23 (run 104)
 **Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 unchanged since run 72, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1 to #5), no activity on any issue since run 103. Short deep pass. Topic, never walked (whole log and issue texts searched for "same name", "two accounts", "business", "household" first): **two accounts at the same website under the same name** (jobs 3, 4 and 6).
