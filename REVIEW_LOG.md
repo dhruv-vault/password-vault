@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 105)
+Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 106)
 Last reviewed branch: claude/project-thread-nrmsqp (PR #151)
 
 ## Signals
@@ -14,6 +14,8 @@ _(none yet)_
 - 2026-12-15 (run 71): Face ID unlock failing every time on his iPhone once Drive was connected. Run 64 measured the cause (Google's window used up the tap before Face ID) but logged it as "check on his iPhone, no action" with no issue; he then hit it on his phone and the builder fixed it in PR #148. Not a pass, but a serious, top-job break I saw and didn't raise -> proposal #4.
 
 - 2026-12-19 (run 84): searching without accents (`cafe` for `Café`, `muller` for `Müller`) finds nothing, issue #166. Run 43 walked this and logged it as working; that was wrong, most likely because its test items matched on their website, not their name. Lesson: when checking search, use items whose only text that could match is the name. Not a regression (search code unchanged since 1 Dec). Would go into journey 04 if proposal #2 is approved.
+
+- 2026-12-24 (run 106): run 52 logged that `coop` finds `Prairie Co-op`. The name alone can't match that way (searching `wifi` for a name-only `Home Wi-Fi` finds nothing), so the test item most likely matched on its website: the same mistake as run 43. Second sighting of that test mistake. Search code unchanged, not a regression. Issue #203.
 
 ### Overruled
 _(none yet)_
@@ -164,10 +166,23 @@ _(none yet)_
 - 2026-12-23 (run 102): keeping phone photos of an ID (front and back) on an item had never been walked; run 18 used differently named files. Found #195. Fourth sighting for documents (runs 4, 18, 100); fits proposal #2's journey 03 refresh if approved.
 - 2026-12-23 (run 104): two accounts at the same website under one name (personal and business) had never been walked; run 81 covered one login on several websites. Found #199. First sighting; fits proposal #2's journey 04 refresh if approved.
 
+- 2026-12-24 (run 106): names with a dash, dot or apostrophe in search, and closing the app halfway through setup, had never been walked (journey 04 searches exact names; journey 01 always finishes setup). Found #203 and #204. First sighting for both; fits proposal #2's journey 01 and 04 refresh if approved.
+
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-12-24 (run 106)
+**Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1 to #5), no activity on any issue since run 105. Short deep pass. Two topics, never walked as such (whole log searched for "hyphen", "dash", "punctuation", "apostrophe", "wifi", "interrupt", "during setup"; bodies of #46, #102, #122, #133, #166 read): **searching for names with a dash, dot or apostrophe** (job 3) and **closing the app halfway through setup** (persona 2, job 1).
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `npm test` (215/215), `npm run build`, `vite preview`. Headless Chromium, fake data only (`Fake-Master-Pass-2026`, `Fake-Pass-123!`). iPhone 13 size and 1280x800: six name-only logins, 16 searches each, same results on both. iPhone 13 size only: created a vault, reloaded on the recovery questions screen, unlocked. Real devices weren't tested, including which apostrophe his keyboards type.
+**What works well:** a dash typed as a space is forgiven (`wi fi`, `t mobile`); the vault itself survives an interrupted setup and opens with the master password. No page errors.
+**Findings:**
+1. NEW, doubt and duplicates: `wifi`, `tmobile`, `lowes` and `abc` say "Nothing called..." for `Home Wi-Fi`, `T-Mobile Demo`, `Lowe's Demo` and `A.B.C. Demo`, and a curly apostrophe doesn't match a straight one (or the reverse). Issue #203. Picture: `2026-12-24-search-dash-apostrophe.png`.
+2. NEW, way back in: after an interrupted setup he lands on the empty list, and the recovery questions and emergency kit are never offered again (Settings only). Issue #204. Picture: `2026-12-24-setup-interrupted-no-kit.png`.
+**Actions:** issues #203 and #204. This log, stacked on PR #202 as a log-only PR.
+**Decisions:** #203 kept separate from #166 (accents) because the cause and examples differ, but suggested fixing them together. #204 kept separate from #133, where he does still see the kit. No small-fix PRs: the pile is at its limit (Q2), and both change behaviour.
+**Proposals:** none new; #1 to #5 still open.
 
 ### 2026-12-24 (run 105)
 **Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1 to #5), no activity on any issue since run 104. Short deep pass. Topic, never walked (whole log searched for "trailing", "extra space", "invisible", "paste", and issues for "paste", "space" first): **pasting a password that picked up a stray space** (job 5, moving in passwords).
