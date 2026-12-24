@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 106)
+Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 107)
 Last reviewed branch: claude/project-thread-nrmsqp (PR #151)
 
 ## Signals
@@ -168,10 +168,24 @@ _(none yet)_
 
 - 2026-12-24 (run 106): names with a dash, dot or apostrophe in search, and closing the app halfway through setup, had never been walked (journey 04 searches exact names; journey 01 always finishes setup). Found #203 and #204. First sighting for both; fits proposal #2's journey 01 and 04 refresh if approved.
 
+- 2026-12-24 (run 107): doing something else on an item page while a note is half typed (only a sync or a resize had been tried, runs 16, 57, 74), and making an item type from "+ Add" (run 16 made one from Settings), had never been walked. Found #206 and #207. Third sighting for notes; fits proposal #2's journey 03 refresh if approved.
+
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-12-24 (run 107)
+**Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1 to #5), no activity on any issue since run 106. Short deep pass. Two topics, never walked as such (whole log searched for "typed note", "note" with "document", "make your own"; bodies of #12, #40, #60, #64 read): **writing a note while doing something else on the same item** and **making his own item type from "+ Add"** (both job 5).
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `npm test` (215/215), `npm run build`, `vite preview`. Headless Chromium as an iPhone 13 and at 1280x800, same results on both, fake data only (`Fake-Master-Pass-2026`; `Demo Insurance` / `jane.doe@example.com` / `Fake-Pass-123!`; a made-up PDF). Half-typed new note, then: add a document, a too-big document, delete another note, save an edit to another note, Edit then Cancel, Archive, Copy and Show. Half-edited note, then: add a new note, delete a document. Then "+ Add" from a search, make a type, Save; and Cancel. Real devices weren't tested, and the published web address can't be reached from here.
+**What works well:** Copy and Show leave a half-typed note alone; saved notes were never harmed. No page errors.
+**Findings:**
+1. NEW, loses typing: every one of those steps except Copy and Show empties the note box (or drops the edit) with no message. Issue #206. Picture: `2026-12-24-note-wiped-by-adding-document.png`.
+2. NEW, dead end: after "+ Make your own item type" from "+ Add", both Save and Cancel land in Settings; the item he was adding is dropped. Issue #207.
+3. Seen again, not repeated: the confirmation message isn't on screen after Save (PR #29, waiting).
+**Actions:** issues #206 and #207. This log, stacked on PR #205 as a log-only PR.
+**Decisions:** #206 kept separate from #60 because the cause is his own taps on one device and #60's preferred fix wouldn't cover it, but one fix can cover both. No small-fix PRs: the pile is at its limit (Q2), and both change how a flow works.
+**Proposals:** none new; #1 to #5 still open.
 
 ### 2026-12-24 (run 106)
 **Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1 to #5), no activity on any issue since run 105. Short deep pass. Two topics, never walked as such (whole log searched for "hyphen", "dash", "punctuation", "apostrophe", "wifi", "interrupt", "during setup"; bodies of #46, #102, #122, #133, #166 read): **searching for names with a dash, dot or apostrophe** (job 3) and **closing the app halfway through setup** (persona 2, job 1).
