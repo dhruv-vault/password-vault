@@ -31,6 +31,13 @@ Related (found 2026-12-03, issue #73): any of your devices that hasn't synced si
 
 Your answer:
 
+### 4. Update one of the tools the app is built with   (asked 2026-12-25)
+The tool that assembles the app (called Vite, think of it as the workbench, not the product) has a published safety warning marked "critical". Your published app and your passwords aren't affected: the problem is in a part that only runs while someone is building the app, and only if that part is opened up to the network, which our instructions don't do. The fixed version has been waiting since 28 November as PR #21. I tried it on a scratch copy of today's app: all 215 tests pass and the warning goes away.
+- **A.** Tell the builder "merge PR #21". **(my pick: small, tested, and it clears the warning)**
+- **B.** Leave it until the builder next works on the app, and do it then.
+
+Your answer:
+
 ## Security notes (details kept out of the public issues)
 
 ### For issue #116 (borrowed computer / old device)   (2026-12-10)

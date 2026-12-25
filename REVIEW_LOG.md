@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 108)
+Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 109)
 Last reviewed branch: claude/project-thread-nrmsqp (PR #151)
 
 ## Signals
@@ -176,6 +176,17 @@ _(none yet)_
 _(none yet)_
 
 ## Runs
+
+### 2026-12-25 (run 109)
+**Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1 to #5), no activity on any issue since run 108. Short deep pass. Two topics, never walked as such (whole log searched for "double", "twice", "save twice", "npm audit", "vulnerab", "dependabot"; only a double tap on Copy, run 62, and on the × of a box, run 101): **an accidental double tap on the main buttons** (jobs 3, 5 and 6) and **known safety warnings on the tools the app is built with**.
+**Tested:** scratch worktree of `origin/main`, `npm ci --ignore-scripts`, `npm test` (215/215), `npm run build`, `npm audit`, `vite preview`. Headless Chromium as an iPhone 13 (touch) and at 1280x800, fake data only (`Fake-Master-Pass-2026`; `Demo Shop 01` to `12`, `Fake-Pass-1!` style). Two quick taps in the same spot (60 or 250 ms apart with one item, 200 ms with twelve) on a list row, Save, Edit, Archive, Delete, and (200 ms only) the Delete inside "Are you sure?". Second scratch worktree: PR #21 merged onto today's `main` locally (not pushed), then tests, build and audit. Real devices weren't tested.
+**What works well:** nothing is lost or doubled. Save makes one item; a double tap on Delete only opens the question; Archive and the confirmed Delete each took away one item only. No page errors. The packages that ship in the app have no known warnings (`npm audit --omit=dev`: 0).
+**Findings:**
+1. NEW, build tool only: `npm audit` reports one critical warning, on Vite 8.3.3 (advisory GHSA-p4f5-76q4-ffq7, affects 8.3.0 to 8.3.6). It concerns Vite's development server when opened to the network. The published site is plain built files and doesn't run it, and this brief's start command keeps it on 127.0.0.1. Dependabot's PR #21 (open since 28 Nov) moves to 8.3.8; merged locally onto today's `main` it gives 215/215 tests, a clean build and 0 warnings. NEEDS_DHRUV Q4.
+2. Small, not raised: on the phone, a double tap on Archive or on the confirmed Delete opens whichever item is now under his finger, so he could briefly think the wrong one went. On a row near the top it copies the username. Nothing is changed.
+**Actions:** NEEDS_DHRUV Q4. This log, stacked on PR #209 as a log-only PR.
+**Decisions:** a question rather than a fix, because dependencies are off-limits to me; no new issue, because PR #21 already tracks it. The advisory's title and range come from `npm audit`; I didn't read its full text.
+**Proposals:** none new; #1 to #5 still open.
 
 ### 2026-12-24 (run 108)
 **Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1 to #5), no activity on any issue since run 107. Short deep pass. Topic, never walked (whole log and issue texts searched for "security question", "backup code", "unnamed", "field"; #32, #140, #193 read): **keeping a website's security questions and one-time backup codes on its login** (job 5, then job 4).
