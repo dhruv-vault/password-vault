@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 107)
+Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 108)
 Last reviewed branch: claude/project-thread-nrmsqp (PR #151)
 
 ## Signals
@@ -170,10 +170,23 @@ _(none yet)_
 
 - 2026-12-24 (run 107): doing something else on an item page while a note is half typed (only a sync or a resize had been tried, runs 16, 57, 74), and making an item type from "+ Add" (run 16 made one from Settings), had never been walked. Found #206 and #207. Third sighting for notes; fits proposal #2's journey 03 refresh if approved.
 
+- 2026-12-24 (run 108): keeping a website's security questions and backup codes in his own boxes on a login had never been walked (run 101 only removed such boxes). Walked it for the first time; works, one unlikely quiet limit, no issue. First sighting; fits proposal #2's journey 03 refresh if approved.
+
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-12-24 (run 108)
+**Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1 to #5), no activity on any issue since run 107. Short deep pass. Topic, never walked (whole log and issue texts searched for "security question", "backup code", "unnamed", "field"; #32, #140, #193 read): **keeping a website's security questions and one-time backup codes on its login** (job 5, then job 4).
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `npm test`, `npm run build`, `vite preview`. Headless Chromium as an iPhone 13 and at 1280x800, same results on both, fake data only (`Fake-Master-Pass-2026`; `Demo Bank` / `jane.doe@example.com` / `Fake-Pass-123!`; answers `Demo Rover`, `Demo Falls`; codes `FAKE-...`). A Text answer, a Hidden answer, two Hidden codes with no name; read the clipboard after copying the first answer and one code; searched by question and by answer; then 30, 31, 45 and 52 boxes on one item, and a 125-letter question. Real devices weren't tested.
+**What works well:** long questions wrap neatly above their answers; the copied message names the question and the 30-second wipe; searching the question finds the login, and a Hidden answer is never found by search; 45 boxes save fine. No page errors.
+**Findings:**
+1. Minor, unlikely, no issue: an item holds 50 boxes; with 52 typed, the last two were dropped on Save with no message. A question longer than 100 letters is cut at 100, also with no message. Same family as #140 (long pastes cut quietly); whoever fixes #140 should make these speak up too.
+2. Minor, no action: a box saved without a name is called "Field", so two unnamed Hidden codes look the same until each is tapped to show it.
+**Actions:** none on the app or issues. This log, stacked on PR #208 as a log-only PR.
+**Decisions:** no new issue, because he is very unlikely to reach 50 boxes and the open pile is already long.
+**Proposals:** none new; #1 to #5 still open.
 
 ### 2026-12-24 (run 107)
 **Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1 to #5), no activity on any issue since run 106. Short deep pass. Two topics, never walked as such (whole log searched for "typed note", "note" with "document", "make your own"; bodies of #12, #40, #60, #64 read): **writing a note while doing something else on the same item** and **making his own item type from "+ Add"** (both job 5).
