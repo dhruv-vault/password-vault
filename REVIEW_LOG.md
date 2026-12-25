@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 109)
+Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 110)
 Last reviewed branch: claude/project-thread-nrmsqp (PR #151)
 
 ## Signals
@@ -176,6 +176,18 @@ _(none yet)_
 _(none yet)_
 
 ## Runs
+
+### 2026-12-25 (run 110)
+**Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1 to Q4) or IMPROVEMENTS (#1 to #5), no activity on any issue since run 109. Short deep pass. Topic, never walked (whole log searched for "renew", "expired", "empty file", "0 bytes", "replace document"; runs 35, 73 and 76 only saved or showed an expiry date; #32, #144, #153, #195, #206 read): **an ID runs out and he renews it** (new number, new expiry date, new scan in place of the old one; jobs 3, 5 and 6).
+**Tested:** scratch worktree of `origin/main`, `npm ci --ignore-scripts`, `npm test`, `npm run build`, `vite preview`. Headless Chromium as an iPhone 13 and at 1280x800, same results on both, fake data only (`Fake-Master-Pass-2026`; `Demo Passport`, `FAKE-000111` then `FAKE-000222`, made-up files). Expiry of 30 Nov 2026 (already past), then 29 Nov 2036; added an old scan, a new scan and an empty (0-byte) file; searched by old number, new number, year and file name; opened each file and compared its size; deleted the old scan. Real devices weren't tested.
+**What works well:** the renewal goes through cleanly. The new number and date replace the old ones, both scans open at their right size, the delete question names the file and says it can't be undone, and only the old scan goes. The new number and the year both find the item. No page errors.
+**Findings:**
+1. Idea, not raised: an ID whose date has passed looks the same as a valid one (just "Expires November 30, 2026"), on the item and in the list. A plain "Expired" beside the date would be enough (S).
+2. Minor, not raised: an empty file (0 bytes, for example a scan that didn't finish) is added like any other and listed as "0 bytes", with no warning. If he then deleted the original, he'd have nothing. Belongs with the file-size message in #195.
+3. Minor, no action: a document's file name isn't searched.
+**Actions:** none on the app or issues. This log, stacked on PR #210 as a log-only PR.
+**Decisions:** no new issue: 1 is a nice-to-have, 2 is unlikely, and the open pile is already long.
+**Proposals:** none new; #1 to #5 still open.
 
 ### 2026-12-25 (run 109)
 **Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1, Q2, Q3) or IMPROVEMENTS (#1 to #5), no activity on any issue since run 108. Short deep pass. Two topics, never walked as such (whole log searched for "double", "twice", "save twice", "npm audit", "vulnerab", "dependabot"; only a double tap on Copy, run 62, and on the × of a box, run 101): **an accidental double tap on the main buttons** (jobs 3, 5 and 6) and **known safety warnings on the tools the app is built with**.
