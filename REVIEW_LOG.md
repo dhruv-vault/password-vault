@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 110)
+Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 111)
 Last reviewed branch: claude/project-thread-nrmsqp (PR #151)
 
 ## Signals
@@ -176,6 +176,16 @@ _(none yet)_
 _(none yet)_
 
 ## Runs
+
+### 2026-12-25 (run 111)
+**Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1 to Q4) or IMPROVEMENTS (#1 to #5), no activity on any issue since run 110. Short deep pass. Topic, never walked (whole log searched for "camera", "file picker", "choosing a file"; #12, #16, #195 read): **taking a while to pick a document, so the lock closes behind the file window** (jobs 5 and 7).
+**Tested:** scratch worktree of `origin/main`, `npm ci --ignore-scripts`, `npm test` (215/215), `npm run build`, `vite preview`. Headless Chromium as an iPhone 13 and at 1280x800, same results on both, fake data only (`Fake-Master-Pass-2026`; `Demo Passport`, a made-up PDF), sped-up browser clock and a pretend file window. Important item: 40 and 75 seconds. Everyday item: 75 and 310 seconds. After each lock, unlocked and reopened the item. Real devices weren't tested.
+**What works well:** inside the time limit the document is added as normal; the locks close on time even with a file window open. No page errors.
+**Findings:**
+1. NEW, a document he thinks is saved isn't: past the lock time (1 minute Important, 5 minutes Everyday) the picked file is dropped with no message. Issue #212. Picture: `2026-12-25-slow-file-pick-document-lost.png`.
+**Actions:** issue #212. This log, stacked on PR #211 as a log-only PR.
+**Decisions:** kept separate from #16 and #12 (typed text) because here he has every reason to believe the file went in, and he may then throw away the original. No small-fix PR: the pile is at its limit (Q2), and it sits next to auto-lock.
+**Proposals:** none new; #1 to #5 still open.
 
 ### 2026-12-25 (run 110)
 **Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1 to Q4) or IMPROVEMENTS (#1 to #5), no activity on any issue since run 109. Short deep pass. Topic, never walked (whole log searched for "renew", "expired", "empty file", "0 bytes", "replace document"; runs 35, 73 and 76 only saved or showed an expiry date; #32, #144, #153, #195, #206 read): **an ID runs out and he renews it** (new number, new expiry date, new scan in place of the old one; jobs 3, 5 and 6).
