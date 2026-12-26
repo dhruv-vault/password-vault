@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 113)
+Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 114)
 Last reviewed branch: claude/project-thread-nrmsqp (PR #151)
 
 ## Signals
@@ -176,6 +176,17 @@ _(none yet)_
 _(none yet)_
 
 ## Runs
+
+### 2026-12-26 (run 114)
+**Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1 to Q4) or IMPROVEMENTS (#1 to #5), no activity on any issue since run 113. Short deep pass. Two small topics, never walked (whole log searched for "reorder", "rearrang", "the order", "same password"): **putting his own boxes on an item in the order he wants** (job 5) and **"changing" the master password to the one he already has** (job 2).
+**Tested:** scratch worktree of `origin/main`, `npm ci --ignore-scripts`, `npm test` (215/215), `npm run build`, `vite preview`. Headless Chromium as an iPhone 13 and at 1280x800, same results on both, fake data only (`Fake-Master-Pass-2026`; `Demo Boat Club`, `jane.doe@example.com`, `Fake-Pass-123!`, three made-up boxes). Added a login with three boxes of its own, reopened it to edit; then used Settings > Change master password with the current password as the new one. Real devices weren't tested.
+**What works well:** boxes keep the order they were added in, on the item and in the edit form, and each has its own Copy. No page errors.
+**Findings:**
+1. Minor, not raised: his own boxes can't be reordered. Each box row offers only the kind and "×", so moving one means removing it and typing it again at the bottom (and "×" wipes what's in it without asking, #193). The same row editor is used when making his own item type (from the code, not clicked), where the order carries over to every new item of that type. Small up / down buttons would do (S).
+2. Minor, not raised: typing his current master password as the "new" one is accepted and goes on to the emergency kit as if it had changed. If he was changing it because someone saw it, nothing tells him it's still the same. From the code, not clicked: it also renews the lock, which switches Face ID off. A line such as "That's the password you already have" would do (S).
+**Actions:** none on the app or issues. This log, stacked on PR #215 as a log-only PR.
+**Decisions:** no new issues: both are small and unlikely to hurt, and the open pile is already long. No small-fix PRs: the pile is at its limit (Q2).
+**Proposals:** none new; #1 to #5 still open.
 
 ### 2026-12-26 (run 113)
 **Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1 to Q4) or IMPROVEMENTS (#1 to #5), no activity on any issue since run 112. Short deep pass. Topic: **moving an item down from Important to Everyday** (jobs 5 and 7; whole log searched for "to Everyday": run 11 only checked that notes and documents survive a move, run 31 the two-device clash, #88), plus **website addresses typed in odd ways** (partly walked in run 41, #102).
