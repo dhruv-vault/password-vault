@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 112)
+Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 113)
 Last reviewed branch: claude/project-thread-nrmsqp (PR #151)
 
 ## Signals
@@ -176,6 +176,17 @@ _(none yet)_
 _(none yet)_
 
 ## Runs
+
+### 2026-12-26 (run 113)
+**Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1 to Q4) or IMPROVEMENTS (#1 to #5), no activity on any issue since run 112. Short deep pass. Topic: **moving an item down from Important to Everyday** (jobs 5 and 7; whole log searched for "to Everyday": run 11 only checked that notes and documents survive a move, run 31 the two-device clash, #88), plus **website addresses typed in odd ways** (partly walked in run 41, #102).
+**Tested:** scratch worktree of `origin/main`, `npm ci --ignore-scripts`, `npm test`, `npm run build`, `vite preview`. Headless Chromium as an iPhone 13 and at 1280x800, same results on both, fake data only (`Fake-Master-Pass-2026`; `Demo Bank`, `jane.doe@example.com`, `Fake-Pass-123!`, a made-up PDF). Moved Demo Bank from Important to Everyday, tapped "Lock now", reloaded and unlocked, looked for the item and its document. Eleven website addresses, reading where "Open ↗" would go (the links weren't followed). Real devices weren't tested.
+**What works well:** the move keeps the item and its document, and it is still there after a reload. An address starting with `javascript:` gets no Open link, so nothing can be run from an item. Extra spaces and a missing slash are put right. No page errors.
+**Findings:**
+1. Minor, not raised: moving Demo Bank down to Everyday asks nothing and says nothing. The gold "Important" tag just disappears, and from then on the item stays in the list while Important is locked. He has to pick it from the Level box himself, so a slip is unlikely. A one-line message ("Demo Bank is now Everyday: it no longer needs the extra unlock") would do (S). Belongs with #128, which is about the same Level box.
+2. Minor, adds to #102: an address with a name and a port, such as `demo-nas.local:5000` (a home storage box), gets no "Open ↗" at all, because the app takes the part before the colon for a link type. Typing `http://` in front should avoid it (an `http://` address did get the right link). `http//shop.example.com` (colon missed) gets an Open link that goes nowhere.
+**Actions:** none on the app or issues. This log, stacked on PR #214 as a log-only PR.
+**Decisions:** no new issue: both are small and sit inside open ones, and the open pile is already long.
+**Proposals:** none new; #1 to #5 still open.
 
 ### 2026-12-25 (run 112)
 **Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1 to Q4) or IMPROVEMENTS (#1 to #5), no activity on any issue since run 111. Short deep pass. Topic, never walked (whole log searched for "last changed", "password age", "changed on", "numeric"; #98 read): **"this shop was hacked last month, have I changed that password since?"** (jobs 3 and 5), plus the order of names with numbers in them.
