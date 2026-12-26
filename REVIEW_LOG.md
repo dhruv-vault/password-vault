@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 114)
+Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 115)
 Last reviewed branch: claude/project-thread-nrmsqp (PR #151)
 
 ## Signals
@@ -176,6 +176,17 @@ _(none yet)_
 _(none yet)_
 
 ## Runs
+
+### 2026-12-26 (run 115)
+**Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1 to Q4) or IMPROVEMENTS (#1 to #5), no activity on any issue since run 114. Short deep pass. Topic, never walked as its own subject (whole log searched for "new category": two earlier runs only touch it in passing, one of them for #38): **making a new category right in the middle of adding a login** (job 5), plus his saved login ID pills on the same form.
+**Tested:** scratch worktree of `origin/main`, `npm ci --ignore-scripts`, `npm test` (215/215), `npm run build`, `vite preview`. Headless Chromium as an iPhone 13 and at 1280x800, same results on both, fake data only (`Fake-Master-Pass-2026`; `Demo Marina`, `Demo Harbor Bank`, `boatjane77`, `jane.doe@example.com`, `Fake-Pass-123!`). Left the new category's name empty, changed his mind and picked another, cancelled the form, typed an existing name in odd capitals, saved to Important while it was locked (closed the master password box, then tried again), and double-tapped Save with a new category (20 to 250 ms apart, normal and 6x slowed processor). Real devices weren't tested.
+**What works well:** all of it. An empty name gets a plain message; " hOME " goes into the existing Home; cancelling the form leaves no stray category; closing the master password box keeps everything he typed; a double tap saves one item only. No page errors.
+**Findings:**
+1. Minor, not raised: tapping a saved login ID pill replaces a username he has already typed, with no undo. He can see it happen and type it again (S).
+2. Minor, not raised, from the code, not clicked: with a new category on an Important item, the category is saved before the master password is asked for. If he then gives up on the item, an empty category stays in Settings, where he can remove it.
+**Actions:** none on the app or issues. This log, stacked on PR #216 as a log-only PR.
+**Decisions:** no new issues: both are small and nothing is lost for good.
+**Proposals:** none new; #1 to #5 still open.
 
 ### 2026-12-26 (run 114)
 **Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1 to Q4) or IMPROVEMENTS (#1 to #5), no activity on any issue since run 113. Short deep pass. Two small topics, never walked (whole log searched for "reorder", "rearrang", "the order", "same password"): **putting his own boxes on an item in the order he wants** (job 5) and **"changing" the master password to the one he already has** (job 2).
