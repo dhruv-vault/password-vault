@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 111)
+Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 112)
 Last reviewed branch: claude/project-thread-nrmsqp (PR #151)
 
 ## Signals
@@ -176,6 +176,17 @@ _(none yet)_
 _(none yet)_
 
 ## Runs
+
+### 2026-12-25 (run 112)
+**Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1 to Q4) or IMPROVEMENTS (#1 to #5), no activity on any issue since run 111. Short deep pass. Topic, never walked (whole log searched for "last changed", "password age", "changed on", "numeric"; #98 read): **"this shop was hacked last month, have I changed that password since?"** (jobs 3 and 5), plus the order of names with numbers in them.
+**Tested:** scratch worktree of `origin/main`, `npm ci --ignore-scripts`, `npm test` (215/215), `npm run build`, `vite preview`. Headless Chromium as an iPhone 13 and at 1280x800, same results on both, fake data only (`Fake-Master-Pass-2026`; `Demo Shop` and `Demo Camera 1`, `2`, `10`, `jane.doe@example.com`, `Fake-Pass-123!` then `Fake-Pass-456!`). Added the logins on 1 October (browser clock), moved to 25 December, looked for any date on the item page and the edit form, changed the password, looked again. Real devices and the published site weren't tested (the site can't be reached from here).
+**What works well:** changing the password three months later goes through normally. No page errors.
+**Findings:**
+1. Idea, not raised: nothing on an item says when it was added or when its password last changed, before or after a change, so he can't answer the question above. Notes and documents do show their dates. A quiet "Password changed 25 December 2026" line would do (S/M; it needs its own saved date, because the item's hidden date also moves for notes, documents and archiving). #98's preferred fix (keep previous passwords, dated) would mostly cover it. It should stay a plain fact, not a warning about old passwords: the health check is on his Don't Want list.
+2. Minor, not raised: names with numbers sort letter by letter, so `Demo Camera 10` comes before `Demo Camera 2`. Only matters with ten or more alike (S).
+**Actions:** none on the app or issues. This log, stacked on PR #213 as a log-only PR.
+**Decisions:** no new issue: 1 fits inside #98 and 2 is cosmetic, and the open pile is already long.
+**Proposals:** none new; #1 to #5 still open.
 
 ### 2026-12-25 (run 111)
 **Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1 to Q4) or IMPROVEMENTS (#1 to #5), no activity on any issue since run 110. Short deep pass. Topic, never walked (whole log searched for "camera", "file picker", "choosing a file"; #12, #16, #195 read): **taking a while to pick a document, so the lock closes behind the file window** (jobs 5 and 7).
