@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 117)
+Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 118)
 Last reviewed branch: claude/project-thread-nrmsqp (PR #151)
 
 ## Signals
@@ -174,10 +174,22 @@ _(none yet)_
 
 - 2026-12-27 (run 117): copying something out of a note had no journey (journey 04 covers usernames and passwords only). Walked it for the first time; more for #179. First sighting; fits proposal #2's journey 04 refresh if approved.
 
+- 2026-12-27 (run 118): adding or renaming an item while an old search is still typed had never been walked (runs 6 and 13 saw the same leftover search after Delete and Archive). Found #220. Third sighting of the leftover search; fits proposal #2's journey 03 refresh if approved.
+
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-12-27 (run 118)
+**Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1 to Q4) or IMPROVEMENTS (#1 to #5), no activity on any issue since run 117. Short deep pass. Topic, never walked (whole log searched for "old search", "still filtered", "after saving" with "list"; #41, #114 and #122 read): **adding an item while a search is still typed** (jobs 3 and 5).
+**Tested:** scratch worktree of `origin/main`, `npm ci --ignore-scripts`, `npm test`, `npm run build`, `vite preview`. Headless Chromium as an iPhone 13 and at 1280x800, same results on both, fake data only (`Fake-Master-Pass-2026`; `Streamflix`, `Demo Bank`, `Demo Water`, `Demo Gas`). Added an unrelated item with a search typed; used "+ Add" from a misspelled search and corrected the name; renamed an item found by searching. Real devices weren't tested.
+**What works well:** "+ Add" from a search fills in the name; the item page shows the new item straight after Save; nothing is lost. No page errors.
+**Findings:**
+1. NEW, doubt about saving: the old search stays typed after Save, so the list says "Nothing called “Demo Gass”. + Add “Demo Gass”" right after he saved Demo Gas (on the Mac, beside the saved item). An unrelated search hides the new item too, and so does renaming. Same cause as run 6 (delete, PR #41) and run 13 (archive). -> issue #220 (A: clear the search after saving a new item or a rename that no longer matches, S). Picture: `2026-12-27-saved-item-looks-missing.png` in the project's review folder.
+**Actions:** issue #220. This log, stacked on PR #219 as a log-only PR.
+**Decisions:** an issue, not a small-fix PR: the pile is at its limit (Q2). Kept separate from #122 (typos) because it also happens with no typo.
+**Proposals:** none new; #1 to #5 still open.
 
 ### 2026-12-27 (run 117)
 **Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1 to Q4) or IMPROVEMENTS (#1 to #5), no activity on any issue since run 116. Short deep pass. Two small topics, never walked as their own subject (whole log searched for "long name", "very long", "cut off", "copy" with "note", "tappable"; #102, #179 and #199 read): **long names, emails and web addresses** (job 3) and **getting something back out of a note**, such as a gate code (job 4).
