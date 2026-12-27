@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 118)
+Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 119)
 Last reviewed branch: claude/project-thread-nrmsqp (PR #151)
 
 ## Signals
@@ -180,6 +180,16 @@ _(none yet)_
 _(none yet)_
 
 ## Runs
+
+### 2026-12-27 (run 119)
+**Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1 to Q4) or IMPROVEMENTS (#1 to #5), no activity on any issue since run 118. Short deep pass. First candidate (a login with no password) was already walked (runs 11 and 56, #48), so dropped. Topic, never walked as its own subject (whole log searched for "copy" with "lock", "clipboard"; #80 and #179 read): **copy a password, lock Vault, then paste it** (jobs 4 and 7). Run 27 logged "a lock clears it" as working, which it is, but not what he then sees.
+**Tested:** scratch worktree of `origin/main`, `npm ci --ignore-scripts`, `npm test` (215/215), `vite build`, `vite preview`. Headless Chromium as an iPhone 13 and at 1280x800, same result on both, clipboard read back, fake data only (`Fake-Master-Pass-2026`; `Streamflix` / `jane.doe@example.com` / `Fake-Pass-123!`). Phone size also pasted into a pretend website, with and without locking first. Real devices weren't tested.
+**What works well:** without locking, the paste works; locking really does empty the clipboard. No page errors.
+**Findings:**
+1. NEW, looks broken: Copy says "clears in 30 s", but tapping Lock clears it at once and the lock screen doesn't mention it, so the paste comes up empty. -> issue #222 (A: keep clearing, and say so on the lock screen, S). Picture: `2026-12-27-copy-then-lock-pastes-nothing.png` in the project's review folder.
+**Actions:** issue #222. This log, stacked on PR #221 as a log-only PR.
+**Decisions:** an issue, not a small-fix PR: clipboard behaviour is off-limits to me, and the pile is at its limit (Q2).
+**Proposals:** none new; #1 to #5 still open.
 
 ### 2026-12-27 (run 118)
 **Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1 to Q4) or IMPROVEMENTS (#1 to #5), no activity on any issue since run 117. Short deep pass. Topic, never walked (whole log searched for "old search", "still filtered", "after saving" with "list"; #41, #114 and #122 read): **adding an item while a search is still typed** (jobs 3 and 5).
