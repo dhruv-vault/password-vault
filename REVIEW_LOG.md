@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 115)
+Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 116)
 Last reviewed branch: claude/project-thread-nrmsqp (PR #151)
 
 ## Signals
@@ -176,6 +176,18 @@ _(none yet)_
 _(none yet)_
 
 ## Runs
+
+### 2026-12-26 (run 116)
+**Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1 to Q4) or IMPROVEMENTS (#1 to #5), no activity on any issue since run 115. Short deep pass. Two small topics, never walked (whole log searched for "ending in", "last four", "card number", "same document", "same file"; #153, #195 and #212 read): **"which card ends in 4242?"**, finding an item by the last digits of its number (job 3), and **adding the same document twice, or a big batch of pages at once** (job 5).
+**Tested:** scratch worktree of `origin/main`, `npm ci --ignore-scripts`, `npm test` (215/215), `npm run build`, `vite preview`. Headless Chromium as an iPhone 13 and at 1280x800, same results on both, fake data only (`Fake-Master-Pass-2026`; `Demo Card Blue`, `Demo Card Green`, `Demo Software`, made-up numbers and PDFs). Eight searches; one PDF added twice; then 21 PDFs picked in one go. Real devices weren't tested.
+**What works well:** the last four digits find the right card straight away, with or without "card" in front. No page errors.
+**Findings:**
+1. For whoever builds #153, not a fault today: hidden boxes are searched by their label only (typing the end of a licence key finds nothing). So if the card number becomes hidden, as #153 proposes, finding a card by its last four digits stops working. Keep the last four findable and showing ("•••• 4242"). That does mean showing four digits on purpose.
+2. Known cause (run 18, noted in #195), a second way to hit it: an item holds 20 documents. With two there already, picking 21 more added 18 and dropped the last 3 with no message. The "up to 20 documents" message is written, then wiped by the redraw, like "too big". One fix covers both.
+3. Minor, not raised: the same file can be added twice, giving two identical lines. Nothing is lost, and either can be deleted.
+**Actions:** none on the app or issues. This log, stacked on PR #217 as a log-only PR.
+**Decisions:** no new issues: 1 belongs with #153 and 2 with #195, and the open pile is already long.
+**Proposals:** none new; #1 to #5 still open.
 
 ### 2026-12-26 (run 115)
 **Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1 to Q4) or IMPROVEMENTS (#1 to #5), no activity on any issue since run 114. Short deep pass. Topic, never walked as its own subject (whole log searched for "new category": two earlier runs only touch it in passing, one of them for #38): **making a new category right in the middle of adding a login** (job 5), plus his saved login ID pills on the same form.
