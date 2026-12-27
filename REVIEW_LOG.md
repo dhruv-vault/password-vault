@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 116)
+Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 117)
 Last reviewed branch: claude/project-thread-nrmsqp (PR #151)
 
 ## Signals
@@ -172,10 +172,25 @@ _(none yet)_
 
 - 2026-12-24 (run 108): keeping a website's security questions and backup codes in his own boxes on a login had never been walked (run 101 only removed such boxes). Walked it for the first time; works, one unlikely quiet limit, no issue. First sighting; fits proposal #2's journey 03 refresh if approved.
 
+- 2026-12-27 (run 117): copying something out of a note had no journey (journey 04 covers usernames and passwords only). Walked it for the first time; more for #179. First sighting; fits proposal #2's journey 04 refresh if approved.
+
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-12-27 (run 117)
+**Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1 to Q4) or IMPROVEMENTS (#1 to #5), no activity on any issue since run 116. Short deep pass. Two small topics, never walked as their own subject (whole log searched for "long name", "very long", "cut off", "copy" with "note", "tappable"; #102, #179 and #199 read): **long names, emails and web addresses** (job 3) and **getting something back out of a note**, such as a gate code (job 4).
+**Tested:** scratch worktree of `origin/main`, `npm ci --ignore-scripts`, `npm test`, `npm run build`, `vite preview`. Headless Chromium as an iPhone 13 and at 1280x800, same results on both, fake data only (`Fake-Master-Pass-2026`; two logins called `Demo Prairie Valley Rural Electric Cooperative Association - House` and `- Shop`; a Secure note `Demo Gate` with a made-up code). Selected the note's text, copied it with the browser's own Copy, read the clipboard at once, after 34 seconds and after Lock. Real devices weren't tested.
+**What works well:** nothing overflows or pushes a button off the screen. The item page and the "Are you sure?" box show the long name in full, and the username wraps in full. No page errors.
+**Findings:**
+1. More for #179 (a copy made with the device's own Copy is never wiped): a note has no Copy button on its item page, so for a code kept in a note the un-wiped way is the only way. The copied code was still on the clipboard after 34 seconds and after Lock. #179's option A should cover note text too, or each note could get its own Copy button that wipes like the others (S).
+2. Minor, not raised: in the list, two long names that differ only at the end look the same ("Demo Prairie Valley R…" twice on the phone), and so does the start of a long email if it's shared. Putting the different word first ("House - Prairie Valley…") avoids it. Letting the name take two lines would fix it (S).
+3. Minor, not raised: a long web address is cut with "…" on the item page, with no way to see the rest except Edit. "Open ↗" isn't affected.
+4. Minor, not raised: a web address inside a note is plain text, so it can't be tapped.
+**Actions:** none on the app or issues. This log, stacked on PR #218 as a log-only PR.
+**Decisions:** no new issues: 1 belongs with #179, the rest are small, and the open pile is already long.
+**Proposals:** none new; #1 to #5 still open.
 
 ### 2026-12-26 (run 116)
 **Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1 to Q4) or IMPROVEMENTS (#1 to #5), no activity on any issue since run 115. Short deep pass. Two small topics, never walked (whole log searched for "ending in", "last four", "card number", "same document", "same file"; #153, #195 and #212 read): **"which card ends in 4242?"**, finding an item by the last digits of its number (job 3), and **adding the same document twice, or a big batch of pages at once** (job 5).
