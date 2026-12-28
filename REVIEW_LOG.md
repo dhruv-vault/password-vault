@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 121)
+Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 122)
 Last reviewed branch: claude/project-thread-nrmsqp (PR #151)
 
 ## Signals
@@ -180,10 +180,22 @@ _(none yet)_
 
 - 2026-12-28 (run 121): getting back in with the kit after the phone is lost, when Google wants a second proof, had never been walked (runs 25 and 42 used a pretend Google that always says yes). Read the kit for it; found #226. Fits proposal #1's recovery journey if approved.
 
+- 2026-12-28 (run 122): locking straight after a save, with Google Drive connected, had never been walked (run 79 closed a private window in the same gap; run 28 called the gap harmless, which is only true if he doesn't lock). Found #228. Second real gap in two-device sync with no journey to catch it since run 14; a sync journey is worth proposing once the open proposals are answered (5 open, the limit).
+
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-12-28 (run 122)
+**Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 unchanged since run 72, no answers in NEEDS_DHRUV (Q1 to Q4) or IMPROVEMENTS (#1 to #5), no activity on any issue since run 121. Short deep pass. Topic, never walked (whole log searched for "unsent", "1.5 s", "then lock", "still syncing"; #82, #116 and #124 are the neighbours): **save a change on the Mac, lock straight away, pick up the phone** (jobs 5, 7 and 8).
+**Tested:** scratch worktree of `origin/main`, `npm ci --ignore-scripts`, `npm test`, fake-Google build, the builder's fake Google Drive. Headless Chrome, Mac at 1280x800 and phone at 390x844, fake data only (`Tractor-Lantern-Orchard-Gravel-19`; `Streamflix`, `Demo Garage`, `Fake-...` passwords). Lock 0.6 s after Save; lock after 3 s; then with Drive slowed to 0.7 s a request, lock 2, 2.6, 3.3 and 5 s after Save. Not tested: real Google, real devices.
+**What works well:** the change is safe on the Mac and reaches Drive and the phone after the next Mac unlock. No page errors.
+**Findings:**
+1. NEW, doubt about saving: locking soon after Save leaves the change on that device only. The Mac said "Synced" when he locked, the lock screen says nothing, and the phone shows the old password, also as "Synced". On the slowed Drive the gap lasted more than 3 s. -> issue #228 (A: finish sending the locked box after locking, M; B: honest status line and lock screen note, S). Picture: `2026-12-28-save-then-lock-not-in-drive.png` in the project's review folder.
+**Actions:** issue #228. This log, stacked on PR #227 as a log-only PR.
+**Decisions:** a new issue, not a comment on #82: that one needs him to be offline and then tap Replace; this happens online with everyday taps. No PR: sync and locking are off-limits.
+**Proposals:** none new; #1 to #5 still open.
 
 ### 2026-12-28 (run 121)
 **Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1 to Q4) or IMPROVEMENTS (#1 to #5), no activity on any issue since run 120. Short deep pass. First candidate (editing a dated note) was already walked (runs 16 and 107), so dropped. Topic, never walked (whole log searched for "2-step", "verification", "google password", "family"; #13, #112 and #189 read): **the phone is lost and Google asks for a code** (persona 3).
