@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 120)
+Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 121)
 Last reviewed branch: claude/project-thread-nrmsqp (PR #151)
 
 ## Signals
@@ -178,10 +178,23 @@ _(none yet)_
 
 - 2026-12-27 (run 120): the side-by-side layout (list next to an open form on the Mac or a tablet) has no journey; journeys walk one screen at a time. Real gap found there (#224). First sighting; fits proposal #2's journey 03 refresh if approved.
 
+- 2026-12-28 (run 121): getting back in with the kit after the phone is lost, when Google wants a second proof, had never been walked (runs 25 and 42 used a pretend Google that always says yes). Read the kit for it; found #226. Fits proposal #1's recovery journey if approved.
+
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-12-28 (run 121)
+**Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1 to Q4) or IMPROVEMENTS (#1 to #5), no activity on any issue since run 120. Short deep pass. First candidate (editing a dated note) was already walked (runs 16 and 107), so dropped. Topic, never walked (whole log searched for "2-step", "verification", "google password", "family"; #13, #112 and #189 read): **the phone is lost and Google asks for a code** (persona 3).
+**Tested:** scratch worktree of `origin/main`, `npm ci --ignore-scripts`, `npm test` (215/215), `vite build`, `vite preview`. Headless Chromium as an iPhone 13 and at 1280x800, fake data only (`Fake-Master-Pass-2026`): set up a vault, skipped the questions, read the kit. Read Google's help page on backup codes. No real Google sign-in and no real devices were tested.
+**What works well:** the kit's steps are short and in order. No page errors.
+**Findings:**
+1. NEW, being stuck: the kit has lines for the Google email and password only, and never says Google may ask for a second proof, often on the lost phone. Whether 2-Step Verification is on for his account isn't known. -> issue #226 (A: a line in the steps and blank lines for Google backup codes, S). Picture: `2026-12-28-kit-no-google-sign-in-code.png` in the project's review folder.
+2. Not confirmed, noted in #226: Google may show a "hasn't verified this app" notice, which the kit doesn't mention either.
+**Actions:** issue #226. This log, stacked on PR #225 as a log-only PR.
+**Decisions:** an issue, not a small-fix PR: the pile is at its limit (Q2). Separate from #13 and #189, which are about other lines on the kit.
+**Proposals:** none new; #1 to #5 still open.
 
 ### 2026-12-27 (run 120)
 **Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1 to Q4) or IMPROVEMENTS (#1 to #5), no activity on any issue since run 119. Short deep pass. First candidate (the iPhone keyboard changing quotes and dashes in passwords) was already looked at when setup passwords were walked, so dropped. Topic, never walked (whole log searched for "pill" and "form"; #12, #16, #60 and #206 read): **using the list on the left while a form is half filled in on the right** (Mac / tablet, job 5).
