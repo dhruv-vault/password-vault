@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 119)
+Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 120)
 Last reviewed branch: claude/project-thread-nrmsqp (PR #151)
 
 ## Signals
@@ -176,10 +176,22 @@ _(none yet)_
 
 - 2026-12-27 (run 118): adding or renaming an item while an old search is still typed had never been walked (runs 6 and 13 saw the same leftover search after Delete and Archive). Found #220. Third sighting of the leftover search; fits proposal #2's journey 03 refresh if approved.
 
+- 2026-12-27 (run 120): the side-by-side layout (list next to an open form on the Mac or a tablet) has no journey; journeys walk one screen at a time. Real gap found there (#224). First sighting; fits proposal #2's journey 03 refresh if approved.
+
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-12-27 (run 120)
+**Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1 to Q4) or IMPROVEMENTS (#1 to #5), no activity on any issue since run 119. Short deep pass. First candidate (the iPhone keyboard changing quotes and dashes in passwords) was already looked at when setup passwords were walked, so dropped. Topic, never walked (whole log searched for "pill" and "form"; #12, #16, #60 and #206 read): **using the list on the left while a form is half filled in on the right** (Mac / tablet, job 5).
+**Tested:** scratch worktree of `origin/main`, `npm ci --ignore-scripts`, `npm test` (passed), `vite build`, `vite preview`. Headless Chromium, fake data only (`Fake-Master-Pass-2026`; `Streamflix`, `Demo Water`, `Demo Gas`, `Fake-Pass-123!`). At 1280x800 and 820x1180: order pills with a new item, an edit and a note half typed; "Lock now"; typing in search. At 1100x720 only: Save after the wipe, unlocking Important from the bar, clicking the pill already on. iPhone 13 size: confirmed the form has no list beside it. Real devices weren't tested.
+**What works well:** typing in the search box and "Lock now" (Everyday item) leave the form alone. No page errors.
+**Findings:**
+1. NEW, losing a password: clicking A–Z / By type / By category, or unlocking Important from the bar, empties the half-filled form with no message. On an edit, the password box quietly goes back to the old one and Save keeps the old one. A half-typed note goes too (pills). -> issue #224 (A: redraw only the list, S). Picture: `2026-12-27-list-order-click-wipes-form.png` in the project's review folder.
+**Actions:** issue #224. This log, stacked on PR #223 as a log-only PR.
+**Decisions:** a separate issue from #12 (he hasn't left the form) and from #60 / #206 (notes, other triggers), though carrying typed text across a redraw would fix all three. An issue, not a small-fix PR: it changes how a flow works, and the pile is at its limit (Q2).
+**Proposals:** none new; #1 to #5 still open.
 
 ### 2026-12-27 (run 119)
 **Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1 to Q4) or IMPROVEMENTS (#1 to #5), no activity on any issue since run 118. Short deep pass. First candidate (a login with no password) was already walked (runs 11 and 56, #48), so dropped. Topic, never walked as its own subject (whole log searched for "copy" with "lock", "clipboard"; #80 and #179 read): **copy a password, lock Vault, then paste it** (jobs 4 and 7). Run 27 logged "a lock clears it" as working, which it is, but not what he then sees.
