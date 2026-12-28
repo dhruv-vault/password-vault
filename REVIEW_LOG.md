@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 122)
+Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 123)
 Last reviewed branch: claude/project-thread-nrmsqp (PR #151)
 
 ## Signals
@@ -186,6 +186,16 @@ _(none yet)_
 _(none yet)_
 
 ## Runs
+
+### 2026-12-28 (run 123)
+**Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1 to Q4) or IMPROVEMENTS (#1 to #5), no activity on any issue since run 122. Short deep pass. First candidate (deleting an item doesn't mention its documents) was already noted in #40, so dropped. Topic, never walked (whole log searched for "append", "select all", "joined", "end of the old"; #98 and #201 read; run 39 typed a new password but didn't check how it goes in): **pasting a new password over the saved one** (job 5).
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `npm test` (215/215), `npm run build`, `vite preview`. Headless Chromium as an iPhone 13 and at 1280x800, clipboard read back, fake data only (`Fake-Master-Pass-2026`; `Streamflix` / `jane.doe@example.com` / `Fake-Old-Pass-111!` -> `Fake-New-Pass-222!`). Went into the box five ways: one tap or click, double, triple, Tab key, Show then one tap. Real devices and Hidden boxes weren't tested.
+**What works well:** double or triple click and the Tab key select the old password, so the new one replaces it. No page errors.
+**Findings:**
+1. NEW, a wrong password saved: one tap (or click) then paste puts the new password inside or after the old one, behind dots. Save looks normal and Copy password gives the mixture. -> issue #230 (A: select the old password when he goes into the hidden box, S; B: a "Replace" button, S). Picture: `2026-12-28-new-password-mixed-with-old.png` in the project's review folder.
+**Actions:** issue #230. This log, stacked on PR #229 as a log-only PR.
+**Decisions:** an issue, not a small-fix PR: the pile is at its limit (Q2), and it needs a check on a real iPhone. Separate from #98 (keeping the old password) and #201 (stray spaces).
+**Proposals:** none new; #1 to #5 still open.
 
 ### 2026-12-28 (run 122)
 **Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 unchanged since run 72, no answers in NEEDS_DHRUV (Q1 to Q4) or IMPROVEMENTS (#1 to #5), no activity on any issue since run 121. Short deep pass. Topic, never walked (whole log searched for "unsent", "1.5 s", "then lock", "still syncing"; #82, #116 and #124 are the neighbours): **save a change on the Mac, lock straight away, pick up the phone** (jobs 5, 7 and 8).
