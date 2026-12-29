@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 124)
+Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 125)
 Last reviewed branch: claude/project-thread-nrmsqp (PR #151)
 
 ## Signals
@@ -16,6 +16,8 @@ _(none yet)_
 - 2026-12-19 (run 84): searching without accents (`cafe` for `Café`, `muller` for `Müller`) finds nothing, issue #166. Run 43 walked this and logged it as working; that was wrong, most likely because its test items matched on their website, not their name. Lesson: when checking search, use items whose only text that could match is the name. Not a regression (search code unchanged since 1 Dec). Would go into journey 04 if proposal #2 is approved.
 
 - 2026-12-24 (run 106): run 52 logged that `coop` finds `Prairie Co-op`. The name alone can't match that way (searching `wifi` for a name-only `Home Wi-Fi` finds nothing), so the test item most likely matched on its website: the same mistake as run 43. Second sighting of that test mistake. Search code unchanged, not a regression. Issue #203.
+
+- 2026-12-29 (run 125): run 92 passed copying a shown password by hand ("it pastes right"), but its test password had no spaces and the text was selected by script. With spaces the copy is wrong, and a normal drag doesn't select it at all in Chromium. Not a regression. Lesson: use the real gesture, and a password with a space. Corrected on #179.
 
 ### Overruled
 _(none yet)_
@@ -187,6 +189,18 @@ _(none yet)_
 _(none yet)_
 
 ## Runs
+
+### 2026-12-29 (run 125)
+**Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1 to Q4) or IMPROVEMENTS (#1 to #5), no activity from Dhruv on any issue since run 124. Short deep pass. Topic, never walked as such (whole log searched for "␣" and "space"; #120, #179 and #201 read): **showing a password that has spaces in it, to type or copy by hand** (job 4).
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `npm test`, `npm run build`, `vite preview`. Headless Chromium as an iPhone 13 and at 1280x800, clipboard read back, fake data only (`Fake-Master-Pass-2026`; `fake barn pickup maple 42`; a Hidden box `fake guest code 7`). Copy button, then the shown text selected and copied; on the Mac size also drag, double and triple click, drag from beside it, Select All. Press-and-hold couldn't be tested (it selected nothing on ordinary text either). Real devices and Safari weren't tested.
+**What works well:** the Copy password button always gives the real password, spaces included; so does copying from the edit screen after Show. No page errors.
+**Findings:**
+1. More for #120: a space is drawn as an orange `␣`, which looks like an underscore, and nothing explains it. Typing it into a TV that way would fail. Picture: `2026-12-29-space-mark-looks-like-underscore.png` in the project's review folder.
+2. More for #179: selecting the shown password and copying it puts `␣` on the clipboard instead of spaces, so the paste is wrong. Uncommon, because of finding 3.
+3. Correction to run 92 / #179: in Chromium the shown password can't be selected by dragging across it or double-clicking; only from beside it or with Select All. Run 92's "it pastes right" holds only for passwords without spaces.
+**Actions:** comments on #120 and #179. This log, stacked on PR #232 as a log-only PR.
+**Decisions:** comments, not new issues: both fit fixes already proposed there. No PR: the pile is at its limit (Q2).
+**Proposals:** none new; #1 to #5 still open.
 
 ### 2026-12-28 (run 124)
 **Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1 to Q4) or IMPROVEMENTS (#1 to #5), no activity from Dhruv on any issue since run 123. Short deep pass. Topic, never walked (whole log searched for "answers" with "lock", "half" and "look up"; #12, #44, #133 and #204 read): **stepping away partway through the ten recovery questions** (persona 2, job 1).
