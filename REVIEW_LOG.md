@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 125)
+Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 126)
 Last reviewed branch: claude/project-thread-nrmsqp (PR #151)
 
 ## Signals
@@ -189,6 +189,16 @@ _(none yet)_
 _(none yet)_
 
 ## Runs
+
+### 2026-12-29 (run 126)
+**Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1 to Q4) or IMPROVEMENTS (#1 to #5), no activity from Dhruv on any issue since run 125. Short deep pass. Topic, never walked (whole log searched for "phone number", "tel:", "format-detection"): **numbers that look like a phone number, on the iPhone** (jobs 3 and 4).
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `npm test`, `npm run build`, `vite preview`. Headless Chromium as an iPhone 13 and at 1280x800, clipboard read back, fake data only (`Demo Rewards` with number `555 010 0123`; `Demo Wireless` with username `5550100123`). Chromium doesn't do Safari's number detection, so the effect itself was not seen. Apple's documentation read for that part. Real devices weren't tested.
+**What works well:** the number shows plainly and its Copy button gives exactly what was typed. No page errors.
+**Findings:**
+1. NEW, likely iPhone-only, unconfirmed: Safari turns phone-shaped numbers into "call" links by default and the app doesn't switch that off, so a rewards or account number could offer to dial when touched. -> issue #234 (A: one line in `index.html`, S; B: A plus a "Phone" box with a Call button, S to M). Picture of the screen where it would show (not of the link itself): `2026-12-29-number-that-looks-like-a-phone-number.png` in the project's review folder.
+**Actions:** issue #234. This log, stacked on PR #233 as a log-only PR.
+**Decisions:** raised as an issue marked "check on your iPhone" rather than only a log note, after the run 71 miss. No PR: the pile is at its limit (Q2) and it needs his iPhone first.
+**Proposals:** none new; #1 to #5 still open.
 
 ### 2026-12-29 (run 125)
 **Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1 to Q4) or IMPROVEMENTS (#1 to #5), no activity from Dhruv on any issue since run 124. Short deep pass. Topic, never walked as such (whole log searched for "␣" and "space"; #120, #179 and #201 read): **showing a password that has spaces in it, to type or copy by hand** (job 4).
