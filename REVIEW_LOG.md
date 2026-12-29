@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 123)
+Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 124)
 Last reviewed branch: claude/project-thread-nrmsqp (PR #151)
 
 ## Signals
@@ -181,11 +181,22 @@ _(none yet)_
 - 2026-12-28 (run 121): getting back in with the kit after the phone is lost, when Google wants a second proof, had never been walked (runs 25 and 42 used a pretend Google that always says yes). Read the kit for it; found #226. Fits proposal #1's recovery journey if approved.
 
 - 2026-12-28 (run 122): locking straight after a save, with Google Drive connected, had never been walked (run 79 closed a private window in the same gap; run 28 called the gap harmless, which is only true if he doesn't lock). Found #228. Second real gap in two-device sync with no journey to catch it since run 14; a sync journey is worth proposing once the open proposals are answered (5 open, the limit).
+- 2026-12-28 (run 124): stepping away partway through the ten recovery questions had never been walked (only closing the app, run 106, and the wait after Save, run 36). More for #204. Fits proposal #1's recovery journey if approved.
 
 ### Told directly
 _(none yet)_
 
 ## Runs
+
+### 2026-12-28 (run 124)
+**Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1 to Q4) or IMPROVEMENTS (#1 to #5), no activity from Dhruv on any issue since run 123. Short deep pass. Topic, never walked (whole log searched for "answers" with "lock", "half" and "look up"; #12, #44, #133 and #204 read): **stepping away partway through the ten recovery questions** (persona 2, job 1).
+**Tested:** scratch worktree of `origin/main`, `npm ci --ignore-scripts`, `npm test`, `npm run build`, `vite preview`. Headless Chromium as an iPhone 13 and at 1280x800, browser clock moved forward, fake data only (`Fake-Master-Pass-2026`, `fake answer 0` to `7`). One question reworded and 8 answers typed, then away 3 and 6 minutes. Only the setup path was walked; changing the questions later from Settings wasn't. Real devices weren't tested.
+**What works well:** away 3 minutes, everything typed is still there. No page errors.
+**Findings:**
+1. More for #204 (same ending, likelier cause): away 6 minutes, the app locks, all 8 answers and the reworded question are gone, nothing says so, and after unlocking he lands on the empty list with setup over: no questions, no emergency kit. Picture: `2026-12-28-recovery-answers-lost-stepping-away.png` in the project's review folder.
+**Actions:** comment on #204. This log, stacked on PR #231 as a log-only PR.
+**Decisions:** a comment, not a new issue: #204's fix (carry on where he left off) covers most of it, and there are plenty of open issues already. Auto-lock timing itself is off-limits and is doing its job.
+**Proposals:** none new; #1 to #5 still open.
 
 ### 2026-12-28 (run 123)
 **Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1 to Q4) or IMPROVEMENTS (#1 to #5), no activity on any issue since run 122. Short deep pass. First candidate (deleting an item doesn't mention its documents) was already noted in #40, so dropped. Topic, never walked (whole log searched for "append", "select all", "joined", "end of the old"; #98 and #201 read; run 39 typed a new password but didn't check how it goes in): **pasting a new password over the saved one** (job 5).
