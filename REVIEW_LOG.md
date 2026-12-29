@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 126)
+Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 127)
 Last reviewed branch: claude/project-thread-nrmsqp (PR #151)
 
 ## Signals
@@ -189,6 +189,16 @@ _(none yet)_
 _(none yet)_
 
 ## Runs
+
+### 2026-12-29 (run 127)
+**Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 unchanged since run 72, no answers in NEEDS_DHRUV (Q1 to Q4) or IMPROVEMENTS (#1 to #5), no activity from Dhruv on any issue since run 126. Short deep pass. Topic, never walked as such (whole log searched for "first copyable", "mainSecret", "list's Copy", "PIN", "own item type"; bodies of #32, #46, #84, #153 read): **what quick Copy grabs on items that aren't logins** (job 4).
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `npm test` (215/215), `npm run build`, `vite preview`. Headless Chromium as an iPhone 13 and at 1280x800, clipboard read back, fake data only (`Fake-Master-Pass-2026`; own item type "Alarm panel" with `Workshop alarm`; `Demo Draw`; `Demo Voicemail`). Real devices weren't tested.
+**What works well:** making an item type and adding an item with it is quick; each box's own Copy sits on its row; the message names the box that was copied. No page errors.
+**Findings:**
+1. NEW, wrong thing copied: list Copy, Return in search and the big button take the first filled Text or Hidden box, so `Workshop alarm` copies its Company, not the hidden Alarm code; a licence without its key copies the Registered email; a login with only a Hidden PIN has quick copy greyed out. Same on both sizes. -> issue #236 (A: prefer the hidden box, with exceptions for cards and IDs, S; B: let him mark the box, S to M). Picture: `2026-12-29-quick-copy-grabs-wrong-box.png` in the project's review folder. Worse because boxes can't be reordered (run 114).
+**Actions:** issue #236. This log, stacked on PR #235 as a log-only PR.
+**Decisions:** separate from #84 (that one is about editing a type afterwards). No PR: the pile is at its limit (Q2), and it changes behaviour.
+**Proposals:** none new; #1 to #5 still open.
 
 ### 2026-12-29 (run 126)
 **Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1 to Q4) or IMPROVEMENTS (#1 to #5), no activity from Dhruv on any issue since run 125. Short deep pass. Topic, never walked (whole log searched for "phone number", "tel:", "format-detection"): **numbers that look like a phone number, on the iPhone** (jobs 3 and 4).
