@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 129)
+Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 130)
 Last reviewed branch: claude/project-thread-nrmsqp (PR #151)
 
 ## Signals
@@ -191,6 +191,16 @@ _(none yet)_
 _(none yet)_
 
 ## Runs
+
+### 2026-12-30 (run 130)
+**Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1 to Q4) or IMPROVEMENTS (#1 to #5), no activity from Dhruv on any issue since run 129. Short deep pass. First candidate (searching with two words) dropped: #199 already shows it works. Topic, never walked as such (whole log and issues searched for "archived" with "settings", "all items", "returns"; runs 13 and 15 walked archiving itself): **finding the way back from the Archived page** (job 3).
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `npm test` (215/215), `npm run build`, `vite preview`. Headless Chromium as an iPhone 13 and at 1280x800, fake data only (`Fake-Master-Pass-2026`; `Streamflix`, `Demo Shop`, `Demo Forum`, `Old Gym`). Real devices weren't tested.
+**What works well:** archiving, the Archived count and "Look in Archived (1)" all behave; nothing is lost. No page errors.
+**Findings:**
+1. NEW, small, moment of doubt: from Archived, Settings then "‹ All items" lands back in Archived; a search typed in Archived follows him to the main list, which then says "Nothing called…"; after Unarchive of the last one he is left on an empty Archived page. Same on both sizes. -> issue #242 (S). Picture: `2026-12-30-archived-all-items-button.png` in the project's review folder. Same family as #220.
+**Actions:** issue #242. This log, stacked on PR #241 as a log-only PR.
+**Decisions:** no small-fix PR: the pile is at its limit (Q2).
+**Proposals:** none new (five open, the limit).
 
 ### 2026-12-30 (run 129)
 **Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 unchanged since run 72, no answers in NEEDS_DHRUV (Q1 to Q4) or IMPROVEMENTS (#1 to #5), no new comments from Dhruv. Short deep pass. Topic, never walked (whole log and issues searched for "clipboard history", "clipboard manager", "Spotlight"; #80, #179 and #222 read): **does a copied password stay in the Mac's own clipboard history after the wipe** (job 4).
