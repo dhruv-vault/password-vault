@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 127)
+Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 128)
 Last reviewed branch: claude/project-thread-nrmsqp (PR #151)
 
 ## Signals
@@ -18,6 +18,8 @@ _(none yet)_
 - 2026-12-24 (run 106): run 52 logged that `coop` finds `Prairie Co-op`. The name alone can't match that way (searching `wifi` for a name-only `Home Wi-Fi` finds nothing), so the test item most likely matched on its website: the same mistake as run 43. Second sighting of that test mistake. Search code unchanged, not a regression. Issue #203.
 
 - 2026-12-29 (run 125): run 92 passed copying a shown password by hand ("it pastes right"), but its test password had no spaces and the text was selected by script. With spaces the copy is wrong, and a normal drag doesn't select it at all in Chromium. Not a regression. Lesson: use the real gesture, and a password with a space. Corrected on #179.
+
+- 2026-12-29 (run 128): serious, a top job (job 7) I had passed. "Lock now" and Important's own lock leave the Important items on screen on the Mac when an Everyday item is open (#238). Run 120 tapped "Lock now" with a form open and passed it because the form survived; I never looked at the list beside it. Earlier lock checks (runs 5, 8, 113) didn't catch it either. Not a regression: the side-by-side layout has been like this since 28 Nov. Lesson: after any lock, check every part of the screen at Mac size, and try Copy. Enough for a proposal, but five are already open (the limit), so it waits; the check belongs in proposal #1's Important journey.
 
 ### Overruled
 _(none yet)_
@@ -189,6 +191,16 @@ _(none yet)_
 _(none yet)_
 
 ## Runs
+
+### 2026-12-29 (run 128)
+**Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1 to Q4) or IMPROVEMENTS (#1 to #5), no activity from Dhruv on any issue since run 127. Short deep pass. Topic: **what's left on screen when Important locks while an Everyday item is open** (job 7). Log and open issues searched for "Lock now", "side by side" and "still shows": run 120 came close but only watched the form.
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `npm test` (passed), `npm run build`, `vite preview`. Headless Chromium, each case in its own browser, clipboard read back, clock moved forward, fake data only (`Fake-Master-Pass-2026`; `Streamflix`; `Demo Bank` and `Demo Email`, both Important). At 1280x800: "Lock now", 70 s idle, 90 s away, and the hard limit while editing an Everyday item. At 820x1180: "Lock now". Controls with no item open: 1280x800 and 390x844. A real Mac or tablet, Safari and Drive sync weren't tested.
+**What works well:** with only the list showing, Mac and phone both hide Important items at once and say "Important entries are locked." Opening another item puts a stale list right. No page errors.
+**Findings:**
+1. NEW, trust, serious: in all five side-by-side cases the Important items stay in the list and the bar still says "Important is open". Still so two more minutes later in the idle case. -> issue #238 (A: refresh the list whenever Important locks, leave the right side alone, S). Details in NEEDS_DHRUV, Security notes. Picture: `2026-12-29-lock-now-leaves-important-on-screen.png` in the project's review folder.
+**Actions:** issue #238; security note in NEEDS_DHRUV. This log, stacked on PR #237 as a log-only PR.
+**Decisions:** an issue, not a small-fix PR: locking is off-limits to me. No question for Dhruv, since the fix has no real choice in it. My first try ran several windows in one browser, which share a clipboard, so I reran each case separately before trusting it.
+**Proposals:** none new (five open, the limit).
 
 ### 2026-12-29 (run 127)
 **Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 unchanged since run 72, no answers in NEEDS_DHRUV (Q1 to Q4) or IMPROVEMENTS (#1 to #5), no activity from Dhruv on any issue since run 126. Short deep pass. Topic, never walked as such (whole log searched for "first copyable", "mainSecret", "list's Copy", "PIN", "own item type"; bodies of #32, #46, #84, #153 read): **what quick Copy grabs on items that aren't logins** (job 4).
