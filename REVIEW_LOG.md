@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 128)
+Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 129)
 Last reviewed branch: claude/project-thread-nrmsqp (PR #151)
 
 ## Signals
@@ -191,6 +191,16 @@ _(none yet)_
 _(none yet)_
 
 ## Runs
+
+### 2026-12-30 (run 129)
+**Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 unchanged since run 72, no answers in NEEDS_DHRUV (Q1 to Q4) or IMPROVEMENTS (#1 to #5), no new comments from Dhruv. Short deep pass. Topic, never walked (whole log and issues searched for "clipboard history", "clipboard manager", "Spotlight"; #80, #179 and #222 read): **does a copied password stay in the Mac's own clipboard history after the wipe** (job 4).
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `npm test`, `npm run build`, `vite preview`. Headless Chromium as an iPhone 13 and at 1280x800, clipboard read back, fake data only (`Streamflix`, `Demo Shop`). Copied two passwords in a row, waited 31 s. macOS and its history list can't be run here; that part comes from Apple's guide, MacRumors and a developer's forum test.
+**What works well:** the clipboard is empty after 31 s on both sizes, also after two copies in a row. No page errors.
+**Findings:**
+1. NEW, trust, likely but unconfirmed: the copy is ordinary text with no password mark, so a Mac with clipboard history switched on may keep it for up to 7 days, and Settings never mentions it. A script standing in for a history list kept both passwords; that is not a test of macOS. -> issue #240 (A: one plain line in Settings and help, S; B: auto-fill later, L). Picture (the message only): `2026-12-30-clipboard-history-keeps-password.png` in the project's review folder.
+**Actions:** issue #240, marked "Check on your Mac"; security note in NEEDS_DHRUV. This log, stacked on PR #239 as a log-only PR.
+**Decisions:** an issue rather than a log note, after the run 71 miss. No PR: clipboard behaviour is off-limits and the pile is at its limit (Q2).
+**Proposals:** none new (five open, the limit).
 
 ### 2026-12-29 (run 128)
 **Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1 to Q4) or IMPROVEMENTS (#1 to #5), no activity from Dhruv on any issue since run 127. Short deep pass. Topic: **what's left on screen when Important locks while an Everyday item is open** (job 7). Log and open issues searched for "Lock now", "side by side" and "still shows": run 120 came close but only watched the form.

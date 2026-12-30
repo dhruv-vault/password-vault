@@ -52,5 +52,8 @@ No answer needed; this is just the "why". The questions can be read by anyone wh
 ### For issue #238 ("Lock now" on the Mac)   (2026-12-29)
 No answer needed; this is just the "why". When Important locks while another item is open beside the list, the Important rows stay on screen and their Copy buttons still copy the password, without asking for the master password. It needs someone at your unlocked Mac or tablet; nothing leaves the device. Until it's fixed, use the main **Lock** button at the top when you step away from the Mac: that one clears everything.
 
+### For issue #240 (the Mac's clipboard history)   (2026-12-30)
+No answer needed; this is just the "why". If your Mac keeps a clipboard history, anyone at your unlocked Mac could open that list and may see passwords you copied earlier, even with Vault locked. I couldn't confirm it without a Mac. To be safe now, clear the list and switch it off under System Settings, Spotlight, "Results from Clipboard".
+
 ## Feedback on the reviewer
 _(write anything here, e.g. "too picky about wording", "look harder at the phone")_
