@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 130)
+Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 131)
 Last reviewed branch: claude/project-thread-nrmsqp (PR #151)
 
 ## Signals
@@ -191,6 +191,16 @@ _(none yet)_
 _(none yet)_
 
 ## Runs
+
+### 2026-12-30 (run 131)
+**Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1 to Q4) or IMPROVEMENTS (#1 to #5), no activity from Dhruv on any issue since run 130. Short deep pass. Topic, never walked (whole log and all issue texts searched for "unlock screen", "walks away", "stays in the box", "never clears"; #204 is about setting the questions up, not answering them): **called away after typing the master password, before tapping Unlock** (jobs 2 and 7).
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `npm test` (215/215), `npm run build`, `vite preview`. Headless Chromium as an iPhone 13 and at 1280x800, clock moved forward, leaving and returning to the app simulated, clipboard read back, fake data only (`Fake-Master-Pass-2026`; `Demo Bank`; ten "Fake answer" recovery answers). Real devices weren't tested; a phone may close a paused app by itself, which clears the box.
+**What works well:** copying from the dotted box gives only dots; the box is empty after a normal unlock and lock; the same password typed inside Settings is cleared by the auto-lock after 5 minutes. No page errors.
+**Findings:**
+1. NEW, trust: the auto-lock only runs while the vault is open, so a typed master password was still in the unlock box after 9 hours, a mistyped one after an hour, and 8 recovery answers after 9 hours. One tap then opens the vault, Important included. Same on both sizes. -> issue #244 (A: clear after a minute or two of no use, S; B: clear on coming back to the app, S). Details in NEEDS_DHRUV, Security notes. Picture: `2026-12-30-typed-password-left-on-unlock-screen.png` in the project's review folder.
+**Actions:** issue #244; security note in NEEDS_DHRUV. This log, stacked on PR #243 as a log-only PR.
+**Decisions:** an issue, not a small-fix PR: locking is off-limits to me and the pile is at its limit (Q2). No question for Dhruv: the fix has an obvious default.
+**Proposals:** none new (five open, the limit).
 
 ### 2026-12-30 (run 130)
 **Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1 to Q4) or IMPROVEMENTS (#1 to #5), no activity from Dhruv on any issue since run 129. Short deep pass. First candidate (searching with two words) dropped: #199 already shows it works. Topic, never walked as such (whole log and issues searched for "archived" with "settings", "all items", "returns"; runs 13 and 15 walked archiving itself): **finding the way back from the Archived page** (job 3).

@@ -55,5 +55,8 @@ No answer needed; this is just the "why". When Important locks while another ite
 ### For issue #240 (the Mac's clipboard history)   (2026-12-30)
 No answer needed; this is just the "why". If your Mac keeps a clipboard history, anyone at your unlocked Mac could open that list and may see passwords you copied earlier, even with Vault locked. I couldn't confirm it without a Mac. To be safe now, clear the list and switch it off under System Settings, Spotlight, "Results from Clipboard".
 
+### For issue #244 (master password left typed on the unlock screen)   (2026-12-30)
+No answer needed; this is just the "why". If you type your master password and get called away before tapping Unlock, anyone who picks up that unlocked phone or Mac can tap the button and be in, Important items included. With recovery answers left typed it's worse, because the next screen lets them choose a new master password. It needs someone at your device; nothing leaves it. Until it's fixed, finish unlocking or close the app before you walk off.
+
 ## Feedback on the reviewer
 _(write anything here, e.g. "too picky about wording", "look harder at the phone")_
