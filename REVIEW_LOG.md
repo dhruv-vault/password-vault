@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 133)
+Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 134)
 Last reviewed branch: claude/project-thread-nrmsqp (PR #151)
 
 ## Signals
@@ -193,6 +193,16 @@ _(none yet)_
 _(none yet)_
 
 ## Runs
+
+### 2026-12-31 (run 134)
+**Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1 to Q4) or IMPROVEMENTS (#1 to #5), no activity from Dhruv since run 133. Short deep pass. First candidate (the timed wipe erasing something he copied elsewhere) was already in #80, so dropped. Topic (whole log searched for "scroll", "jump", "top of the"; open issues for "top" with "note"; run on 4 Dec covered Back on the phone only): **does the Mac layout keep his place after he adds a note or document** (job 5).
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `npm test` (215/215), `npm run build`, `vite preview`. Headless Chromium at 1280x800 and 390x844 (touch), scroll positions measured, fake data only (`Tractor-Lantern-Orchard-Gravel-19`; 30 `Demo item` logins, `Demo Boat Insurance` with five boxes, two documents, three notes). A real Mac, Safari and a tablet weren't tested.
+**What works well:** every note and document saved; the phone keeps its place; on the Mac the long list on the left keeps its place when he opens an item far down. No page errors.
+**Findings:**
+1. NEW, moment of doubt: at Mac size, adding or changing a note, or deleting a note or document, throws the item back to its top. On a long item the new note is then out of sight, with no message (#29), so it looks unsaved. -> issue #250 (A: put the panel back where it was, S; B: redraw only that part, M, also helps #206). Picture: `2026-12-31-mac-note-jumps-to-top.png` in the project's review folder.
+**Actions:** issue #250. This log, stacked on PR #249 as a log-only PR.
+**Decisions:** small enough for a fix PR, but the pile is at its limit (Q2 unanswered), so an issue.
+**Proposals:** none new (five open, the limit).
 
 ### 2026-12-31 (run 133)
 **Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1 to Q4) or IMPROVEMENTS (#1 to #5), no activity from Dhruv since run 132. Short deep pass. Topic (whole log and open issue texts searched for "Unlocking…", "cancel" with "unlock", "double tap", "second tap"; runs 62, 70, 109 and 115 read): **changing his mind, or tapping again, while Vault is unlocking** (jobs 2 and 7). Run 70 touched the second tap; this corrects it.
