@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 132)
+Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 133)
 Last reviewed branch: claude/project-thread-nrmsqp (PR #151)
 
 ## Signals
@@ -20,6 +20,8 @@ _(none yet)_
 - 2026-12-29 (run 125): run 92 passed copying a shown password by hand ("it pastes right"), but its test password had no spaces and the text was selected by script. With spaces the copy is wrong, and a normal drag doesn't select it at all in Chromium. Not a regression. Lesson: use the real gesture, and a password with a space. Corrected on #179.
 
 - 2026-12-29 (run 128): serious, a top job (job 7) I had passed. "Lock now" and Important's own lock leave the Important items on screen on the Mac when an Everyday item is open (#238). Run 120 tapped "Lock now" with a form open and passed it because the form survived; I never looked at the list beside it. Earlier lock checks (runs 5, 8, 113) didn't catch it either. Not a regression: the side-by-side layout has been like this since 28 Nov. Lesson: after any lock, check every part of the screen at Mac size, and try Copy. Enough for a proposal, but five are already open (the limit), so it waits; the check belongs in proposal #1's Important journey.
+
+- 2026-12-31 (run 133): run 70 passed a second tap on Unlock ("a double tap does nothing extra"). It does: the tap is held while the page is frozen and lands on the list, so it copies a password or opens an item (#248). Most likely run 70's vault had too few items for the tap to hit one. Not a regression. Lesson: test stray taps with a full list, and send the second tap without waiting for the first to finish.
 
 ### Overruled
 _(none yet)_
@@ -191,6 +193,16 @@ _(none yet)_
 _(none yet)_
 
 ## Runs
+
+### 2026-12-31 (run 133)
+**Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1 to Q4) or IMPROVEMENTS (#1 to #5), no activity from Dhruv since run 132. Short deep pass. Topic (whole log and open issue texts searched for "Unlocking…", "cancel" with "unlock", "double tap", "second tap"; runs 62, 70, 109 and 115 read): **changing his mind, or tapping again, while Vault is unlocking** (jobs 2 and 7). Run 70 touched the second tap; this corrects it.
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `npm test` (215/215), `npm run build`, `vite preview`. Headless Chromium as an iPhone 13 (touch) and at 1280x800, normal speed and slowed 4x, clipboard read back, fake data only (`Tractor-Lantern-Orchard-Gravel-19`; twelve `Demo ...` items). Real devices weren't tested.
+**What works well:** unlocking itself is right every time, and the Important bar always says correctly whether it's open. No page errors.
+**Findings:**
+1. NEW: on the phone, a second tap on Unlock lands on the list that replaces it: right end of the button copies that row's password, middle or left opens that item (9 of 9 tries). At Mac size the click also goes through but hit nothing useful. Same cause: Cancel in the Important box is ignored while it says "Unlocking…" (slowed 4x), Important opens, and the tap goes to the screen behind. -> issue #248 (A: ignore taps for a moment after the screen changes, S; B: check the password in the background, M). Picture: `2026-12-31-second-tap-on-unlock.png` in the project's review folder.
+**Actions:** issue #248. This log, stacked on PR #247 as a log-only PR.
+**Decisions:** issue, not a fix PR: the pile is at its limit (Q2 unanswered) and it changes how unlocking behaves. Marked as unconfirmed on a real iPhone.
+**Proposals:** none new (five open, the limit).
 
 ### 2026-12-30 (run 132)
 **Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1 to Q4) or IMPROVEMENTS (#1 to #5), no activity from Dhruv on any issue since run 131. Short deep pass. Topic, never walked as such (whole log and open issue texts searched for "no show", "show button", "masked", "hidden box"; #230 and #236 read): **checking what he typed into a Hidden box** (licence key, API key, PIN) (job 5).
