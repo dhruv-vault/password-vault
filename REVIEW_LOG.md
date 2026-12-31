@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 131)
+Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 132)
 Last reviewed branch: claude/project-thread-nrmsqp (PR #151)
 
 ## Signals
@@ -191,6 +191,16 @@ _(none yet)_
 _(none yet)_
 
 ## Runs
+
+### 2026-12-30 (run 132)
+**Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1 to Q4) or IMPROVEMENTS (#1 to #5), no activity from Dhruv on any issue since run 131. Short deep pass. Topic, never walked as such (whole log and open issue texts searched for "no show", "show button", "masked", "hidden box"; #230 and #236 read): **checking what he typed into a Hidden box** (licence key, API key, PIN) (job 5).
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `npm test` (215/215), `npm run build`, `vite preview`. Headless Chromium as an iPhone 13 and at 1280x800, fake data only (`Tractor-Lantern-Orchard-Gravel-19`; `Demo Photo Editor`, `Demo Weather Service`, `Demo Bank Card`; made-up keys and PIN). Real devices weren't tested.
+**What works well:** Hidden boxes save exactly what was typed, stay as dots on the item page, and a tap on the dots shows them large and coloured. No page errors.
+**Findings:**
+1. NEW: a new item's password shows as he types (his ask of 1 Dec), but Hidden boxes on the same form, and on licence and API key items, are dots with no Show button, both adding and editing. The only way to see one while typing is switching its kind to Text and back. Same on both sizes. -> issue #246 (A: same Show / Hide as the password, S; B: a Show button only, S). Picture: `2026-12-30-hidden-boxes-cant-be-checked.png` in the project's review folder.
+**Actions:** issue #246. This log, stacked on PR #245 as a log-only PR.
+**Decisions:** small enough for a fix PR, but the pile is at its limit (Q2 unanswered), so an issue. Master password and recovery answer boxes are left out on purpose: never shown is his rule.
+**Proposals:** none new (five open, the limit).
 
 ### 2026-12-30 (run 131)
 **Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1 to Q4) or IMPROVEMENTS (#1 to #5), no activity from Dhruv on any issue since run 130. Short deep pass. Topic, never walked (whole log and all issue texts searched for "unlock screen", "walks away", "stays in the box", "never clears"; #204 is about setting the questions up, not answering them): **called away after typing the master password, before tapping Unlock** (jobs 2 and 7).
