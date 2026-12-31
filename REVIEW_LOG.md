@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 134)
+Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 135)
 Last reviewed branch: claude/project-thread-nrmsqp (PR #151)
 
 ## Signals
@@ -193,6 +193,17 @@ _(none yet)_
 _(none yet)_
 
 ## Runs
+
+### 2026-12-31 (run 135)
+**Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1 to Q4) or IMPROVEMENTS (#1 to #5), no activity from Dhruv since run 134. Short deep pass. Two candidates dropped before walking, already logged: passkeys named "Vault" piling up (#62), pop-up messages cut off on the phone (runs 8, 18). Topic (whole log and open issue texts searched for "old kit", "new kit", "reprint", "print again", "tear up"; #13, #133, #189 and #226 cover other gaps in the kit): **does the printed emergency kit stay right after he changes something** (persona 3).
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `npm test` (215/215), `npm run build`, `vite preview`. Headless Chromium as an iPhone 13 and at 1280x800, fake data only (`Tractor-Lantern-Orchard-Gravel-19`, then `Copper-Meadow-Anchor-Biscuit-27`; made-up answers). Google Drive wasn't connected; nothing was printed on paper; real devices weren't tested.
+**What works well:** the kit page itself is always up to date when opened; it opens by itself after a master password change; the old password is refused on this device. No page errors.
+**Findings:**
+1. NEW: a sheet printed at setup with the questions skipped says the master password "is the only way in"; setting the questions up later says nothing about a new sheet. After a master password change the kit appears with no word on why, and nowhere is he told to tear up the old one ("write the new one on your emergency kit" vs "make a new kit"). -> issue #252 (A: yellow box on the kit after either change, S; B: one line of small print, S). Picture: `2026-12-31-old-kit-out-of-date.png` in the project's review folder.
+2. Seen again, not repeated: "Master password changed." and "Recovery questions saved." never show (PR #29).
+**Actions:** issue #252. This log, stacked on PR #251 as a log-only PR.
+**Decisions:** wording only, so small enough for a fix PR, but the pile is at its limit (Q2 unanswered), so an issue. It adds one more reason to Q3 (old password and older backups); no new question.
+**Proposals:** none new (five open, the limit).
 
 ### 2026-12-31 (run 134)
 **Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1 to Q4) or IMPROVEMENTS (#1 to #5), no activity from Dhruv since run 133. Short deep pass. First candidate (the timed wipe erasing something he copied elsewhere) was already in #80, so dropped. Topic (whole log searched for "scroll", "jump", "top of the"; open issues for "top" with "note"; run on 4 Dec covered Back on the phone only): **does the Mac layout keep his place after he adds a note or document** (job 5).
