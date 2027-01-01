@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 135)
+Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 136)
 Last reviewed branch: claude/project-thread-nrmsqp (PR #151)
 
 ## Signals
@@ -193,6 +193,18 @@ _(none yet)_
 _(none yet)_
 
 ## Runs
+
+### 2026-12-31 (run 136)
+**Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1 to Q4) or IMPROVEMENTS (#1 to #5), no activity from Dhruv since run 135. Short deep pass. First candidate (the iPhone keyboard turning a typed apostrophe or `--` into curly / long punctuation in a password) was already in run 40, so dropped. Two small topics: **do the monthly backups carry on into the new year** (job 8, timely tonight) and **slips while tidying the Login IDs and Categories lists in Settings** (job 5).
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `npm test` (215/215), `npm run build`, `vite preview`. Settings walked in headless Chromium as an iPhone 13 and at 1280x800, fake data only (`Tractor-Lantern-Orchard-Gravel-19`; `jane.doe@example.com`, `jdoe`, category `Travel`). Backups: read from the code and its existing test (months running from 2025 into 2026, pretend Drive); not walked on screen, and the real Google Drive wasn't touched. Real devices weren't tested.
+**What works well:** backup names sort correctly across a year change and the newest 12 are kept, so January's copy won't push out the wrong one. A duplicate login ID is refused calmly. Adding a login ID leaves a half-typed category alone. No page errors.
+**Findings:** nothing serious, no issue.
+1. Minor: with two login IDs open for editing at once, saving one throws away the change typed in the other, with no word.
+2. Minor: a new category typed without tapping Add is gone after going back to the list or picking another look (same family as #12).
+3. Minor: after a refused duplicate, "already saved" stays on screen after Cancel.
+**Actions:** none beyond this log, stacked on PR #253 as a log-only PR.
+**Decisions:** all three are seconds of retyping and no password is at risk, so not worth adding to 84 open issues. If the builder touches Settings for #12, these fit there.
+**Proposals:** none new (five open, the limit).
 
 ### 2026-12-31 (run 135)
 **Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1 to Q4) or IMPROVEMENTS (#1 to #5), no activity from Dhruv since run 134. Short deep pass. Two candidates dropped before walking, already logged: passkeys named "Vault" piling up (#62), pop-up messages cut off on the phone (runs 8, 18). Topic (whole log and open issue texts searched for "old kit", "new kit", "reprint", "print again", "tear up"; #13, #133, #189 and #226 cover other gaps in the kit): **does the printed emergency kit stay right after he changes something** (persona 3).
