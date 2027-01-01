@@ -58,5 +58,8 @@ No answer needed; this is just the "why". If your Mac keeps a clipboard history,
 ### For issue #244 (master password left typed on the unlock screen)   (2026-12-30)
 No answer needed; this is just the "why". If you type your master password and get called away before tapping Unlock, anyone who picks up that unlocked phone or Mac can tap the button and be in, Important items included. With recovery answers left typed it's worse, because the next screen lets them choose a new master password. It needs someone at your device; nothing leaves it. Until it's fixed, finish unlocking or close the app before you walk off.
 
+### For issue #256 (Command-S on the Mac)   (2027-01-01)
+No answer needed; this is just the "why". If you press Command-S and accept the browser's box, it saves a copy of the page as an ordinary, unlocked file. In my test copy of the page, the username and notes were readable, and so was the password if "Show" had been tapped (not one still shown as dots). I tested this in Chrome's engine, not Safari. Until it's fixed, use the **Save** button, and if you ever saved a page from Vault, delete that file and empty the Trash.
+
 ## Feedback on the reviewer
 _(write anything here, e.g. "too picky about wording", "look harder at the phone")_

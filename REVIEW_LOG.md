@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 137)
+Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 138)
 Last reviewed branch: claude/project-thread-nrmsqp (PR #151)
 
 ## Signals
@@ -193,6 +193,16 @@ _(none yet)_
 _(none yet)_
 
 ## Runs
+
+### 2027-01-01 (run 138)
+**Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1 to Q4) or IMPROVEMENTS (#1 to #5), no activity from Dhruv since run 137. Short deep pass. Topic, never walked (whole log searched for "Cmd+S", "save page", "shortcut"): **pressing Command-S to save, out of Mac habit** (job 5).
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `npm test`, `npm run build`, `vite preview`. Headless Chromium at 1280x800 only (a Mac keyboard habit), Control-S standing in for Command-S, fake data only (`Demo Streaming`, `jane.doe@example.com`, `Fake-Pass-123!`): on a new item, on an edit, then lock and unlock. Also took the browser's own page snapshot on each screen to see what a saved page would hold. Not tested: the browser's save box itself (headless shows none), Safari, a real Mac. The standing journeys weren't re-walked, since nothing changed.
+**What works well:** a page snapshot never held a password still shown as dots, nor anything typed in a form's boxes, and the locked screen held nothing. No page errors.
+**Findings:**
+1. NEW: Vault ignores Command-S, so the key goes to the browser's "save this page". Nothing in the item is saved and nothing says so; after locking, the edit is gone -> #256 (A: Command-S does the same as Save, S; B: only stop the browser's box, S). Security side in NEEDS_DHRUV.md. Picture of the form after the key press: `2027-01-01-command-s-does-not-save.png` in the project's review folder.
+**Actions:** issue #256 (label `reviewer`); a note in NEEDS_DHRUV.md; this log, stacked on PR #255 as a log-only PR.
+**Decisions:** an issue, not a small-fix PR: it changes how saving works, and Q2 (how he wants small fixes) is unanswered.
+**Proposals:** none new (five open, the limit).
 
 ### 2027-01-01 (run 137)
 **Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1 to Q4) or IMPROVEMENTS (#1 to #5), no activity from Dhruv since run 136. Short deep pass. First candidate (deleting an item doesn't mention its documents) was already in #40, so dropped. Topic, never walked (whole log searched for "colour-blind", "colour alone"): **using the app with red-green colour blindness** (jobs 4, 6), in all six looks.
