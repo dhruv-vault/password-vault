@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 138)
+Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 139)
 Last reviewed branch: claude/project-thread-nrmsqp (PR #151)
 
 ## Signals
@@ -193,6 +193,16 @@ _(none yet)_
 _(none yet)_
 
 ## Runs
+
+### 2027-01-01 (run 139)
+**Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1 to Q4) or IMPROVEMENTS (#1 to #5), no activity from Dhruv since run 138. Short deep pass. First candidate (turning a tablet or opening the foldable mid-task) was already in runs 57 and 74, so dropped. Topic, never walked (whole log searched for "web address", "404", "address bar", "QR code"; open issues for "web address", "address kit", "404"; run 20 checked the kit's print layout but with the test address): **typing Vault's web address from the printed kit on a new phone** (persona 3).
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `npm test` (215/215), `npm run build`. Headless Chromium as an iPhone 13 and at 1280x800, with the local build served under the real web address so the kit prints what he'd see; kit printed to Letter-size PDF in all six looks; fake master password only (`Tractor-Lantern-Orchard-Gravel-19`). Not tested: the published site (this session's network blocks it), so what a mistyped address really opens is unchecked; real paper, Safari, A4. The standing journeys weren't re-walked, since nothing changed.
+**What works well:** the address on the kit is the right one, in bold, and the kit still fits on one page in Plain. No page errors.
+**Findings:**
+1. NEW: in Plain (the default), Brass, Signal and Harbour the printed address is split after the dash in "dhruv-", so the dash reads like a line-break hyphen and is easily left out. Ledger and Field keep it on one line. Nothing says "small letters, both dashes" or what he should see. -> issue #258 (A: own line, never broken, one line of help, S; B: plus a camera code, S to M). Security side in NEEDS_DHRUV.md. Picture: `2027-01-01-kit-address-split-at-dash.png` in the project's review folder.
+**Actions:** issue #258 (label `reviewer`); a note in NEEDS_DHRUV.md; this log, stacked on PR #257 as a log-only PR.
+**Decisions:** small enough for a fix PR, but the pile is at its limit (Q2 unanswered), so an issue. Lesson: run 20 passed the printed kit using the short test address; print it with the real one.
+**Proposals:** none new (five open, the limit).
 
 ### 2027-01-01 (run 138)
 **Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1 to Q4) or IMPROVEMENTS (#1 to #5), no activity from Dhruv since run 137. Short deep pass. Topic, never walked (whole log searched for "Cmd+S", "save page", "shortcut"): **pressing Command-S to save, out of Mac habit** (job 5).
