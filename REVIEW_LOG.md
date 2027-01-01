@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 136)
+Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 137)
 Last reviewed branch: claude/project-thread-nrmsqp (PR #151)
 
 ## Signals
@@ -193,6 +193,17 @@ _(none yet)_
 _(none yet)_
 
 ## Runs
+
+### 2027-01-01 (run 137)
+**Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1 to Q4) or IMPROVEMENTS (#1 to #5), no activity from Dhruv since run 136. Short deep pass. First candidate (deleting an item doesn't mention its documents) was already in #40, so dropped. Topic, never walked (whole log searched for "colour-blind", "colour alone"): **using the app with red-green colour blindness** (jobs 4, 6), in all six looks.
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `npm test` (215/215), `npm run build`, `vite preview`. Headless Chromium at 390x844 (touch) and 1280x800 with the browser's simulated deuteranopia and protanopia, next to normal sight. Fake data only (`Demo Bank` Important, `Demo Streaming` Everyday, `jane.doe@example.com`, `Fake-Pass-123!O0l1`): item page with the password shown and the "Are you sure?" box in all six looks; the list in Plain and Ledger only. Light mode only for Plain. Not tested: error messages, Settings, real devices. The standing journeys weren't re-walked, since nothing changed.
+**What works well:** nothing in what I looked at depends on colour alone. Delete is named in words and has no grey box behind it on the item page; the chosen row and the chosen order pill differ in brightness too; Important has a star and the word. No page errors.
+**Findings:** nothing serious, no issue.
+1. Minor: in the "Are you sure?" box, "Keep it" and "Delete" look almost the same in Ledger, Signal and Harbour, even with normal sight (those looks' own colour is close to the red used for Delete). With red-green colour blindness it's the same in Brass and Field too. Plain, the default, stays clear. The words are plain and the Return key keeps the item (checked in run 6), so a slip needs a mis-tap. Fix idea (S, screen only): make "Delete" solid red in that box.
+2. Minor: in Field, the colours that set numbers and symbols apart in a shown password mostly disappear with red-green colour blindness. The letter shapes still differ; same area as #120.
+**Actions:** none beyond this log, stacked on PR #254 as a log-only PR.
+**Decisions:** not worth another issue on top of the open ones, and no small-fix PR while Q2 (how he wants them) is unanswered. If the builder picks up #40 (deleting), finding 1 fits there.
+**Proposals:** none new (five open, the limit).
 
 ### 2026-12-31 (run 136)
 **Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1 to Q4) or IMPROVEMENTS (#1 to #5), no activity from Dhruv since run 135. Short deep pass. First candidate (the iPhone keyboard turning a typed apostrophe or `--` into curly / long punctuation in a password) was already in run 40, so dropped. Two small topics: **do the monthly backups carry on into the new year** (job 8, timely tonight) and **slips while tidying the Login IDs and Categories lists in Settings** (job 5).
