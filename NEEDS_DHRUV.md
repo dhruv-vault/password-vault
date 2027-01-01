@@ -61,5 +61,8 @@ No answer needed; this is just the "why". If you type your master password and g
 ### For issue #256 (Command-S on the Mac)   (2027-01-01)
 No answer needed; this is just the "why". If you press Command-S and accept the browser's box, it saves a copy of the page as an ordinary, unlocked file. In my test copy of the page, the username and notes were readable, and so was the password if "Show" had been tapped (not one still shown as dots). I tested this in Chrome's engine, not Safari. Until it's fixed, use the **Save** button, and if you ever saved a page from Vault, delete that file and empty the Trash.
 
+### For issue #258 (Vault's web address on the emergency kit)   (2027-01-01)
+No answer needed; this is just the "why". Without the dash, the address belongs to whoever picks that name, not to you. A page there could be made to look like Vault and ask for your master password. I have no sign that anyone has done this. On a new phone, check the address has both dashes before you type your master password: `https://dhruv-vault.github.io/password-vault/`.
+
 ## Feedback on the reviewer
 _(write anything here, e.g. "too picky about wording", "look harder at the phone")_
