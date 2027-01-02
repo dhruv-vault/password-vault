@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 140)
+Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 141)
 Last reviewed branch: claude/project-thread-nrmsqp (PR #151)
 
 ## Signals
@@ -193,6 +193,17 @@ _(none yet)_
 _(none yet)_
 
 ## Runs
+
+### 2027-01-02 (run 141)
+**Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1 to Q4) or IMPROVEMENTS (#1 to #5), no activity from Dhruv since run 140. Short deep pass. Topic, never walked (whole log searched for "website data", "history", "browsing", "uninstall"; #104 and #116 read; run 58 only asked whether the browser clears the vault by itself, from the code and Apple's rules): **he clears the browser's history and website data himself** (persona 3, "losing a password").
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `npm test` (215/215), `npm run build`, then a build pointed at the fake Google Drive. Headless Chromium at 390x844 and 1280x800, fake data only (`Streamflix`, `Demo Shop`, `jane.doe@example.com`, `Fake-Pass-123!`): site data cleared with Drive never connected, and again with Drive synced. Not tested: Safari, a real iPhone or Mac, deleting the home-screen icon. The standing journeys weren't re-walked, since nothing changed.
+**What works well:** with Drive synced, "Get my vault from Google Drive" brings everything back. No page errors.
+**Findings:**
+1. NEW, losing passwords: with Drive not connected, clearing the browser's data erases the only copy, and Vault opens on "Welcome" with no explanation. The list, Settings and the kit never warn about it -> issue #262 (A: say "only on this device" until Drive is connected, S; B: a line on the Welcome screen, S). Picture: `2027-01-02-clearing-browser-data-erases-vault.png` in the project's review folder.
+2. Minor, no issue: with something typed in search, tapping "By category" lights the pill but the list doesn't group until the search is cleared. Best-match-first while searching is on purpose; the lit pill is the confusing part.
+**Actions:** issue #262 (label `reviewer`); this log, stacked on PR #261 as a log-only PR.
+**Decisions:** an issue, not a fix PR, while Q2 is unanswered. Drive was working on his Mac on 29 Nov, so his main vault should be covered; the risk is a device that was never connected, or unsynced changes (#149, #228).
+**Proposals:** none new (five open, the limit).
 
 ### 2027-01-01 (run 140)
 **Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1 to Q4) or IMPROVEMENTS (#1 to #5), no activity from Dhruv since run 139. Short deep pass. Topic, never walked as such (whole log searched for "turn off", "switch off", "remove" with "recovery", "get rid of"; #44, #62, #133, #197 and #204 read or searched; run 17 switched Face ID off and on only to count leftover passkeys): **changing his mind, and turning a way in back off** (job 7): Face ID / Touch ID and the recovery questions.
