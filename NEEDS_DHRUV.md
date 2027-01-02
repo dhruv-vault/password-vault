@@ -64,5 +64,8 @@ No answer needed; this is just the "why". If you press Command-S and accept the 
 ### For issue #258 (Vault's web address on the emergency kit)   (2027-01-01)
 No answer needed; this is just the "why". Without the dash, the address belongs to whoever picks that name, not to you. A page there could be made to look like Vault and ask for your master password. I have no sign that anyone has done this. On a new phone, check the address has both dashes before you type your master password: `https://dhruv-vault.github.io/password-vault/`.
 
+### For issue #260 (recovery questions can't be turned off)   (2027-01-01)
+No answer needed; this is just the "why". If someone close to you learns or can guess 8 of your answers, changing the master password doesn't shut them out, because the questions keep working. If that ever worries you, use Settings, "Change recovery questions", and replace every question and answer with something nobody could guess. Backup copies made in Google Drive before that change still open with the old answers (question 3 above).
+
 ## Feedback on the reviewer
 _(write anything here, e.g. "too picky about wording", "look harder at the phone")_

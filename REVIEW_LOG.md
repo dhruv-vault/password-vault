@@ -2,7 +2,7 @@
 
 _Written by the reviewer after every run. Newest run at the top._
 
-Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 139)
+Last reviewed commit: 52f5520 (main; PR #151 @ 91aa1b4 unchanged since run 72; checked again run 140)
 Last reviewed branch: claude/project-thread-nrmsqp (PR #151)
 
 ## Signals
@@ -193,6 +193,18 @@ _(none yet)_
 _(none yet)_
 
 ## Runs
+
+### 2027-01-01 (run 140)
+**Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1 to Q4) or IMPROVEMENTS (#1 to #5), no activity from Dhruv since run 139. Short deep pass. Topic, never walked as such (whole log searched for "turn off", "switch off", "remove" with "recovery", "get rid of"; #44, #62, #133, #197 and #204 read or searched; run 17 switched Face ID off and on only to count leftover passkeys): **changing his mind, and turning a way in back off** (job 7): Face ID / Touch ID and the recovery questions.
+**Tested:** scratch worktree of `origin/main`, `npm ci`, `npm test` (215/215), `npm run build`, `vite preview`. Headless Chromium at 390x844 (touch) and 1280x800, with Chrome's pretend fingerprint reader, fake data only (`Tractor-Lantern-Orchard-Gravel-19`, `Kettle-Barn-Marble-Willow-42`, `fake answer 0` to `9`): Face ID on then off, questions emptied and saved, master password changed, then in with the old answers. Not tested: a real iPhone or Mac, a second device, Google Drive, replacing all ten questions with nonsense (suggested as the stopgap, relies on the existing change screen). The standing journeys weren't re-walked, since nothing changed.
+**What works well:** Face ID switches off in one tap, and its button is gone from the unlock screen. The change-password screen says plainly that the questions stay. No page errors.
+**Findings:**
+1. NEW: recovery questions can't be turned off once set up, only changed. Emptying them is refused, and a new master password leaves them working, so they're a second way in for good -> issue #260 (A: a "Turn off" button with a plain warning and a fresh kit, M; B: say at setup that they're permanent, S). Security side in NEEDS_DHRUV.md. Picture: `2027-01-01-recovery-questions-cant-be-turned-off.png` in the project's review folder.
+2. Minor, no issue: switching Face ID on says "look at your phone, or touch the sensor" on the Mac too.
+3. Known (#62): switching Face ID off leaves its "Vault" passkey on the device.
+**Actions:** issue #260 (label `reviewer`); a note in NEEDS_DHRUV.md; this log, stacked on PR #259 as a log-only PR.
+**Decisions:** an issue, not a fix: it changes how the vault is locked, which is off-limits for me.
+**Proposals:** none new (five open, the limit).
 
 ### 2027-01-01 (run 139)
 **Reviewed:** nothing new: `main` still @ 52f5520, builder PR #151 @ 91aa1b4 unchanged since run 72, no answers in NEEDS_DHRUV (Q1 to Q4) or IMPROVEMENTS (#1 to #5), no activity from Dhruv since run 138. Short deep pass. First candidate (turning a tablet or opening the foldable mid-task) was already in runs 57 and 74, so dropped. Topic, never walked (whole log searched for "web address", "404", "address bar", "QR code"; open issues for "web address", "address kit", "404"; run 20 checked the kit's print layout but with the test address): **typing Vault's web address from the printed kit on a new phone** (persona 3).
